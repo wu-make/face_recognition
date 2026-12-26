@@ -27,7 +27,10 @@ from typing import Iterable, Sequence
 import cv2
 import numpy as np
 
-from processor import EffectMode, MosaicProcessor, ProcessingConfig
+try:
+    from .processor import EffectMode, MosaicProcessor, ProcessingConfig
+except ImportError:
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig
 
 
 def intersection_area(a: Sequence[int], b: Sequence[int]) -> int:
