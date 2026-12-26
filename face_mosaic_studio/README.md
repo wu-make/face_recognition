@@ -46,7 +46,7 @@ python app.py
 python benchmark.py path/to/video.mp4
 ```
 
-这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。
+这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。OpenCV Zoo 公布的 YuNet WIDER Face AP 是 easy 0.884、medium 0.866、hard 0.750，因此这里不会把模型宣传成“任何视频都能达到 95%”。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。模型指标和测试说明见 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。
 
 ## 许可与模型
 
