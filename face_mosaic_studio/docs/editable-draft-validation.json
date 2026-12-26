@@ -1,0 +1,84 @@
+{
+  "source": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\yolo-stream\\videos\\crosswalk_red_car.mp4",
+  "package": ".tmp\\draft_validation\\published_draft.zip",
+  "package_exists": true,
+  "worker_finished": true,
+  "progress": {
+    "written": 60,
+    "total": 60,
+    "done": true,
+    "error": "",
+    "output_path": ".tmp\\draft_validation\\published_draft.zip"
+  },
+  "required_files": {
+    "draft.json": true,
+    "README.txt": true,
+    "timeline.fcpxml": true,
+    "tracks.jsonl": true,
+    "media/original.mp4": true,
+    "media/mosaic_preview.mp4": true,
+    "media/privacy_mask.mp4": true
+  },
+  "metadata": {
+    "schema_version": 1,
+    "kind": "face_mosaic_editable_draft",
+    "source": {
+      "filename": "crosswalk_red_car.mp4",
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "frames": 60,
+      "duration": 2.0
+    },
+    "config": {
+      "mode": "face",
+      "block_size": 16,
+      "detection_interval": 1,
+      "high_recall": true,
+      "excluded_points": []
+    },
+    "assets": {
+      "original": "media/original.mp4",
+      "mosaic_preview": "media/mosaic_preview.mp4",
+      "privacy_mask": "media/privacy_mask.mp4",
+      "tracks": "tracks.jsonl",
+      "fcpxml": "timeline.fcpxml"
+    },
+    "editing": {
+      "region_coordinates": "source pixels, origin at top-left",
+      "white_bar_kind": "white_bar",
+      "pixelate_kind": "pixelate",
+      "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4"
+    }
+  },
+  "track_lines": 60,
+  "preview": {
+    "opened": true,
+    "frames": 60,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "mask": {
+    "opened": true,
+    "frames": 60,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "corrected_frames": 60,
+  "corrected": {
+    "opened": true,
+    "frames": 60,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "pass": true
+}

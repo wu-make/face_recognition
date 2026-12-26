@@ -51,3 +51,5 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 ## 许可
 
 新工具代码使用 MIT License。检测模型的来源和校验值见 [face_mosaic_studio/models/README.md](face_mosaic_studio/models/README.md)。测试视频不随仓库提交，请使用有授权的素材。
+
+需要人工补遮或继续剪辑时，点击“导出可编辑草稿”。草稿包说明和逐帧修订方法见 [可编辑草稿说明](face_mosaic_studio/docs/editable-draft.md)，验证报告见 [草稿验证报告](face_mosaic_studio/docs/editable-draft-validation.json)。

@@ -30,8 +30,10 @@ except (AttributeError, cv2.error):
 
 try:  # Supports both ``python app.py`` and ``python -m face_mosaic_studio.app``.
     from .processor import EffectMode, MosaicProcessor, ProcessingConfig
+    from .draft import DraftExportWorker, DraftProgress
 except ImportError:
     from processor import EffectMode, MosaicProcessor, ProcessingConfig
+    from draft import DraftExportWorker, DraftProgress
 
 
 @dataclass
@@ -243,13 +245,17 @@ class FaceMosaicStudio(tk.Tk):
         self.image_ref: ImageTk.PhotoImage | None = None
         self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=2)
         self.export_queue: queue.Queue[ExportProgress] = queue.Queue(maxsize=4)
+        self.draft_queue: queue.Queue[DraftProgress] = queue.Queue(maxsize=4)
         self.preview_stop = threading.Event()
         self.preview_pause = threading.Event()
         self.export_stop = threading.Event()
+        self.draft_stop = threading.Event()
         self.preview_worker: PreviewWorker | None = None
         self.export_worker: ExportWorker | None = None
+        self.draft_worker: DraftExportWorker | None = None
         self.preview_after_id = None
         self.export_after_id = None
+        self.draft_after_id = None
         self.config_lock = threading.Lock()
         self.config_cache = ProcessingConfig()
         self.playback_speed = 1.0
@@ -274,6 +280,7 @@ class FaceMosaicStudio(tk.Tk):
         self._sync_config()
         self.preview_after_id = self.after(30, self._drain_preview)
         self.export_after_id = self.after(100, self._drain_export)
+        self.draft_after_id = self.after(100, self._drain_draft)
 
     def _configure_styles(self) -> None:
         style = ttk.Style(self)
@@ -354,6 +361,14 @@ class FaceMosaicStudio(tk.Tk):
         self.play_button.pack(fill="x", padx=18, pady=4)
         self.export_button = ttk.Button(controls, text="⇩  导出处理后视频", command=self._export_video, style="Accent.TButton")
         self.export_button.pack(fill="x", padx=18, pady=4)
+        self.draft_button = ttk.Button(controls, text="▣  导出可编辑草稿", command=self._export_draft, style="Secondary.TButton")
+        self.draft_button.pack(fill="x", padx=18, pady=4)
+        ttk.Label(
+            controls,
+            text="草稿包包含原视频、处理预览、黑白遮罩和逐帧标注，可在剪辑软件中继续编辑。",
+            style="Muted.Panel.TLabel",
+            wraplength=250,
+        ).pack(anchor="w", padx=18, pady=(4, 0))
         ttk.Label(controls, text="处理完全在本机进行，视频不会上传。", style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(20, 0))
 
         header = ttk.Frame(preview_side)
@@ -667,19 +682,76 @@ class FaceMosaicStudio(tk.Tk):
                 messagebox.showinfo("导出完成", "处理后的视频已经保存。")
         self.export_after_id = self.after(100, self._drain_export)
 
+    def _export_draft(self) -> None:
+        if not self.source_path:
+            messagebox.showinfo("还没有视频", "请先导入一个视频。")
+            return
+        if (self.export_worker and self.export_worker.is_alive()) or (self.draft_worker and self.draft_worker.is_alive()):
+            return
+        output = filedialog.asksaveasfilename(
+            title="导出可编辑草稿包",
+            defaultextension=".zip",
+            filetypes=(("Face Mosaic 草稿包", "*.zip"), ("所有文件", "*.*")),
+            initialfile=f"{Path(self.source_path).stem}_editable_draft.zip",
+        )
+        if not output:
+            return
+        if Path(output).suffix.lower() != ".zip":
+            output = f"{output}.zip"
+        self.draft_stop.clear()
+        self.progress_var.set(0)
+        self.progress_text.set("草稿准备中")
+        self.export_button.configure(state="disabled")
+        self.draft_button.configure(state="disabled")
+        self.status_var.set("正在生成可编辑草稿，请稍候…")
+        self._sync_config()
+        with self.config_lock:
+            draft_config = self.config_cache
+        self.draft_worker = DraftExportWorker(self.source_path, output, self.draft_queue, self.draft_stop, draft_config)
+        self.draft_worker.start()
+
+    def _drain_draft(self) -> None:
+        progress = None
+        while True:
+            try:
+                progress = self.draft_queue.get_nowait()
+            except queue.Empty:
+                break
+        if progress is not None:
+            if progress.total:
+                self.progress_var.set(min(100, 100 * progress.written / progress.total))
+                self.progress_text.set(f"草稿 {progress.written} / {progress.total} 帧")
+            if progress.error:
+                self.export_button.configure(state="normal")
+                self.draft_button.configure(state="normal")
+                self.status_var.set(progress.error)
+                if progress.error != "草稿导出已取消":
+                    messagebox.showerror("草稿导出失败", progress.error)
+            elif progress.done:
+                self.export_button.configure(state="normal")
+                self.draft_button.configure(state="normal")
+                self.progress_var.set(100)
+                self.progress_text.set("草稿导出完成")
+                self.status_var.set("草稿包已保存，可继续编辑")
+                messagebox.showinfo("草稿导出完成", "草稿包已保存，解压后可看到原视频、处理预览、遮罩和逐帧标注。")
+        self.draft_after_id = self.after(100, self._drain_draft)
+
     def _close(self) -> None:
-        for after_id in (self.preview_after_id, self.export_after_id):
+        for after_id in (self.preview_after_id, self.export_after_id, self.draft_after_id):
             if after_id is not None:
                 try:
                     self.after_cancel(after_id)
                 except tk.TclError:
                     pass
-        self.preview_after_id = self.export_after_id = None
+        self.preview_after_id = self.export_after_id = self.draft_after_id = None
         self.preview_stop.set()
         self.export_stop.set()
+        self.draft_stop.set()
         self._stop_preview()
         if self.export_worker and self.export_worker.is_alive():
             self.export_worker.join(timeout=1.0)
+        if self.draft_worker and self.draft_worker.is_alive():
+            self.draft_worker.join(timeout=1.0)
         self.destroy()
 
 

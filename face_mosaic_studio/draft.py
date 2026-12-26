@@ -1,0 +1,314 @@
+"""Editable draft export helpers for Face Mosaic Studio.
+
+A draft package keeps the original media alongside a rendered preview, a
+luminance mask, frame-level privacy regions and an FCPXML timeline.  Editors
+can use the preview immediately, while an engineer can correct ``tracks.jsonl``
+and rerender a new video with ``render_from_draft.py``.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import queue
+import shutil
+import tempfile
+import threading
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable, Sequence
+from xml.sax.saxutils import escape as xml_escape
+
+import cv2
+import numpy as np
+
+try:
+    from .processor import EffectMode, MosaicProcessor, ProcessingConfig, _clip_box
+except ImportError:
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _clip_box
+
+
+@dataclass
+class DraftProgress:
+    written: int
+    total: int
+    done: bool = False
+    error: str = ""
+    output_path: str = ""
+
+
+def _codec_candidates(output_path: str) -> tuple[str, ...]:
+    suffix = Path(output_path).suffix.lower()
+    if suffix == ".avi":
+        return ("XVID", "MJPG")
+    if suffix == ".mkv":
+        return ("mp4v", "XVID", "MJPG")
+    return ("mp4v", "avc1")
+
+
+def _open_writer(output_path: str, fps: float, size: tuple[int, int]) -> cv2.VideoWriter | None:
+    for codec in _codec_candidates(output_path):
+        writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*codec), fps, size)
+        if writer.isOpened():
+            return writer
+        writer.release()
+    return None
+
+
+def _pixelate(frame: np.ndarray, box: Sequence[int], block_size: int) -> None:
+    height, width = frame.shape[:2]
+    clipped = _clip_box(box, width, height)
+    if clipped is None:
+        return
+    x, y, w, h = clipped
+    region = frame[y : y + h, x : x + w]
+    small_w = max(2, min(w, round(w / max(2, block_size))))
+    small_h = max(2, min(h, round(h / max(2, block_size))))
+    pixelated = cv2.resize(
+        cv2.resize(region, (small_w, small_h), interpolation=cv2.INTER_AREA),
+        (w, h),
+        interpolation=cv2.INTER_NEAREST,
+    )
+    frame[y : y + h, x : x + w] = pixelated
+
+
+def render_regions(frame: np.ndarray, regions: Iterable[dict], block_size: int = 16) -> np.ndarray:
+    """Apply edited draft regions to one BGR frame."""
+    output = frame.copy()
+    for region in regions:
+        kind = str(region.get("kind", "pixelate"))
+        if kind == "white_bar":
+            points = np.asarray(region.get("points", []), dtype=np.int32)
+            if len(points) >= 3:
+                cv2.fillConvexPoly(output, points, (255, 255, 255))
+                cv2.polylines(output, [points], True, (220, 220, 220), 1, cv2.LINE_AA)
+                continue
+        box = region.get("box")
+        if not box or len(box) != 4:
+            continue
+        if kind == "white_bar":
+            clipped = _clip_box(box, output.shape[1], output.shape[0])
+            if clipped is not None:
+                x, y, w, h = clipped
+                cv2.rectangle(output, (x, y), (x + w, y + h), (255, 255, 255), -1)
+                cv2.rectangle(output, (x, y), (x + w, y + h), (220, 220, 220), 1)
+        else:
+            _pixelate(output, box, block_size)
+    return output
+
+
+def render_mask(frame_shape: Sequence[int], regions: Iterable[dict]) -> np.ndarray:
+    """Create a white-on-black mask video frame for luma-key workflows."""
+    height, width = int(frame_shape[0]), int(frame_shape[1])
+    mask = np.zeros((height, width, 3), dtype=np.uint8)
+    for region in regions:
+        points = region.get("points")
+        if points:
+            polygon = np.asarray(points, dtype=np.int32)
+            if len(polygon) >= 3:
+                cv2.fillConvexPoly(mask, polygon, (255, 255, 255))
+                continue
+        box = region.get("box")
+        if box and len(box) == 4:
+            clipped = _clip_box(box, width, height)
+            if clipped is not None:
+                x, y, w, h = clipped
+                mask[y : y + h, x : x + w] = 255
+    return mask
+
+
+def _config_payload(config: ProcessingConfig) -> dict:
+    return {
+        "mode": config.mode.value,
+        "block_size": int(config.block_size),
+        "detection_interval": int(config.detection_interval),
+        "high_recall": bool(config.high_recall),
+        "excluded_points": [list(point) for point in config.excluded_points],
+    }
+
+
+def _format_duration(seconds: float) -> str:
+    return f"{max(0.001, float(seconds)):.6f}s"
+
+
+def _build_fcpxml(original_name: str, width: int, height: int, fps: float, duration: float) -> str:
+    frame_duration = f"1/{max(1, round(fps))}s"
+    dur = _format_duration(duration)
+    project_name = xml_escape(f"{Path(original_name).stem} 可编辑草稿")
+    original_uri = xml_escape(f"file:///media/{Path(original_name).name}")
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="Face Mosaic Draft" frameDuration="{frame_duration}" width="{width}" height="{height}" />
+    <asset id="r2" name="original" src="{original_uri}" start="0s" duration="{dur}" hasVideo="1" format="r1" />
+    <asset id="r3" name="mosaic_preview" src="file:///media/mosaic_preview.mp4" start="0s" duration="{dur}" hasVideo="1" format="r1" />
+  </resources>
+  <library>
+    <event name="Face Mosaic Draft">
+      <project name="{project_name}">
+        <sequence format="r1" duration="{dur}" tcStart="0s" tcFormat="NDF">
+          <spine>
+            <asset-clip name="Original video" ref="r2" offset="0s" duration="{dur}" start="0s" />
+            <asset-clip name="Mosaic preview (toggle or relink)" ref="r3" offset="0s" duration="{dur}" start="0s" lane="1" enabled="0" />
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>
+'''
+
+
+class DraftExportWorker(threading.Thread):
+    def __init__(
+        self,
+        source_path: str,
+        output_path: str,
+        output_queue: queue.Queue,
+        stop_event: threading.Event,
+        config: ProcessingConfig,
+        max_frames: int = 0,
+    ) -> None:
+        super().__init__(daemon=True)
+        self.source_path = str(source_path)
+        self.output_path = str(output_path)
+        self.output_queue = output_queue
+        self.stop_event = stop_event
+        self.config = config
+        self.max_frames = max(0, int(max_frames))
+        self.processor = MosaicProcessor()
+
+    def _progress(self, value: DraftProgress) -> None:
+        try:
+            self.output_queue.put_nowait(value)
+        except queue.Full:
+            try:
+                self.output_queue.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                self.output_queue.put_nowait(value)
+            except queue.Full:
+                pass
+
+    def run(self) -> None:
+        capture = cv2.VideoCapture(self.source_path)
+        if not capture.isOpened():
+            self._progress(DraftProgress(0, 0, error="无法打开源视频"))
+            return
+        fps = float(capture.get(cv2.CAP_PROP_FPS) or 25.0)
+        source_total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+        total = min(source_total, self.max_frames) if self.max_frames else source_total
+        width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        output_path = Path(self.output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        temp_root = Path(tempfile.mkdtemp(prefix=".face_mosaic_draft_", dir=str(output_path.parent)))
+        writer = None
+        mask_writer = None
+        written = 0
+        try:
+            media = temp_root / "media"
+            media.mkdir(parents=True, exist_ok=True)
+            suffix = Path(self.source_path).suffix.lower() or ".mp4"
+            original_name = f"original{suffix}"
+            shutil.copy2(self.source_path, media / original_name)
+            writer = _open_writer(str(media / "mosaic_preview.mp4"), fps, (width, height))
+            mask_writer = _open_writer(str(media / "privacy_mask.mp4"), fps, (width, height))
+            if writer is None or mask_writer is None:
+                raise RuntimeError("无法创建草稿预览或遮罩视频")
+            tracks_path = temp_root / "tracks.jsonl"
+            with tracks_path.open("w", encoding="utf-8") as tracks_file:
+                while not self.stop_event.is_set() and (not self.max_frames or written < self.max_frames):
+                    ok, frame = capture.read()
+                    if not ok:
+                        break
+                    processed = self.processor.process(frame, self.config)
+                    regions = self.processor.privacy_regions(frame.shape, self.config)
+                    writer.write(processed)
+                    mask_writer.write(render_mask(frame.shape, regions))
+                    tracks_file.write(json.dumps({
+                        "frame": written,
+                        "time": round(written / fps, 6),
+                        "regions": regions,
+                    }, ensure_ascii=False, separators=(",", ":")) + "\n")
+                    written += 1
+                    if written == 1 or written % 5 == 0:
+                        self._progress(DraftProgress(written, total))
+            # Finalize the MP4 headers before putting the files into the ZIP.
+            # OpenCV writes the moov atom on release, so zipping while the
+            # writers are still alive produces a package that cannot reopen.
+            writer.release()
+            writer = None
+            mask_writer.release()
+            mask_writer = None
+            if self.stop_event.is_set():
+                self._progress(DraftProgress(written, total, error="草稿导出已取消"))
+                return
+            duration = written / fps if fps else 0.0
+            metadata = {
+                "schema_version": 1,
+                "kind": "face_mosaic_editable_draft",
+                "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
+                "config": _config_payload(self.config),
+                "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
+                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4"},
+            }
+            (temp_root / "draft.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+            (temp_root / "timeline.fcpxml").write_text(_build_fcpxml(original_name, width, height, fps, duration), encoding="utf-8")
+            (temp_root / "README.txt").write_text(
+                "Face Mosaic Studio 可编辑草稿包\n\n"
+                "media/original.* 是原视频，media/mosaic_preview.mp4 是当前处理预览，media/privacy_mask.mp4 是黑底白色遮罩。\n"
+                "tracks.jsonl 每行对应一帧，regions 可以直接修改、删除或新增。坐标单位是原视频像素。\n"
+                "修改 tracks.jsonl 后，在草稿目录运行 python render_from_draft.py --draft draft.json --output corrected.mp4。\n"
+                "timeline.fcpxml 可尝试导入支持 FCPXML 的剪辑软件。剪映等软件若不接受 FCPXML，可直接导入原视频、预览视频和遮罩视频继续剪辑。\n",
+                encoding="utf-8",
+            )
+            if output_path.exists():
+                output_path.unlink()
+            with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+                for file in temp_root.rglob("*"):
+                    if file.is_file():
+                        archive.write(file, file.relative_to(temp_root).as_posix())
+            self._progress(DraftProgress(written, total, done=True, output_path=str(output_path)))
+        except Exception as exc:
+            self._progress(DraftProgress(written, total, error=str(exc)))
+        finally:
+            if writer is not None:
+                writer.release()
+            if mask_writer is not None:
+                mask_writer.release()
+            capture.release()
+            shutil.rmtree(temp_root, ignore_errors=True)
+
+
+def render_from_draft(source_path: str, tracks_path: str, output_path: str, block_size: int = 16) -> int:
+    """Render an edited tracks.jsonl file back to a video."""
+    capture = cv2.VideoCapture(str(source_path))
+    if not capture.isOpened():
+        raise RuntimeError(f"无法打开源视频: {source_path}")
+    fps = float(capture.get(cv2.CAP_PROP_FPS) or 25.0)
+    total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    writer = _open_writer(str(output_path), fps, (width, height))
+    if writer is None:
+        capture.release()
+        raise RuntimeError(f"无法创建输出视频: {output_path}")
+    written = 0
+    try:
+        with Path(tracks_path).open("r", encoding="utf-8") as tracks_file:
+            for line in tracks_file:
+                record = json.loads(line)
+                ok, frame = capture.read()
+                if not ok:
+                    break
+                writer.write(render_regions(frame, record.get("regions", ()), block_size))
+                written += 1
+    finally:
+        writer.release()
+        capture.release()
+    return written

@@ -23,7 +23,12 @@
 2. 选择只遮眼睛、整脸或整个人。
 3. 想保留某个人时，在预览中的脸上单击。黄色圆点是跳过锚点。
 4. 拖动播放位置滑块查看任意位置，拖动过程中画面会持续刷新。人多或移动快时建议保持检测间隔为 1。
-5. 选择导出格式和保存地址，再点击“导出处理后视频”。
+5. 需要直接成片时，点击“导出处理后视频”。
+6. 需要人工检查或二次创作时，点击“导出可编辑草稿”。草稿包说明见 [docs/editable-draft.md](docs/editable-draft.md)。
+
+## 可编辑草稿
+
+草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。
 
 ## 安装
 
@@ -46,13 +51,11 @@ python app.py
 
 ## 测试与评估
 
-四段样例视频是 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4`。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。复现命令是
+四段样例视频是 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4`。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。复现命令是
 
 ```powershell
 python evaluation/run_effect_regression.py
 ```
-
-导出格式也有独立验证报告，见 [docs/export-validation.md](docs/export-validation.md)。报告用同一个 `ExportWorker` 生成 MP4、AVI 和 MKV，再用 OpenCV 与 ffprobe 重新打开，检查容器、编码、帧数、尺寸、首尾帧和时长。保存对话框支持直接输入完整路径，文件名没有扩展名时会按当前格式自动补上。
 
 回归报告中的参考框用于模型一致性对比，不等同于人工逐帧真值。真实项目如果要对外承诺 95% 以上，仍应使用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。
 

@@ -573,6 +573,69 @@ class MosaicProcessor:
         x, y, w, h = (int(v) for v in box)
         cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2, cv2.LINE_AA)
 
+    def privacy_regions(self, frame_shape: Sequence[int], config: ProcessingConfig) -> list[dict]:
+        """Return the regions used by the current frame's privacy effect.
+
+        The preview and final export still use :meth:`process` as their fast
+        rendering path.  This companion method exposes the exact regions after
+        tracking so a draft package can be corrected frame by frame in another
+        tool and rendered again without running the detector a second time.
+        Coordinates are pixel coordinates in the source frame.
+        """
+        height, width = int(frame_shape[0]), int(frame_shape[1])
+        regions: list[dict] = []
+        if config.mode is EffectMode.PERSON:
+            for index, box in enumerate(self._person_boxes):
+                if self._is_excluded(box, frame_shape, config.excluded_points):
+                    continue
+                clipped = _clip_box(box, width, height)
+                if clipped is not None:
+                    regions.append({"id": f"person-{index}", "kind": "pixelate", "target": "person", "box": list(clipped)})
+            return regions
+        if config.mode is EffectMode.EYES:
+            for index, face in enumerate(self._face_boxes):
+                if self._is_excluded(face, frame_shape, config.excluded_points):
+                    continue
+                landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
+                score = self._face_scores[index] if index < len(self._face_scores) else 0.0
+                if score >= 0.35 and self._landmarks_are_plausible(face, landmarks):
+                    left_eye, right_eye = landmarks[0], landmarks[1]
+                    centre = (left_eye + right_eye) / 2.0
+                    centre = centre + np.array([0.0, face[3] * 0.04], dtype=np.float32)
+                    direction = right_eye - left_eye
+                    distance = max(1.0, float(np.linalg.norm(direction)))
+                    angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
+                    bar_width = distance * 1.90
+                    bar_height = max(8.0, face[3] * 0.24)
+                    rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
+                    polygon = cv2.boxPoints(rectangle).astype(np.int32)
+                    regions.append({"id": f"eyes-{index}", "kind": "white_bar", "target": "eyes", "points": polygon.tolist()})
+                    continue
+                eyes = self._eye_boxes.get(index, ())
+                if len(eyes) >= 2:
+                    left = min(eye[0] for eye in eyes)
+                    top = min(eye[1] for eye in eyes)
+                    right = max(eye[0] + eye[2] for eye in eyes)
+                    bottom = max(eye[1] + eye[3] for eye in eyes)
+                    pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
+                    box = (left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2)
+                elif score >= 0.70 and self._landmarks_are_plausible(face, landmarks):
+                    x, y, w, h = face
+                    box = (x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19))
+                else:
+                    continue
+                clipped = _clip_box(box, width, height)
+                if clipped is not None:
+                    regions.append({"id": f"eyes-{index}", "kind": "white_bar", "target": "eyes", "box": list(clipped)})
+            return regions
+        for index, face in enumerate(self._face_boxes):
+            if self._is_excluded(face, frame_shape, config.excluded_points):
+                continue
+            mask_box = _expand_box(face, width, height, margin=0.30)
+            if mask_box is not None:
+                regions.append({"id": f"face-{index}", "kind": "pixelate", "target": "face", "box": list(mask_box)})
+        return regions
+
     def process(self, frame: np.ndarray, config: ProcessingConfig) -> np.ndarray:
         """Return an anonymised copy of ``frame`` in BGR order."""
         if frame is None or frame.size == 0:
