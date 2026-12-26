@@ -25,13 +25,15 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 高置信度补检和短时光流跟踪，减少远处小脸漏检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 
-预览时间线支持拖动定位，播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
+播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
 
-公开样例抽帧结果是 `crosswalk_red_car` 最多 18 张脸，`pedestrians_summer_street` 最多 20 张脸，`street_person_in_red` 最多 16 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 99.97%、眼部白条覆盖率 97.74%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
+公开样例抽帧结果是 `crosswalk_red_car` 最多 18 张脸，`pedestrians_summer_street` 最多 20 张脸，`street_person_in_red` 最多 16 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 100%、眼部白条覆盖率 100%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
 
 更多说明、截图、测试视频来源和带标注评估在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md)、[docs/test-videos.md](face_mosaic_studio/docs/test-videos.md) 和 [docs/annotated-evaluation.md](face_mosaic_studio/docs/annotated-evaluation.md)。
 
 真实多人视频逐帧审计在 [docs/real-crowd-evaluation.md](face_mosaic_studio/docs/real-crowd-evaluation.md)。该报告使用 SCRFD 参考框进行模型一致性和遮挡覆盖回归，最终项目验收仍应使用人工修订的目标视频真值。
+
+四段样例视频的连续 60 帧对照结果见 [docs/multi-video-audit-60.md](face_mosaic_studio/docs/multi-video-audit-60.md)。默认检测间隔为 1，逐帧检测和 EMA 平滑同时保留实时性与稳定性。
 
 ## 旧实验
 

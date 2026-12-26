@@ -1,0 +1,46 @@
+[
+  {
+    "video": ".tmp\\yolo-stream\\videos\\crosswalk_red_car.mp4",
+    "frames": 60,
+    "reference_faces": 796,
+    "production_faces": 794,
+    "matched_faces": 794,
+    "reference_recall_proxy": 0.9975,
+    "production_precision_proxy": 1.0,
+    "mean_matched_iou": 0.8647,
+    "detection_interval": 1
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\pedestrians_summer_street.mp4",
+    "frames": 60,
+    "reference_faces": 434,
+    "production_faces": 432,
+    "matched_faces": 432,
+    "reference_recall_proxy": 0.9954,
+    "production_precision_proxy": 1.0,
+    "mean_matched_iou": 0.8431,
+    "detection_interval": 1
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\street_person_in_red.mp4",
+    "frames": 60,
+    "reference_faces": 771,
+    "production_faces": 771,
+    "matched_faces": 771,
+    "reference_recall_proxy": 1.0,
+    "production_precision_proxy": 1.0,
+    "mean_matched_iou": 0.8284,
+    "detection_interval": 1
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\yoga_warrior_pose.mp4",
+    "frames": 60,
+    "reference_faces": 203,
+    "production_faces": 203,
+    "matched_faces": 203,
+    "reference_recall_proxy": 1.0,
+    "production_precision_proxy": 1.0,
+    "mean_matched_iou": 0.9341,
+    "detection_interval": 1
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "file": "crosswalk_red_car.mp4",
+    "frames": 600,
+    "sample_every": 5,
+    "sampled_frames": 120,
+    "max_faces_in_sample": 31,
+    "mean_faces_in_sample": 15.78,
+    "wall_seconds": 20.4
+  },
+  {
+    "file": "pedestrians_summer_street.mp4",
+    "frames": 600,
+    "sample_every": 5,
+    "sampled_frames": 120,
+    "max_faces_in_sample": 30,
+    "mean_faces_in_sample": 18.45,
+    "wall_seconds": 20.63
+  },
+  {
+    "file": "street_person_in_red.mp4",
+    "frames": 474,
+    "sample_every": 5,
+    "sampled_frames": 95,
+    "max_faces_in_sample": 20,
+    "mean_faces_in_sample": 13.95,
+    "wall_seconds": 13.4
+  },
+  {
+    "file": "yoga_warrior_pose.mp4",
+    "frames": 374,
+    "sample_every": 5,
+    "sampled_frames": 75,
+    "max_faces_in_sample": 12,
+    "mean_faces_in_sample": 8.48,
+    "wall_seconds": 11.07
+  }
+]

@@ -85,11 +85,14 @@ class PreviewWorker(threading.Thread):
         try:
             while not self.stop_event.is_set():
                 seek_target = self._take_seek()
+                did_seek = seek_target is not None
                 if seek_target is not None:
                     capture.set(cv2.CAP_PROP_POS_FRAMES, seek_target)
                     index = seek_target
                     self.processor.reset()
-                if self.pause_event.is_set():
+                # Scrubbing must still render the requested frame while the
+                # normal playback loop is paused during a drag operation.
+                if self.pause_event.is_set() and not did_seek:
                     self.stop_event.wait(0.08)
                     continue
                 ok, frame = capture.read()
@@ -209,13 +212,14 @@ class FaceMosaicStudio(tk.Tk):
 
         self.mode_var = tk.StringVar(value=EffectMode.FACE.value)
         self.block_var = tk.IntVar(value=16)
-        self.interval_var = tk.IntVar(value=2)
+        self.interval_var = tk.IntVar(value=1)
         self.box_var = tk.BooleanVar(value=False)
         self.high_recall_var = tk.BooleanVar(value=True)
         self.speed_var = tk.StringVar(value="1x")
         self.output_format_var = tk.StringVar(value="mp4")
         self.timeline_var = tk.DoubleVar(value=0)
         self.timeline_dragging = False
+        self.timeline_resume_after = False
         self.status_var = tk.StringVar(value="请选择一个视频开始")
         self.file_var = tk.StringVar(value="尚未导入视频")
         self.progress_var = tk.DoubleVar(value=0)
@@ -320,7 +324,7 @@ class FaceMosaicStudio(tk.Tk):
 
         timeline = ttk.Frame(preview_side)
         timeline.pack(fill="x", pady=(8, 0))
-        ttk.Label(timeline, text="时间线").pack(side="left")
+        ttk.Label(timeline, text="播放位置（拖动实时预览）").pack(side="left")
         self.timeline_scale = ttk.Scale(timeline, from_=0, to=1, variable=self.timeline_var, command=self._timeline_changed)
         self.timeline_scale.pack(side="left", fill="x", expand=True, padx=(8, 8))
         self.timeline_scale.bind("<ButtonPress-1>", self._timeline_press)
@@ -328,18 +332,13 @@ class FaceMosaicStudio(tk.Tk):
         self.timeline_text = ttk.Label(timeline, text="0 / 0 帧", width=15, anchor="e")
         self.timeline_text.pack(side="right")
 
-        footer = ttk.Frame(preview_side)
-        footer.pack(fill="x", pady=(10, 0))
-        self.progress = ttk.Progressbar(footer, variable=self.progress_var, maximum=100)
-        self.progress.pack(side="left", fill="x", expand=True)
-        ttk.Label(footer, textvariable=self.progress_text, width=18, anchor="e").pack(side="right", padx=(12, 0))
-
         playback = ttk.Frame(preview_side)
-        playback.pack(fill="x", pady=(6, 0))
+        playback.pack(fill="x", pady=(10, 0))
         ttk.Label(playback, text="播放速度").pack(side="left")
         speed_box = ttk.Combobox(playback, textvariable=self.speed_var, values=("0.25x", "0.5x", "1x", "1.5x", "2x", "3x"), state="readonly", width=7)
         speed_box.pack(side="left", padx=(8, 0))
         speed_box.bind("<<ComboboxSelected>>", self._speed_changed)
+        ttk.Label(playback, textvariable=self.progress_text, anchor="e").pack(side="right")
 
     def _block_changed(self, value: str) -> None:
         self.block_value_label.configure(text=f"{round(float(value))} px")
@@ -388,11 +387,22 @@ class FaceMosaicStudio(tk.Tk):
 
     def _timeline_press(self, _event=None) -> None:
         self.timeline_dragging = True
+        self.timeline_resume_after = bool(
+            self.preview_worker
+            and self.preview_worker.is_alive()
+            and not self.preview_pause.is_set()
+        )
+        # Freeze normal playback while the pointer is moving. Each slider
+        # update below still renders its requested frame immediately.
+        self.preview_pause.set()
+        self.status_var.set("拖动时间线，正在实时预览")
 
     def _timeline_changed(self, value: str) -> None:
         if not self.timeline_dragging or not self.total_frames:
             return
         frame_index = max(0, min(self.total_frames - 1, round(float(value))))
+        if self.preview_worker and self.preview_worker.is_alive():
+            self.preview_worker.request_seek(frame_index)
         self.timeline_text.configure(text=f"{frame_index + 1} / {self.total_frames} 帧")
 
     def _timeline_release(self, _event=None) -> None:
@@ -406,6 +416,12 @@ class FaceMosaicStudio(tk.Tk):
             self._start_preview()
             if self.preview_worker:
                 self.preview_worker.request_seek(frame_index)
+        if self.timeline_resume_after:
+            self.preview_pause.clear()
+            self.play_button.configure(text="Ⅱ  暂停预览")
+        else:
+            self.preview_pause.set()
+            self.play_button.configure(text="▶  继续预览")
         self.status_var.set(f"跳转到第 {frame_index + 1} 帧")
 
     def _open_video(self) -> None:

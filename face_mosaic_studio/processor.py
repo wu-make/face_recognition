@@ -27,7 +27,7 @@ class EffectMode(str, Enum):
 class ProcessingConfig:
     mode: EffectMode = EffectMode.FACE
     block_size: int = 16
-    detection_interval: int = 2
+    detection_interval: int = 1
     draw_boxes: bool = False
     high_recall: bool = True
     excluded_points: tuple[tuple[float, float], ...] = field(default_factory=tuple)
@@ -259,7 +259,7 @@ class MosaicProcessor:
             if high_recall and self.yunet is not None:
                 # YuNet complements SCRFD on very small frontal faces. Only
                 # add spatially distinct boxes to avoid duplicate mosaics.
-                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 1280, 0.75)
+                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 1280, 0.90)
                 for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
                     if any(_iou(box, existing) >= 0.15 for existing in boxes):
                         continue
@@ -306,8 +306,10 @@ class MosaicProcessor:
         current_faces: list[tuple[int, int, int, int]],
         current_landmarks: list[np.ndarray | None],
         current_scores: list[float],
+        max_missed_detections: int | None = None,
     ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float], list[int]]:
         """Keep a briefly missed face covered while other faces are detected."""
+        allowed_misses = self._max_missed_detections if max_missed_detections is None else max(0, max_missed_detections)
         previous = list(self._face_boxes)
         previous_landmarks = list(self._face_landmarks)
         previous_scores = list(self._face_scores)
@@ -339,7 +341,7 @@ class MosaicProcessor:
                 merged_landmarks.append(current_landmarks[new_index])
                 merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
                 merged_misses.append(0)
-            elif previous_misses[old_index] < self._max_missed_detections:
+            elif previous_misses[old_index] < allowed_misses:
                 merged_boxes.append(old_box)
                 merged_landmarks.append(previous_landmarks[old_index] if old_index < len(previous_landmarks) else None)
                 merged_scores.append(previous_scores[old_index] if old_index < len(previous_scores) else 0.0)
@@ -351,7 +353,39 @@ class MosaicProcessor:
             merged_landmarks.append(current_landmarks[new_index] if new_index < len(current_landmarks) else None)
             merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
             merged_misses.append(0)
-        return merged_boxes, merged_landmarks, merged_scores, merged_misses
+        # A detector miss followed by a shifted re-detection can otherwise
+        # leave two short-lived boxes for the same person. Keep the newest and
+        # highest-confidence track when centres are close, while preserving
+        # genuinely adjacent faces whose centres are farther apart.
+        order = sorted(
+            range(len(merged_boxes)),
+            key=lambda index: (merged_misses[index] > 0, -merged_scores[index]),
+        )
+        kept: list[int] = []
+        for index in order:
+            box = merged_boxes[index]
+            duplicate = False
+            for kept_index in kept:
+                other = merged_boxes[kept_index]
+                overlap = _iou(box, other)
+                cx = box[0] + box[2] / 2.0
+                cy = box[1] + box[3] / 2.0
+                ox = other[0] + other[2] / 2.0
+                oy = other[1] + other[3] / 2.0
+                centre_distance = float(np.hypot(cx - ox, cy - oy))
+                scale = max(1.0, min(max(box[2], box[3]), max(other[2], other[3])))
+                if overlap >= 0.10 and centre_distance <= 0.45 * scale:
+                    duplicate = True
+                    break
+            if not duplicate:
+                kept.append(index)
+        kept.sort()
+        return (
+            [merged_boxes[index] for index in kept],
+            [merged_landmarks[index] for index in kept],
+            [merged_scores[index] for index in kept],
+            [merged_misses[index] for index in kept],
+        )
 
     def _track_boxes_with_optical_flow(self, gray: np.ndarray) -> None:
         """Move existing face regions between detector frames using sparse flow."""
@@ -501,7 +535,10 @@ class MosaicProcessor:
         if should_detect:
             current_faces, current_landmarks, current_scores = self._detect_faces(frame, config.high_recall)
             self._face_boxes, self._face_landmarks, self._face_scores, self._face_miss_counts = self._merge_face_tracks(
-                current_faces, current_landmarks, current_scores
+                current_faces,
+                current_landmarks,
+                current_scores,
+                max_missed_detections=0 if config.detection_interval <= 1 else None,
             )
             self._face_missed_detections = 0 if current_faces else self._face_missed_detections + 1
             if not current_faces and not self._face_boxes:
@@ -584,6 +621,7 @@ class MosaicProcessor:
                     self._draw_box(output, face, (72, 196, 255))
 
         return output
+
 
 
 
