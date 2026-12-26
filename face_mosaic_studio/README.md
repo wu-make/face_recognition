@@ -46,7 +46,7 @@ python app.py
 
 ## 多人测试
 
-我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4` 和 `street_person_in_red.mp4` 的抽样帧中，最大检测人数分别为 18、20 和 16。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
+我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4` 的抽样帧中，最大检测人数分别为 31、30、20 和 12。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
 
 ```bash
 python benchmark.py path/to/video.mp4

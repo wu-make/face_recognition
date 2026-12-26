@@ -27,7 +27,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
 
-公开样例抽帧结果是 `crosswalk_red_car` 最多 18 张脸，`pedestrians_summer_street` 最多 20 张脸，`street_person_in_red` 最多 16 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 100%、眼部白条覆盖率 100%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
+公开样例抽帧结果是 `crosswalk_red_car` 最多 31 张脸，`pedestrians_summer_street` 最多 30 张脸，`street_person_in_red` 最多 20 张脸，`yoga_warrior_pose` 最多 12 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 100%、眼部白条覆盖率 100%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
 
 更多说明、截图、测试视频来源和带标注评估在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md)、[docs/test-videos.md](face_mosaic_studio/docs/test-videos.md) 和 [docs/annotated-evaluation.md](face_mosaic_studio/docs/annotated-evaluation.md)。
 
