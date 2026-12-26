@@ -9,10 +9,10 @@ and rerender a new video with ``render_from_draft.py``.
 from __future__ import annotations
 
 import json
-import math
 import os
 import queue
 import shutil
+import subprocess
 import tempfile
 import threading
 import zipfile
@@ -55,6 +55,53 @@ def _open_writer(output_path: str, fps: float, size: tuple[int, int]) -> cv2.Vid
             return writer
         writer.release()
     return None
+
+
+def _source_has_audio(source_path: str) -> bool:
+    """Return whether ffprobe sees a real audio stream in the source."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return False
+    result = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index", "-of", "csv=p=0", source_path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0 and bool(result.stdout.strip())
+
+
+def _mux_source_audio(source_path: str, video_only_path: Path, output_path: Path) -> bool:
+    """Mux the source audio into a rendered video when ffmpeg is available."""
+    if not _source_has_audio(source_path):
+        if video_only_path != output_path:
+            if output_path.exists():
+                output_path.unlink()
+            video_only_path.replace(output_path)
+        return False
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        if video_only_path != output_path:
+            if output_path.exists():
+                output_path.unlink()
+            video_only_path.replace(output_path)
+        return False
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_path.exists():
+        output_path.unlink()
+    commands = (
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-shortest", str(output_path)],
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output_path)],
+    )
+    for command in commands:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        if result.returncode == 0 and output_path.exists() and output_path.stat().st_size > 0:
+            video_only_path.unlink(missing_ok=True)
+            return True
+        output_path.unlink(missing_ok=True)
+    if video_only_path != output_path:
+        video_only_path.replace(output_path)
+    return False
 
 
 def _pixelate(frame: np.ndarray, box: Sequence[int], block_size: int) -> None:
@@ -216,7 +263,8 @@ class DraftExportWorker(threading.Thread):
             suffix = Path(self.source_path).suffix.lower() or ".mp4"
             original_name = f"original{suffix}"
             shutil.copy2(self.source_path, media / original_name)
-            writer = _open_writer(str(media / "mosaic_preview.mp4"), fps, (width, height))
+            preview_video_only = media / "mosaic_preview_video_only.mp4"
+            writer = _open_writer(str(preview_video_only), fps, (width, height))
             mask_writer = _open_writer(str(media / "privacy_mask.mp4"), fps, (width, height))
             if writer is None or mask_writer is None:
                 raise RuntimeError("无法创建草稿预览或遮罩视频")
@@ -248,6 +296,8 @@ class DraftExportWorker(threading.Thread):
             if self.stop_event.is_set():
                 self._progress(DraftProgress(written, total, error="草稿导出已取消"))
                 return
+            preview_path = media / "mosaic_preview.mp4"
+            audio_preserved = _mux_source_audio(self.source_path, preview_video_only, preview_path)
             duration = written / fps if fps else 0.0
             metadata = {
                 "schema_version": 1,
@@ -255,13 +305,14 @@ class DraftExportWorker(threading.Thread):
                 "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
                 "config": _config_payload(self.config),
                 "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
-                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4"},
+                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved},
             }
             (temp_root / "draft.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
             (temp_root / "timeline.fcpxml").write_text(_build_fcpxml(original_name, width, height, fps, duration), encoding="utf-8")
             (temp_root / "README.txt").write_text(
                 "Face Mosaic Studio 可编辑草稿包\n\n"
                 "media/original.* 是原视频，media/mosaic_preview.mp4 是当前处理预览，media/privacy_mask.mp4 是黑底白色遮罩。\n"
+                "如果系统安装了 ffmpeg，预览视频和重新渲染的视频会复用原视频音频；原视频文件始终原样保留。\n"
                 "tracks.jsonl 每行对应一帧，regions 可以直接修改、删除或新增。坐标单位是原视频像素。\n"
                 "修改 tracks.jsonl 后，在草稿目录运行 python render_from_draft.py --draft draft.json --output corrected.mp4。\n"
                 "timeline.fcpxml 可尝试导入支持 FCPXML 的剪辑软件。剪映等软件若不接受 FCPXML，可直接导入原视频、预览视频和遮罩视频继续剪辑。\n",
@@ -288,16 +339,22 @@ class DraftExportWorker(threading.Thread):
 def render_from_draft(source_path: str, tracks_path: str, output_path: str, block_size: int = 16) -> int:
     """Render an edited tracks.jsonl file back to a video."""
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    output = Path(output_path)
+    fd, temp_name = tempfile.mkstemp(prefix=".face_mosaic_render_", suffix=output.suffix or ".mp4", dir=str(output.parent))
+    os.close(fd)
+    video_only = Path(temp_name)
     capture = cv2.VideoCapture(str(source_path))
     if not capture.isOpened():
+        video_only.unlink(missing_ok=True)
         raise RuntimeError(f"无法打开源视频: {source_path}")
     fps = float(capture.get(cv2.CAP_PROP_FPS) or 25.0)
     total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
     width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    writer = _open_writer(str(output_path), fps, (width, height))
+    writer = _open_writer(str(video_only), fps, (width, height))
     if writer is None:
         capture.release()
+        video_only.unlink(missing_ok=True)
         raise RuntimeError(f"无法创建输出视频: {output_path}")
     written = 0
     try:
@@ -312,4 +369,5 @@ def render_from_draft(source_path: str, tracks_path: str, output_path: str, bloc
     finally:
         writer.release()
         capture.release()
+    _mux_source_audio(source_path, video_only, output)
     return written

@@ -28,7 +28,7 @@
 
 ## 可编辑草稿
 
-草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。
+草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。
 
 ## 安装
 
@@ -57,7 +57,7 @@ python app.py
 python evaluation/run_effect_regression.py
 ```
 
-回归报告中的参考框用于模型一致性对比，不等同于人工逐帧真值。真实项目如果要对外承诺 95% 以上，仍应使用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。
+可编辑草稿的四段视频回归见 [docs/four-video-draft-validation.md](docs/four-video-draft-validation.md)。回归报告中的参考框用于模型一致性对比，不等同于人工逐帧真值。真实项目如果要对外承诺 95% 以上，仍应使用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。
 
 ## 许可与模型
 

@@ -25,4 +25,4 @@
 python render_from_draft.py --draft draft.json --output corrected.mp4
 ```
 
-`pixelate` 区域会生成马赛克，`white_bar` 区域会生成眼部白条。剪辑软件可以直接使用原视频、处理预览和 `privacy_mask.mp4`。FCPXML 是否直接接受取决于具体软件版本。
+`pixelate` 区域会生成马赛克，`white_bar` 区域会生成眼部白条。剪辑软件可以直接使用原视频、处理预览和 `privacy_mask.mp4`。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。FCPXML 是否直接接受取决于具体软件版本。
