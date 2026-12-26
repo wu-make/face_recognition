@@ -1,0 +1,369 @@
+{
+  "frames_per_case": 0,
+  "cases": [
+    {
+      "source": ".tmp\\yolo-stream\\videos\\crosswalk_red_car.mp4",
+      "package": ".tmp\\draft_regression_full\\crosswalk_red_car_draft.zip",
+      "worker_finished": true,
+      "progress": {
+        "written": 600,
+        "total": 600,
+        "done": true,
+        "error": "",
+        "output_path": ".tmp\\draft_regression_full\\crosswalk_red_car_draft.zip"
+      },
+      "required_files": true,
+      "metadata": {
+        "filename": "crosswalk_red_car.mp4",
+        "fps": 30.0,
+        "width": 1280,
+        "height": 720,
+        "frames": 600,
+        "duration": 20.0
+      },
+      "track_sync": true,
+      "audio": {
+        "source": [],
+        "preview": [],
+        "mask": [],
+        "corrected": []
+      },
+      "original_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "preview_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_nonzero": true,
+      "corrected_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "corrected_frames": 600,
+      "manual_edit_changed_pixels": true,
+      "audio_requirement": "source_has_no_audio_stream",
+      "pass": true
+    },
+    {
+      "source": ".tmp\\yolo-stream\\videos\\pedestrians_summer_street.mp4",
+      "package": ".tmp\\draft_regression_full\\pedestrians_summer_street_draft.zip",
+      "worker_finished": true,
+      "progress": {
+        "written": 600,
+        "total": 600,
+        "done": true,
+        "error": "",
+        "output_path": ".tmp\\draft_regression_full\\pedestrians_summer_street_draft.zip"
+      },
+      "required_files": true,
+      "metadata": {
+        "filename": "pedestrians_summer_street.mp4",
+        "fps": 30.0,
+        "width": 1280,
+        "height": 720,
+        "frames": 600,
+        "duration": 20.0
+      },
+      "track_sync": true,
+      "audio": {
+        "source": [],
+        "preview": [],
+        "mask": [],
+        "corrected": []
+      },
+      "original_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "preview_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_nonzero": true,
+      "corrected_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "corrected_frames": 600,
+      "manual_edit_changed_pixels": true,
+      "audio_requirement": "source_has_no_audio_stream",
+      "pass": true
+    },
+    {
+      "source": ".tmp\\yolo-stream\\videos\\street_person_in_red.mp4",
+      "package": ".tmp\\draft_regression_full\\street_person_in_red_draft.zip",
+      "worker_finished": true,
+      "progress": {
+        "written": 474,
+        "total": 474,
+        "done": true,
+        "error": "",
+        "output_path": ".tmp\\draft_regression_full\\street_person_in_red_draft.zip"
+      },
+      "required_files": true,
+      "metadata": {
+        "filename": "street_person_in_red.mp4",
+        "fps": 30.0,
+        "width": 1280,
+        "height": 720,
+        "frames": 474,
+        "duration": 15.8
+      },
+      "track_sync": true,
+      "audio": {
+        "source": [],
+        "preview": [],
+        "mask": [],
+        "corrected": []
+      },
+      "original_video": {
+        "opened": true,
+        "frames": 474,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "preview_video": {
+        "opened": true,
+        "frames": 474,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_video": {
+        "opened": true,
+        "frames": 474,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_nonzero": true,
+      "corrected_video": {
+        "opened": true,
+        "frames": 474,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "corrected_frames": 474,
+      "manual_edit_changed_pixels": true,
+      "audio_requirement": "source_has_no_audio_stream",
+      "pass": true
+    },
+    {
+      "source": ".tmp\\yolo-stream\\videos\\yoga_warrior_pose.mp4",
+      "package": ".tmp\\draft_regression_full\\yoga_warrior_pose_draft.zip",
+      "worker_finished": true,
+      "progress": {
+        "written": 374,
+        "total": 374,
+        "done": true,
+        "error": "",
+        "output_path": ".tmp\\draft_regression_full\\yoga_warrior_pose_draft.zip"
+      },
+      "required_files": true,
+      "metadata": {
+        "filename": "yoga_warrior_pose.mp4",
+        "fps": 30.0,
+        "width": 1280,
+        "height": 720,
+        "frames": 374,
+        "duration": 12.466666666666667
+      },
+      "track_sync": true,
+      "audio": {
+        "source": [],
+        "preview": [],
+        "mask": [],
+        "corrected": []
+      },
+      "original_video": {
+        "opened": true,
+        "frames": 374,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "preview_video": {
+        "opened": true,
+        "frames": 374,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_video": {
+        "opened": true,
+        "frames": 374,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_nonzero": true,
+      "corrected_video": {
+        "opened": true,
+        "frames": 374,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "corrected_frames": 374,
+      "manual_edit_changed_pixels": true,
+      "audio_requirement": "source_has_no_audio_stream",
+      "pass": true
+    },
+    {
+      "source": ".tmp\\yolo-stream\\videos\\crosswalk_with_audio.mp4",
+      "package": ".tmp\\draft_regression_full_fixed\\crosswalk_with_audio_draft.zip",
+      "worker_finished": true,
+      "progress": {
+        "written": 600,
+        "total": 600,
+        "done": true,
+        "error": "",
+        "output_path": ".tmp\\draft_regression_full\\crosswalk_with_audio_draft.zip"
+      },
+      "required_files": true,
+      "metadata": {
+        "filename": "crosswalk_with_audio.mp4",
+        "fps": 30.0,
+        "width": 1280,
+        "height": 720,
+        "frames": 600,
+        "duration": 20.0
+      },
+      "track_sync": true,
+      "audio": {
+        "source": [
+          "aac"
+        ],
+        "preview": [
+          "aac"
+        ],
+        "mask": [],
+        "corrected": [
+          "aac"
+        ]
+      },
+      "original_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "preview_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "mask_nonzero": true,
+      "corrected_video": {
+        "opened": true,
+        "frames": 600,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "first": true,
+        "last": true
+      },
+      "corrected_frames": 600,
+      "manual_edit_changed_pixels": true,
+      "audio_requirement": "preserved",
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "validation_scope": "full source frame count for each case",
+  "audio_mux_regression": "AAC mux was rerun without -shortest; video frame count remains identical to tracks.jsonl.",
+  "jianying_ui_import": {
+    "application": "Jianying Pro 11.5.5.14461",
+    "status": "passed",
+    "assets_imported": [
+      "media/original.mp4",
+      "media/mosaic_preview.mp4",
+      "media/privacy_mask.mp4"
+    ],
+    "observed": "素材区显示三个视频缩略图，original 时长 00:20，预览和遮罩时长信息可读且遮罩画面可预览。"
+  }
+}

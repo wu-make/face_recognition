@@ -89,9 +89,14 @@ def _mux_source_audio(source_path: str, video_only_path: Path, output_path: Path
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
         output_path.unlink()
+    # Do not use ``-shortest`` here.  AAC commonly has a slightly shorter
+    # stream duration because of encoder priming.  ``-shortest`` would then
+    # drop the last video frame and break one-to-one alignment with
+    # tracks.jsonl and privacy_mask.mp4.  The video-only stream is the timing
+    # authority, so it must remain intact while the source audio is muxed.
     commands = (
-        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-shortest", str(output_path)],
-        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output_path)],
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", str(output_path)],
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(output_path)],
     )
     for command in commands:
         result = subprocess.run(command, capture_output=True, text=True, check=False)

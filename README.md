@@ -55,3 +55,5 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 需要人工补遮或继续剪辑时，点击“导出可编辑草稿”。草稿包说明和逐帧修订方法见 [可编辑草稿说明](face_mosaic_studio/docs/editable-draft.md)，验证报告见 [草稿验证报告](face_mosaic_studio/docs/editable-draft-validation.json)。
 
 四段样例视频的可编辑草稿回归见 [docs/four-video-draft-validation.md](face_mosaic_studio/docs/four-video-draft-validation.md)，包含遮罩同步、逐帧修订和音频复用验证。
+
+这份草稿回归使用四段真实样例的完整帧数，另加一份 AAC 音频副本。预览、黑白遮罩和 `tracks.jsonl` 在五个案例中逐帧一致，剪映专业版 11.5.5.14461 已实测导入原视频、预览和遮罩三个素材。带音频案例的预览与手工修订输出保留 AAC，报告还记录了去除 `-shortest` 后的尾帧同步修复。
