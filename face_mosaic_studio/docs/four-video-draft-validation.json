@@ -286,7 +286,7 @@
         "total": 600,
         "done": true,
         "error": "",
-        "output_path": ".tmp\\draft_regression_full\\crosswalk_with_audio_draft.zip"
+        "output_path": ".tmp\\draft_regression_full_fixed\\crosswalk_with_audio_draft.zip"
       },
       "required_files": true,
       "metadata": {
