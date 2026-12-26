@@ -21,7 +21,11 @@ python app.py
 
 Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
-更多说明、截图、测试视频来源和 benchmark 结果在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md) 和 [docs/test-videos.md](face_mosaic_studio/docs/test-videos.md)。
+默认开启高覆盖检测。它会用 YuNet 的双尺度检测补足远处小脸，并在短暂漏检时保留最近安全区域。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
+
+公开样例抽帧结果是 `crosswalk_red_car` 最多 18 张脸，`pedestrians_summer_street` 最多 20 张脸，`street_person_in_red` 最多 16 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 99.97%、眼部白条覆盖率 97.74%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
+
+更多说明、截图、测试视频来源和带标注评估在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md)、[docs/test-videos.md](face_mosaic_studio/docs/test-videos.md) 和 [docs/annotated-evaluation.md](face_mosaic_studio/docs/annotated-evaluation.md)。
 
 ## 旧实验
 
