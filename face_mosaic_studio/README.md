@@ -52,6 +52,8 @@ python app.py
 python evaluation/run_effect_regression.py
 ```
 
+导出格式也有独立验证报告，见 [docs/export-validation.md](docs/export-validation.md)。报告用同一个 `ExportWorker` 生成 MP4、AVI 和 MKV，再用 OpenCV 与 ffprobe 重新打开，检查容器、编码、帧数、尺寸、首尾帧和时长。保存对话框支持直接输入完整路径，文件名没有扩展名时会按当前格式自动补上。
+
 回归报告中的参考框用于模型一致性对比，不等同于人工逐帧真值。真实项目如果要对外承诺 95% 以上，仍应使用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。
 
 ## 许可与模型

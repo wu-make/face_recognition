@@ -159,6 +159,25 @@ class ExportWorker(threading.Thread):
             except queue.Full:
                 pass
 
+    @staticmethod
+    def _codec_candidates(output_path: str) -> tuple[str, ...]:
+        """Return codecs in a practical order for the requested container."""
+        suffix = Path(output_path).suffix.lower()
+        if suffix == ".avi":
+            return ("XVID", "MJPG")
+        if suffix == ".mkv":
+            return ("mp4v", "XVID", "MJPG")
+        return ("mp4v", "avc1")
+
+    @classmethod
+    def _open_writer(cls, output_path: str, fps: float, size: tuple[int, int]) -> tuple[cv2.VideoWriter | None, str]:
+        for codec in cls._codec_candidates(output_path):
+            writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*codec), fps, size)
+            if writer.isOpened():
+                return writer, codec
+            writer.release()
+        return None, ""
+
     def run(self) -> None:
         capture = cv2.VideoCapture(self.source_path)
         if not capture.isOpened():
@@ -168,12 +187,11 @@ class ExportWorker(threading.Thread):
         total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
         width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        # mp4v is available in standard OpenCV wheels and avoids an FFmpeg
-        # command-line dependency. A user can change the extension to .avi if
-        # their local codec pack does not expose MP4 writing.
-        codec = "XVID" if Path(self.output_path).suffix.lower() == ".avi" else "mp4v"
-        writer = cv2.VideoWriter(self.output_path, cv2.VideoWriter_fourcc(*codec), fps, (width, height))
-        if not writer.isOpened():
+        # Prefer broadly supported OpenCV codecs and fall back when a local
+        # build lacks the first choice. The container is selected from the
+        # user-chosen extension, so MP4, AVI and MKV remain predictable.
+        writer, codec = self._open_writer(self.output_path, fps, (width, height))
+        if writer is None:
             capture.release()
             self._progress(ExportProgress(0, total, error="无法创建输出视频，请更换保存路径或扩展名"))
             return
@@ -612,6 +630,8 @@ class FaceMosaicStudio(tk.Tk):
         )
         if not output:
             return
+        if Path(output).suffix.lower() not in {".mp4", ".avi", ".mkv"}:
+            output = f"{output}.{self.output_format_var.get()}"
         self.export_stop.clear()
         self.progress_var.set(0)
         self.progress_text.set("导出准备中")
