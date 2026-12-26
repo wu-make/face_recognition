@@ -23,6 +23,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 如果希望完全不安装 Python，可以在 `face_mosaic_studio` 目录运行 `build_windows.bat`，得到 `dist/FaceMosaicStudio-windows-x64.zip`。解压后直接双击 `FaceMosaicStudio.exe`。
 
+也可以直接下载仓库里的 [Windows 压缩包](face_mosaic_studio/releases/FaceMosaicStudio-windows-x64.zip)，校验值见同目录的 `.sha256` 文件。
+
 默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 高置信度补检和短时光流跟踪，减少远处小脸漏检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 
 播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
@@ -34,6 +36,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 真实多人视频逐帧审计在 [docs/real-crowd-evaluation.md](face_mosaic_studio/docs/real-crowd-evaluation.md)。该报告使用 SCRFD 参考框进行模型一致性和遮挡覆盖回归，最终项目验收仍应使用人工修订的目标视频真值。
 
 四段样例视频的连续 60 帧对照结果见 [docs/multi-video-audit-60.md](face_mosaic_studio/docs/multi-video-audit-60.md)。默认检测间隔为 1，逐帧检测和 EMA 平滑同时保留实时性与稳定性。
+
+最新的眼部和整脸实时拖动回归见 [docs/multi-video-effect-regression.md](face_mosaic_studio/docs/multi-video-effect-regression.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动目标是否按序到达。预览拖动时只显示最新请求，避免快速拖动时旧帧堆积。仓库内的压缩包对应这份回归后的源码。
 
 ## 旧实验
 

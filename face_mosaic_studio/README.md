@@ -44,6 +44,8 @@ python app.py
 
 安装 Python 和依赖后，在项目目录运行 `build_windows.bat`。脚本会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。解压后双击 exe 即可使用，模型已经打包进单文件程序。
 
+仓库也附带了已经验证过的压缩包，可直接下载 [FaceMosaicStudio-windows-x64.zip](releases/FaceMosaicStudio-windows-x64.zip)。SHA-256 校验值在同目录的 `.sha256` 文件中。
+
 ## 多人测试
 
 我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4` 的抽样帧中，最大检测人数分别为 31、30、20 和 12。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
@@ -55,6 +57,8 @@ python benchmark.py path/to/video.mp4
 这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。带真值的合成回归结果和运行方式见 [docs/annotated-evaluation.md](docs/annotated-evaluation.md)。OpenCV Zoo 公布的 YuNet WIDER Face AP 是 easy 0.884、medium 0.866、hard 0.750，因此这里不会把模型宣传成“任何视频都能达到 95%”。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。模型指标和测试说明见 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。
 
 真实多人视频的连续 120 帧跟踪审计见 [docs/real-crowd-evaluation.md](docs/real-crowd-evaluation.md)，四段样例视频的 60 帧逐帧审计见 [docs/multi-video-audit-60.md](docs/multi-video-audit-60.md)。
+
+本次发布还增加了眼部和整脸模式的实时回归报告 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)。四段视频各抽取 60 帧，并在 0%、25%、50%、75%、90% 位置测试拖动预览。SCRFD 参考标签上的召回代理为 0.9954 至 1.0000，马赛克覆盖均值为 0.9995 至 1.0000，拖动目标的 P95 延迟约 222 至 269 ms。参考标签用于回归对比，不等同于人工真值。
 
 ## 许可与模型
 

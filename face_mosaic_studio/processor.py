@@ -16,6 +16,14 @@ from typing import Iterable, Sequence
 import cv2
 import numpy as np
 
+# Keep OpenCV's DNN and image kernels from oversubscribing the machine during
+# preview and export.  The bundled SCRFD model is CPU-bound and eight threads
+# is faster and noticeably smoother than spawning one worker per logical core.
+try:
+    cv2.setNumThreads(min(8, max(1, cv2.getNumberOfCPUs())))
+except (AttributeError, cv2.error):
+    pass
+
 
 class EffectMode(str, Enum):
     EYES = "eyes"

@@ -18,6 +18,15 @@ import cv2
 import numpy as np
 from PIL import Image, ImageTk
 
+# OpenCV otherwise picks the full logical CPU count.  On high-core machines
+# that oversubscription makes each DNN call compete with Tk's preview thread
+# and produces visible seek jitter.  Eight workers is a good upper bound for
+# this small real-time model while still leaving the UI responsive.
+try:
+    cv2.setNumThreads(min(8, max(1, cv2.getNumberOfCPUs())))
+except (AttributeError, cv2.error):
+    pass
+
 try:  # Supports both ``python app.py`` and ``python -m face_mosaic_studio.app``.
     from .processor import EffectMode, MosaicProcessor, ProcessingConfig
 except ImportError:
@@ -61,6 +70,10 @@ class PreviewWorker(threading.Thread):
             self.seek_target = None
             return target
 
+    def _has_seek(self) -> bool:
+        with self.seek_lock:
+            return self.seek_target is not None
+
     def _put_latest(self, packet: PreviewPacket) -> None:
         try:
             self.output_queue.put_nowait(packet)
@@ -100,6 +113,11 @@ class PreviewWorker(threading.Thread):
                     self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
                     break
                 output = self.processor.process(frame, self.config_getter())
+                # During a drag, only the newest target is useful.  Discard a
+                # completed stale frame before it reaches the canvas so the
+                # preview never visibly walks through old positions.
+                if self.pause_event.is_set() and self._has_seek():
+                    continue
                 self._put_latest(PreviewPacket(output, index))
                 index += 1
                 # The queue is bounded, so the UI receives the newest frame

@@ -1,0 +1,342 @@
+[
+  {
+    "video": ".tmp\\yolo-stream\\videos\\crosswalk_red_car.mp4",
+    "effects": [
+      {
+        "mode": "eyes",
+        "frames": 60,
+        "reference_faces": 796,
+        "production_faces": 794,
+        "matched_faces": 794,
+        "recall_proxy": 0.9975,
+        "precision_proxy": 1.0,
+        "mean_coverage": 1.0,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0,
+        "mean_latency_ms": 141.29,
+        "p95_latency_ms": 172.08,
+        "processing_fps": 7.08,
+        "changed_pixels": 98041,
+        "outside_reference_changed_pixels": 4571,
+        "outside_reference_changed_ratio": 0.046623,
+        "new_white_pixels_outside_reference": 0
+      },
+      {
+        "mode": "face",
+        "frames": 60,
+        "reference_faces": 796,
+        "production_faces": 794,
+        "matched_faces": 794,
+        "recall_proxy": 0.9975,
+        "precision_proxy": 1.0,
+        "mean_coverage": 1.0,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0,
+        "mean_latency_ms": 114.85,
+        "p95_latency_ms": 139.06,
+        "processing_fps": 8.71,
+        "changed_pixels": 544447,
+        "outside_reference_changed_pixels": 320534,
+        "outside_reference_changed_ratio": 0.588733,
+        "new_white_pixels_outside_reference": 0
+      }
+    ],
+    "live_drag": [
+      {
+        "mode": "eyes",
+        "seek_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "received_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "mean_seek_latency_ms": 220.11,
+        "p95_seek_latency_ms": 271.08,
+        "seek_fps_equivalent": 4.54
+      },
+      {
+        "mode": "face",
+        "seek_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "received_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "mean_seek_latency_ms": 204.73,
+        "p95_seek_latency_ms": 248.27,
+        "seek_fps_equivalent": 4.88
+      }
+    ]
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\pedestrians_summer_street.mp4",
+    "effects": [
+      {
+        "mode": "eyes",
+        "frames": 60,
+        "reference_faces": 434,
+        "production_faces": 432,
+        "matched_faces": 432,
+        "recall_proxy": 0.9954,
+        "precision_proxy": 1.0,
+        "mean_coverage": 0.9996,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0023,
+        "mean_latency_ms": 145.16,
+        "p95_latency_ms": 183.51,
+        "processing_fps": 6.89,
+        "changed_pixels": 57976,
+        "outside_reference_changed_pixels": 3857,
+        "outside_reference_changed_ratio": 0.066528,
+        "new_white_pixels_outside_reference": 1110
+      },
+      {
+        "mode": "face",
+        "frames": 60,
+        "reference_faces": 434,
+        "production_faces": 432,
+        "matched_faces": 432,
+        "recall_proxy": 0.9954,
+        "precision_proxy": 1.0,
+        "mean_coverage": 0.9996,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0023,
+        "mean_latency_ms": 107.57,
+        "p95_latency_ms": 121.1,
+        "processing_fps": 9.3,
+        "changed_pixels": 1138279,
+        "outside_reference_changed_pixels": 663804,
+        "outside_reference_changed_ratio": 0.583165,
+        "new_white_pixels_outside_reference": 0
+      }
+    ],
+    "live_drag": [
+      {
+        "mode": "eyes",
+        "seek_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "received_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "mean_seek_latency_ms": 195.96,
+        "p95_seek_latency_ms": 236.96,
+        "seek_fps_equivalent": 5.1
+      },
+      {
+        "mode": "face",
+        "seek_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "received_targets": [
+          0,
+          150,
+          300,
+          450,
+          540
+        ],
+        "mean_seek_latency_ms": 198.03,
+        "p95_seek_latency_ms": 242.42,
+        "seek_fps_equivalent": 5.05
+      }
+    ]
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\street_person_in_red.mp4",
+    "effects": [
+      {
+        "mode": "eyes",
+        "frames": 60,
+        "reference_faces": 771,
+        "production_faces": 771,
+        "matched_faces": 771,
+        "recall_proxy": 1.0,
+        "precision_proxy": 1.0,
+        "mean_coverage": 0.9995,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0039,
+        "mean_latency_ms": 126.33,
+        "p95_latency_ms": 146.83,
+        "processing_fps": 7.92,
+        "changed_pixels": 96633,
+        "outside_reference_changed_pixels": 3961,
+        "outside_reference_changed_ratio": 0.04099,
+        "new_white_pixels_outside_reference": 45
+      },
+      {
+        "mode": "face",
+        "frames": 60,
+        "reference_faces": 771,
+        "production_faces": 771,
+        "matched_faces": 771,
+        "recall_proxy": 1.0,
+        "precision_proxy": 1.0,
+        "mean_coverage": 0.9995,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0039,
+        "mean_latency_ms": 111.14,
+        "p95_latency_ms": 133.59,
+        "processing_fps": 9.0,
+        "changed_pixels": 1114196,
+        "outside_reference_changed_pixels": 670579,
+        "outside_reference_changed_ratio": 0.60185,
+        "new_white_pixels_outside_reference": 0
+      }
+    ],
+    "live_drag": [
+      {
+        "mode": "eyes",
+        "seek_targets": [
+          0,
+          118,
+          237,
+          356,
+          427
+        ],
+        "received_targets": [
+          0,
+          118,
+          237,
+          356,
+          427
+        ],
+        "mean_seek_latency_ms": 219.86,
+        "p95_seek_latency_ms": 254.8,
+        "seek_fps_equivalent": 4.55
+      },
+      {
+        "mode": "face",
+        "seek_targets": [
+          0,
+          118,
+          237,
+          356,
+          427
+        ],
+        "received_targets": [
+          0,
+          118,
+          237,
+          356,
+          427
+        ],
+        "mean_seek_latency_ms": 221.41,
+        "p95_seek_latency_ms": 269.29,
+        "seek_fps_equivalent": 4.52
+      }
+    ]
+  },
+  {
+    "video": ".tmp\\yolo-stream\\videos\\yoga_warrior_pose.mp4",
+    "effects": [
+      {
+        "mode": "eyes",
+        "frames": 60,
+        "reference_faces": 203,
+        "production_faces": 203,
+        "matched_faces": 203,
+        "recall_proxy": 1.0,
+        "precision_proxy": 1.0,
+        "mean_coverage": 1.0,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0,
+        "mean_latency_ms": 105.79,
+        "p95_latency_ms": 117.86,
+        "processing_fps": 9.45,
+        "changed_pixels": 5531,
+        "outside_reference_changed_pixels": 58,
+        "outside_reference_changed_ratio": 0.010486,
+        "new_white_pixels_outside_reference": 0
+      },
+      {
+        "mode": "face",
+        "frames": 60,
+        "reference_faces": 203,
+        "production_faces": 203,
+        "matched_faces": 203,
+        "recall_proxy": 1.0,
+        "precision_proxy": 1.0,
+        "mean_coverage": 1.0,
+        "p05_coverage": 1.0,
+        "under_95_coverage_ratio": 0.0,
+        "mean_latency_ms": 115.25,
+        "p95_latency_ms": 133.99,
+        "processing_fps": 8.68,
+        "changed_pixels": 981722,
+        "outside_reference_changed_pixels": 581832,
+        "outside_reference_changed_ratio": 0.592665,
+        "new_white_pixels_outside_reference": 0
+      }
+    ],
+    "live_drag": [
+      {
+        "mode": "eyes",
+        "seek_targets": [
+          0,
+          94,
+          187,
+          280,
+          337
+        ],
+        "received_targets": [
+          0,
+          94,
+          187,
+          280,
+          337
+        ],
+        "mean_seek_latency_ms": 201.4,
+        "p95_seek_latency_ms": 248.36,
+        "seek_fps_equivalent": 4.97
+      },
+      {
+        "mode": "face",
+        "seek_targets": [
+          0,
+          94,
+          187,
+          280,
+          337
+        ],
+        "received_targets": [
+          0,
+          94,
+          187,
+          280,
+          337
+        ],
+        "mean_seek_latency_ms": 190.77,
+        "p95_seek_latency_ms": 221.82,
+        "seek_fps_equivalent": 5.24
+      }
+    ]
+  }
+]
