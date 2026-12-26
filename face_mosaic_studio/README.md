@@ -1,0 +1,54 @@
+# Face Mosaic Studio
+
+把视频拖进来，选择要遮的区域，点一下预览就能看到结果。所有处理都在本机完成，适合做短视频匿名化、课堂录像整理和实验演示。
+
+![整脸马赛克预览](docs/preview-ui.png)
+
+![只遮眼睛](docs/preview-eyes.png)
+
+## 现在能做什么
+
+- 只遮眼睛，使用 YuNet 的眼睛关键点生成会跟随头部角度变化的白色隐私条。
+- 整脸马赛克，只处理椭圆脸部区域，尽量不把背景一起打花。
+- 整个人马赛克，优先使用 HOG 行人检测，检测不到完整人体时根据人脸位置生成保守的身体区域。
+- 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
+- 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
+- 默认使用 OpenCV Zoo 的 YuNet 模型。模型只有约 230 KB，已经放在 `models/`，首次运行不依赖下载。
+
+## 截图
+
+![整个人马赛克](docs/preview-person.png)
+
+## 安装
+
+Python 3.10 或更新版本均可。Windows 可以直接双击 `run.bat`，也可以手动执行
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+## 使用
+
+1. 点击“导入视频”。
+2. 选择只遮眼睛、整脸或整个人。
+3. 想保留某个人时，在预览中的脸上单击。黄色圆点是跳过锚点。
+4. 调整马赛克颗粒和检测间隔。人多或移动快时建议把检测间隔设为 1 或 2。
+5. 点击“导出处理后视频”。
+
+## 多人测试
+
+我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4` 和 `street_person_in_red.mp4` 的抽样帧中，最大检测人数分别为 16、17 和 13。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
+
+```bash
+python benchmark.py path/to/video.mp4
+```
+
+这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。
+
+## 许可与模型
+
+代码使用 MIT License。YuNet 模型来自 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，具体文件和校验值见 [models/README.md](models/README.md)。请不要把没有授权的私人视频提交到仓库或测试目录。
+

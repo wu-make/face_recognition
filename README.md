@@ -1,0 +1,32 @@
+# Face Recognition
+
+这里放一些人脸识别和机器视觉实验。现在最完整、最容易直接运行的是 `face_mosaic_studio`，它是一个本地视频隐私处理工具。
+
+![只遮眼睛的实时预览](face_mosaic_studio/docs/preview-eyes.png)
+
+## Face Mosaic Studio
+
+把视频导入桌面窗口，选择只遮眼睛、整脸马赛克或整个人马赛克。预览里单击某个人脸可以暂时跳过处理，再单击一次恢复。导出时仍然使用同一组选择。
+
+检测器使用 OpenCV Zoo 的 YuNet，模型已经放在项目目录中，Windows 安装完依赖就能运行。读取、检测和导出分线程处理，十几个人同框也可以同时处理。
+
+```bash
+cd face_mosaic_studio
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
+
+更多说明、截图、测试视频来源和 benchmark 结果在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md) 和 [docs/test-videos.md](face_mosaic_studio/docs/test-videos.md)。
+
+## 旧实验
+
+根目录和 `机器视觉实验/`、`utils/` 里保留了之前的人脸识别脚本。它们需要的依赖和新工具分开，互不覆盖。
+
+## 许可
+
+新工具代码使用 MIT License。检测模型的来源和校验值见 [face_mosaic_studio/models/README.md](face_mosaic_studio/models/README.md)。测试视频不随仓库提交，请使用有授权的素材。

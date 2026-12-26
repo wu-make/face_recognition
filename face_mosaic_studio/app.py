@@ -1,0 +1,505 @@
+"""Desktop UI for Face Mosaic Studio.
+
+Run with ``python app.py``.  The UI is intentionally built on Tkinter so a
+fresh Python installation can run it without a large GUI framework.
+"""
+
+from __future__ import annotations
+
+import queue
+import threading
+import time
+import tkinter as tk
+from dataclasses import dataclass
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+
+import cv2
+import numpy as np
+from PIL import Image, ImageTk
+
+try:  # Supports both ``python app.py`` and ``python -m face_mosaic_studio.app``.
+    from .processor import EffectMode, MosaicProcessor, ProcessingConfig
+except ImportError:
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig
+
+
+@dataclass
+class PreviewPacket:
+    frame: np.ndarray
+    index: int
+
+
+@dataclass
+class ExportProgress:
+    written: int
+    total: int
+    done: bool = False
+    error: str = ""
+
+
+class PreviewWorker(threading.Thread):
+    def __init__(self, path: str, output_queue: queue.Queue, stop_event: threading.Event, pause_event: threading.Event, config_getter):
+        super().__init__(daemon=True)
+        self.path = path
+        self.output_queue = output_queue
+        self.stop_event = stop_event
+        self.pause_event = pause_event
+        self.config_getter = config_getter
+        self.processor = MosaicProcessor()
+
+    def _put_latest(self, packet: PreviewPacket) -> None:
+        try:
+            self.output_queue.put_nowait(packet)
+        except queue.Full:
+            try:
+                self.output_queue.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                self.output_queue.put_nowait(packet)
+            except queue.Full:
+                pass
+
+    def run(self) -> None:
+        capture = cv2.VideoCapture(self.path)
+        if not capture.isOpened():
+            self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -1))
+            return
+        fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
+        delay = max(0.005, 1.0 / min(fps, 60.0))
+        index = 0
+        try:
+            while not self.stop_event.is_set():
+                if self.pause_event.is_set():
+                    self.stop_event.wait(0.08)
+                    continue
+                ok, frame = capture.read()
+                if not ok:
+                    self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
+                    break
+                output = self.processor.process(frame, self.config_getter())
+                self._put_latest(PreviewPacket(output, index))
+                index += 1
+                # The queue is bounded, so the UI receives the newest frame
+                # without building a large memory backlog on slower machines.
+                self.stop_event.wait(delay)
+        finally:
+            capture.release()
+
+
+class ExportWorker(threading.Thread):
+    def __init__(self, source_path: str, output_path: str, output_queue: queue.Queue, stop_event: threading.Event, config: ProcessingConfig):
+        super().__init__(daemon=True)
+        self.source_path = source_path
+        self.output_path = output_path
+        self.output_queue = output_queue
+        self.stop_event = stop_event
+        self.config = config
+        self.processor = MosaicProcessor()
+
+    def _progress(self, value: ExportProgress) -> None:
+        try:
+            self.output_queue.put_nowait(value)
+        except queue.Full:
+            try:
+                self.output_queue.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                self.output_queue.put_nowait(value)
+            except queue.Full:
+                pass
+
+    def run(self) -> None:
+        capture = cv2.VideoCapture(self.source_path)
+        if not capture.isOpened():
+            self._progress(ExportProgress(0, 0, error="无法打开源视频"))
+            return
+        fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
+        total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+        width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        # mp4v is available in standard OpenCV wheels and avoids an FFmpeg
+        # command-line dependency. A user can change the extension to .avi if
+        # their local codec pack does not expose MP4 writing.
+        codec = "XVID" if Path(self.output_path).suffix.lower() == ".avi" else "mp4v"
+        writer = cv2.VideoWriter(self.output_path, cv2.VideoWriter_fourcc(*codec), fps, (width, height))
+        if not writer.isOpened():
+            capture.release()
+            self._progress(ExportProgress(0, total, error="无法创建输出视频，请更换保存路径或扩展名"))
+            return
+        written = 0
+        try:
+            while not self.stop_event.is_set():
+                ok, frame = capture.read()
+                if not ok:
+                    break
+                writer.write(self.processor.process(frame, self.config))
+                written += 1
+                if written == 1 or written % 5 == 0:
+                    self._progress(ExportProgress(written, total))
+            if self.stop_event.is_set():
+                self._progress(ExportProgress(written, total, error="导出已取消"))
+            else:
+                self._progress(ExportProgress(written, total, done=True))
+        except Exception as exc:  # surfaced in the UI instead of killing the thread silently
+            self._progress(ExportProgress(written, total, error=str(exc)))
+        finally:
+            writer.release()
+            capture.release()
+
+
+class FaceMosaicStudio(tk.Tk):
+    BG = "#0f172a"
+    PANEL = "#17233b"
+    PANEL_2 = "#1e2d4a"
+    TEXT = "#e5eefc"
+    MUTED = "#9db0cb"
+    ACCENT = "#43d6a1"
+    ACCENT_2 = "#62a8ff"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.title("Face Mosaic Studio · 人脸隐私处理")
+        self.geometry("1220x780")
+        self.minsize(980, 650)
+        self.configure(bg=self.BG)
+        self.protocol("WM_DELETE_WINDOW", self._close)
+
+        self.source_path = ""
+        self.video_size = (0, 0)
+        self.total_frames = 0
+        self.current_index = 0
+        self.current_frame: np.ndarray | None = None
+        self.frame_transform = (0.0, 0.0, 1.0)
+        self.excluded_points: list[tuple[float, float]] = []
+        self.image_ref: ImageTk.PhotoImage | None = None
+        self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=2)
+        self.export_queue: queue.Queue[ExportProgress] = queue.Queue(maxsize=4)
+        self.preview_stop = threading.Event()
+        self.preview_pause = threading.Event()
+        self.export_stop = threading.Event()
+        self.preview_worker: PreviewWorker | None = None
+        self.export_worker: ExportWorker | None = None
+        self.preview_after_id = None
+        self.export_after_id = None
+        self.config_lock = threading.Lock()
+        self.config_cache = ProcessingConfig()
+
+        self.mode_var = tk.StringVar(value=EffectMode.FACE.value)
+        self.block_var = tk.IntVar(value=16)
+        self.interval_var = tk.IntVar(value=2)
+        self.box_var = tk.BooleanVar(value=False)
+        self.status_var = tk.StringVar(value="请选择一个视频开始")
+        self.file_var = tk.StringVar(value="尚未导入视频")
+        self.progress_var = tk.DoubleVar(value=0)
+        self.progress_text = tk.StringVar(value="")
+
+        self._configure_styles()
+        self._build_ui()
+        self._sync_config()
+        self.preview_after_id = self.after(30, self._drain_preview)
+        self.export_after_id = self.after(100, self._drain_export)
+
+    def _configure_styles(self) -> None:
+        style = ttk.Style(self)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure("TFrame", background=self.BG)
+        style.configure("Panel.TFrame", background=self.PANEL)
+        style.configure("TLabel", background=self.BG, foreground=self.TEXT, font=("Segoe UI", 10))
+        style.configure("Panel.TLabel", background=self.PANEL, foreground=self.TEXT, font=("Segoe UI", 10))
+        style.configure("Muted.Panel.TLabel", background=self.PANEL, foreground=self.MUTED, font=("Segoe UI", 9))
+        style.configure("Title.Panel.TLabel", background=self.PANEL, foreground=self.TEXT, font=("Segoe UI Semibold", 17))
+        style.configure("Section.Panel.TLabel", background=self.PANEL, foreground=self.ACCENT, font=("Segoe UI Semibold", 10))
+        style.configure("TButton", padding=(12, 8), font=("Segoe UI Semibold", 10))
+        style.configure("Accent.TButton", background=self.ACCENT, foreground="#09251c")
+        style.map("Accent.TButton", background=[("active", "#72e8ba")])
+        style.configure("Secondary.TButton", background=self.PANEL_2, foreground=self.TEXT)
+        style.configure("TRadiobutton", background=self.PANEL, foreground=self.TEXT, font=("Segoe UI", 10))
+        style.map("TRadiobutton", background=[("active", self.PANEL)], foreground=[("active", self.ACCENT)])
+        style.configure("TCheckbutton", background=self.PANEL, foreground=self.TEXT)
+        style.map("TCheckbutton", background=[("active", self.PANEL)])
+        style.configure("Horizontal.TScale", background=self.PANEL, troughcolor="#314563")
+        style.configure("TProgressbar", background=self.ACCENT, troughcolor="#263957", bordercolor=self.PANEL)
+
+    def _build_ui(self) -> None:
+        root = ttk.Frame(self)
+        root.pack(fill="both", expand=True, padx=18, pady=18)
+
+        controls = ttk.Frame(root, style="Panel.TFrame", width=300)
+        controls.pack(side="left", fill="y", padx=(0, 14))
+        controls.pack_propagate(False)
+        preview_side = ttk.Frame(root)
+        preview_side.pack(side="right", fill="both", expand=True)
+
+        ttk.Label(controls, text="Face Mosaic Studio", style="Title.Panel.TLabel").pack(anchor="w", padx=18, pady=(20, 2))
+        ttk.Label(controls, text="轻量、实时、可导出的人脸隐私处理", style="Muted.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 20))
+        ttk.Button(controls, text="＋  导入视频", command=self._open_video, style="Accent.TButton").pack(fill="x", padx=18)
+        ttk.Label(controls, textvariable=self.file_var, style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(8, 18))
+
+        ttk.Label(controls, text="处理模式", style="Section.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 7))
+        modes = (("eyes", "只遮眼睛 · 白色隐私条"), ("face", "整脸马赛克"), ("person", "整个人马赛克"))
+        for value, label in modes:
+            ttk.Radiobutton(controls, text=label, variable=self.mode_var, value=value, command=self._mode_changed).pack(anchor="w", padx=18, pady=4)
+        ttk.Label(controls, text="单击右侧预览中的人脸，可切换跳过该目标。", style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(4, 18))
+
+        ttk.Label(controls, text="效果设置", style="Section.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 7))
+        row = ttk.Frame(controls, style="Panel.TFrame")
+        row.pack(fill="x", padx=18)
+        ttk.Label(row, text="马赛克颗粒", style="Panel.TLabel").pack(side="left")
+        self.block_value_label = ttk.Label(row, text="16 px", style="Panel.TLabel")
+        self.block_value_label.pack(side="right")
+        ttk.Scale(controls, from_=6, to=40, variable=self.block_var, command=self._block_changed).pack(fill="x", padx=18, pady=(4, 11))
+        ttk.Label(controls, text="检测间隔（帧）", style="Panel.TLabel").pack(anchor="w", padx=18)
+        interval = ttk.Spinbox(controls, from_=1, to=8, textvariable=self.interval_var, width=7)
+        interval.pack(anchor="w", padx=18, pady=(4, 12))
+        ttk.Checkbutton(controls, text="显示检测框（调试）", variable=self.box_var).pack(anchor="w", padx=18, pady=(0, 18))
+
+        ttk.Separator(controls).pack(fill="x", padx=18, pady=(0, 18))
+        self.play_button = ttk.Button(controls, text="▶  播放预览", command=self._toggle_play, style="Secondary.TButton")
+        self.play_button.pack(fill="x", padx=18, pady=4)
+        self.export_button = ttk.Button(controls, text="⇩  导出处理后视频", command=self._export_video, style="Accent.TButton")
+        self.export_button.pack(fill="x", padx=18, pady=4)
+        ttk.Label(controls, text="处理完全在本机进行，视频不会上传。", style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(20, 0))
+
+        header = ttk.Frame(preview_side)
+        header.pack(fill="x", pady=(0, 10))
+        ttk.Label(header, text="实时预览", font=("Segoe UI Semibold", 15)).pack(side="left")
+        self.status_label = ttk.Label(header, textvariable=self.status_var, foreground=self.MUTED)
+        self.status_label.pack(side="right")
+
+        self.canvas = tk.Canvas(preview_side, background="#08101f", highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+        self.canvas.bind("<Button-1>", self._canvas_click)
+
+        footer = ttk.Frame(preview_side)
+        footer.pack(fill="x", pady=(10, 0))
+        self.progress = ttk.Progressbar(footer, variable=self.progress_var, maximum=100)
+        self.progress.pack(side="left", fill="x", expand=True)
+        ttk.Label(footer, textvariable=self.progress_text, width=18, anchor="e").pack(side="right", padx=(12, 0))
+
+    def _block_changed(self, value: str) -> None:
+        self.block_value_label.configure(text=f"{round(float(value))} px")
+        self._sync_config()
+
+    def _mode_changed(self) -> None:
+        self.status_var.set("已切换处理模式")
+        self._sync_config()
+
+    def _read_config_from_ui(self) -> ProcessingConfig:
+        try:
+            interval = max(1, min(8, int(self.interval_var.get())))
+        except (TypeError, ValueError, tk.TclError):
+            interval = 2
+        return ProcessingConfig(
+            mode=EffectMode(self.mode_var.get()),
+            block_size=max(6, min(40, int(self.block_var.get()))),
+            detection_interval=interval,
+            draw_boxes=bool(self.box_var.get()),
+            excluded_points=tuple(self.excluded_points),
+        )
+
+    def _sync_config(self) -> None:
+        """Copy Tk variables on the UI thread for safe worker access."""
+        config = self._read_config_from_ui()
+        with self.config_lock:
+            self.config_cache = config
+
+    def _worker_config(self) -> ProcessingConfig:
+        # Tkinter variables must never be read from a background thread.
+        with self.config_lock:
+            return self.config_cache
+
+    def _open_video(self) -> None:
+        path = filedialog.askopenfilename(
+            title="选择视频",
+            filetypes=(("视频文件", "*.mp4 *.avi *.mov *.mkv *.webm"), ("所有文件", "*.*")),
+        )
+        if not path:
+            return
+        self._stop_preview()
+        capture = cv2.VideoCapture(path)
+        if not capture.isOpened():
+            messagebox.showerror("导入失败", "无法读取该视频。请确认文件没有损坏，并安装了对应的系统编解码器。")
+            return
+        self.source_path = path
+        self.total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+        self.video_size = (int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+        capture.release()
+        self.current_index = 0
+        self.current_frame = None
+        self.excluded_points.clear()
+        self.file_var.set(Path(path).name)
+        self.progress_var.set(0)
+        self.progress_text.set("准备预览")
+        self._start_preview()
+        self.status_var.set("正在分析视频…")
+
+    def _start_preview(self) -> None:
+        if not self.source_path:
+            return
+        self.preview_stop.clear()
+        self.preview_pause.clear()
+        self.play_button.configure(text="Ⅱ  暂停预览")
+        self._sync_config()
+        self.preview_worker = PreviewWorker(self.source_path, self.preview_queue, self.preview_stop, self.preview_pause, self._worker_config)
+        self.preview_worker.start()
+
+    def _stop_preview(self) -> None:
+        if self.preview_worker and self.preview_worker.is_alive():
+            self.preview_stop.set()
+            self.preview_worker.join(timeout=1.0)
+        self.preview_worker = None
+
+    def _toggle_play(self) -> None:
+        if not self.source_path:
+            return
+        if self.preview_worker is None or not self.preview_worker.is_alive():
+            self._start_preview()
+            return
+        if self.preview_pause.is_set():
+            self.preview_pause.clear()
+            self.play_button.configure(text="Ⅱ  暂停预览")
+            self.status_var.set("正在预览")
+        else:
+            self.preview_pause.set()
+            self.play_button.configure(text="▶  继续预览")
+            self.status_var.set("预览已暂停")
+
+    def _drain_preview(self) -> None:
+        self._sync_config()
+        packet = None
+        while True:
+            try:
+                packet = self.preview_queue.get_nowait()
+            except queue.Empty:
+                break
+        if packet is not None:
+            if packet.index == -1:
+                self.status_var.set("视频打开失败")
+            elif packet.index == -2:
+                self.preview_pause.set()
+                self.play_button.configure(text="▶  重新播放")
+                self.status_var.set("预览结束")
+            else:
+                self.current_index = packet.index
+                self.current_frame = packet.frame
+                self._draw_preview(packet.frame)
+                if self.total_frames:
+                    self.progress_var.set(100 * (packet.index + 1) / self.total_frames)
+                    self.progress_text.set(f"{packet.index + 1} / {self.total_frames} 帧")
+                self.status_var.set("正在预览")
+        self.preview_after_id = self.after(30, self._drain_preview)
+
+    def _draw_preview(self, frame: np.ndarray) -> None:
+        if frame is None or frame.size == 0:
+            return
+        canvas_w = max(1, self.canvas.winfo_width())
+        canvas_h = max(1, self.canvas.winfo_height())
+        height, width = frame.shape[:2]
+        scale = min(canvas_w / width, canvas_h / height)
+        draw_w, draw_h = max(1, round(width * scale)), max(1, round(height * scale))
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        image = Image.fromarray(rgb).resize((draw_w, draw_h), Image.Resampling.LANCZOS)
+        self.image_ref = ImageTk.PhotoImage(image)
+        offset_x, offset_y = (canvas_w - draw_w) / 2, (canvas_h - draw_h) / 2
+        self.frame_transform = (offset_x, offset_y, scale)
+        self.canvas.delete("all")
+        self.canvas.create_image(offset_x, offset_y, image=self.image_ref, anchor="nw")
+        # Yellow anchors make skipped faces discoverable after a click.
+        for px, py in self.excluded_points:
+            cx, cy = offset_x + px * width * scale, offset_y + py * height * scale
+            radius = max(8, round(min(width, height) * scale * 0.018))
+            self.canvas.create_oval(cx - radius, cy - radius, cx + radius, cy + radius, outline="#ffd166", width=2)
+
+    def _canvas_click(self, event: tk.Event) -> None:
+        if self.current_frame is None or self.current_frame.size == 0:
+            return
+        offset_x, offset_y, scale = self.frame_transform
+        height, width = self.current_frame.shape[:2]
+        px = (event.x - offset_x) / (width * scale)
+        py = (event.y - offset_y) / (height * scale)
+        if not (0 <= px <= 1 and 0 <= py <= 1):
+            return
+        for point in list(self.excluded_points):
+            if abs(point[0] - px) < 0.13 and abs(point[1] - py) < 0.16:
+                self.excluded_points.remove(point)
+                self.status_var.set("已恢复该目标的处理")
+                self._draw_preview(self.current_frame)
+                return
+        self.excluded_points.append((px, py))
+        self.status_var.set("已跳过该目标（再次单击可恢复）")
+        self._draw_preview(self.current_frame)
+
+    def _export_video(self) -> None:
+        if not self.source_path:
+            messagebox.showinfo("还没有视频", "请先导入一个视频。")
+            return
+        if self.export_worker and self.export_worker.is_alive():
+            return
+        output = filedialog.asksaveasfilename(
+            title="导出处理后视频",
+            defaultextension=".mp4",
+            filetypes=(("MP4 视频", "*.mp4"), ("AVI 视频", "*.avi")),
+            initialfile=f"{Path(self.source_path).stem}_mosaic.mp4",
+        )
+        if not output:
+            return
+        self.export_stop.clear()
+        self.progress_var.set(0)
+        self.progress_text.set("导出准备中")
+        self.export_button.configure(state="disabled")
+        self.status_var.set("正在导出，请稍候…")
+        self._sync_config()
+        with self.config_lock:
+            export_config = self.config_cache
+        self.export_worker = ExportWorker(self.source_path, output, self.export_queue, self.export_stop, export_config)
+        self.export_worker.start()
+
+    def _drain_export(self) -> None:
+        progress = None
+        while True:
+            try:
+                progress = self.export_queue.get_nowait()
+            except queue.Empty:
+                break
+        if progress is not None:
+            if progress.total:
+                self.progress_var.set(min(100, 100 * progress.written / progress.total))
+                self.progress_text.set(f"导出 {progress.written} / {progress.total} 帧")
+            if progress.error:
+                self.export_button.configure(state="normal")
+                self.status_var.set(progress.error)
+                if progress.error != "导出已取消":
+                    messagebox.showerror("导出失败", progress.error)
+            elif progress.done:
+                self.export_button.configure(state="normal")
+                self.progress_var.set(100)
+                self.progress_text.set("导出完成")
+                self.status_var.set("导出完成，文件已保存")
+                messagebox.showinfo("导出完成", "处理后的视频已经保存。")
+        self.export_after_id = self.after(100, self._drain_export)
+
+    def _close(self) -> None:
+        for after_id in (self.preview_after_id, self.export_after_id):
+            if after_id is not None:
+                try:
+                    self.after_cancel(after_id)
+                except tk.TclError:
+                    pass
+        self.preview_after_id = self.export_after_id = None
+        self.preview_stop.set()
+        self.export_stop.set()
+        self._stop_preview()
+        if self.export_worker and self.export_worker.is_alive():
+            self.export_worker.join(timeout=1.0)
+        self.destroy()
+
+
+if __name__ == "__main__":
+    FaceMosaicStudio().mainloop()
+

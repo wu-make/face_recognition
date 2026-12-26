@@ -1,0 +1,5 @@
+# OpenCV 5.x currently omits the legacy Haar/HOG Python APIs used by this
+# lightweight implementation. Keep the compatible 4.x line until the detector
+# backend is migrated to cv2.dnn.
+opencv-python>=4.8.0,<5.0.0
+Pillow>=10.0.0

@@ -1,0 +1,31 @@
+import unittest
+
+import numpy as np
+
+try:
+    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig
+except ModuleNotFoundError:
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig
+
+
+class ProcessorTests(unittest.TestCase):
+    def test_yunet_model_is_loaded_when_present(self):
+        processor = MosaicProcessor()
+        self.assertIsNotNone(processor.yunet)
+
+    def test_processor_preserves_frame_shape_and_dtype(self):
+        processor = MosaicProcessor()
+        frame = np.zeros((180, 240, 3), dtype=np.uint8)
+        result = processor.process(frame, ProcessingConfig(mode=EffectMode.FACE))
+        self.assertEqual(result.shape, frame.shape)
+        self.assertEqual(result.dtype, frame.dtype)
+
+    def test_excluded_points_are_accepted(self):
+        processor = MosaicProcessor()
+        frame = np.zeros((120, 160, 3), dtype=np.uint8)
+        result = processor.process(
+            frame,
+            ProcessingConfig(mode=EffectMode.PERSON, excluded_points=((0.5, 0.5),)),
+        )
+        self.assertEqual(result.shape, frame.shape)
+
