@@ -119,7 +119,10 @@ class MosaicProcessor:
     def _detect_faces(self, frame: np.ndarray) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None]]:
         height, width = frame.shape[:2]
         if self.yunet is not None:
-            small, scale = self._detect_scale(frame, max_width=960)
+            # Keep up to 1280 px for the detector. The extra pixels matter for
+            # distant faces in a crowd and are still practical on a CPU for a
+            # preview that detects every second frame.
+            small, scale = self._detect_scale(frame, max_width=1280)
             self.yunet.setInputSize((small.shape[1], small.shape[0]))
             try:
                 _status, detections = self.yunet.detect(small)

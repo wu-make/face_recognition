@@ -10,10 +10,10 @@
 
 | 视频 | 抽样帧数 | 最大检测人脸 | 抽样平均人脸 |
 | --- | ---: | ---: | ---: |
-| `crosswalk_red_car.mp4` | 60 | 16 | 10.78 |
-| `pedestrians_summer_street.mp4` | 60 | 17 | 10.53 |
-| `street_person_in_red.mp4` | 48 | 13 | 8.35 |
-| `yoga_warrior_pose.mp4` | 38 | 7 | 4.11 |
+| `crosswalk_red_car.mp4` | 60 | 17 | 12.33 |
+| `pedestrians_summer_street.mp4` | 60 | 18 | 11.63 |
+| `street_person_in_red.mp4` | 48 | 14 | 9.75 |
+| `yoga_warrior_pose.mp4` | 38 | 10 | 5.50 |
 
 这些数字是“每 10 帧取一帧的人脸数量”统计，用来确认十几人同框时检测器没有退化。它们不是带标注数据集上的 precision 或 recall，因此不能直接等同于“准确率 95%”。如果要对外承诺 95%，请给测试集逐帧标注，再运行同一套评估脚本计算召回率和误检率。
 
