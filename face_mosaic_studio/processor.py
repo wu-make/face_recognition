@@ -93,6 +93,8 @@ class MosaicProcessor:
         self.hog = cv2.HOGDescriptor()
         self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
         self._frame_index = 0
+        self._face_missed_detections = 0
+        self._max_missed_detections = 4
         self._face_boxes: list[tuple[int, int, int, int]] = []
         self._face_landmarks: list[np.ndarray | None] = []
         self._person_boxes: list[tuple[int, int, int, int]] = []
@@ -100,6 +102,7 @@ class MosaicProcessor:
 
     def reset(self) -> None:
         self._frame_index = 0
+        self._face_missed_detections = 0
         self._face_boxes.clear()
         self._face_landmarks.clear()
         self._person_boxes.clear()
@@ -261,17 +264,28 @@ class MosaicProcessor:
         )
         if should_detect:
             current_faces, current_landmarks = self._detect_faces(frame)
-            self._face_boxes = _smooth_boxes(self._face_boxes, current_faces)
-            self._face_landmarks = []
-            for box in self._face_boxes:
-                best_index, best_iou = -1, 0.0
-                for index, candidate in enumerate(current_faces):
-                    overlap = _iou(box, candidate)
-                    if overlap > best_iou:
-                        best_index, best_iou = index, overlap
-                self._face_landmarks.append(
-                    current_landmarks[best_index] if best_index >= 0 and best_iou >= 0.20 else None
-                )
+            if current_faces:
+                self._face_missed_detections = 0
+                self._face_boxes = _smooth_boxes(self._face_boxes, current_faces)
+                self._face_landmarks = []
+                for box in self._face_boxes:
+                    best_index, best_iou = -1, 0.0
+                    for index, candidate in enumerate(current_faces):
+                        overlap = _iou(box, candidate)
+                        if overlap > best_iou:
+                            best_index, best_iou = index, overlap
+                    self._face_landmarks.append(
+                        current_landmarks[best_index] if best_index >= 0 and best_iou >= 0.20 else None
+                    )
+            elif self._face_boxes and self._face_missed_detections < self._max_missed_detections:
+                # Privacy processing should fail closed. Keep the last safe
+                # regions for a few detector cycles during a blink, motion blur
+                # or short occlusion instead of exposing a single frame.
+                self._face_missed_detections += 1
+            else:
+                self._face_missed_detections += 1
+                self._face_boxes = []
+                self._face_landmarks = []
             if config.mode is EffectMode.PERSON:
                 self._person_boxes = _smooth_boxes(self._person_boxes, self._detect_people(frame, self._face_boxes))
             if config.mode is EffectMode.EYES:
