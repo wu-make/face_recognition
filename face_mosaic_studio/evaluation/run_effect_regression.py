@@ -180,6 +180,65 @@ def _drag_metrics(video: Path, mode: EffectMode) -> dict[str, object]:
     }
 
 
+def _continuous_drag_metrics(video: Path, mode: EffectMode) -> dict[str, object]:
+    """Send a rapid slider path and verify that intermediate positions arrive.
+
+    This reproduces the UI gesture more closely than isolated seeks.  The
+    worker should render the path in order while the pointer moves, then the
+    release operation can replace any remaining backlog with the final frame.
+    """
+    capture = cv2.VideoCapture(str(video))
+    total = max(1, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+    capture.release()
+    output_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=32)
+    stop_event = __import__("threading").Event()
+    pause_event = __import__("threading").Event()
+    pause_event.set()
+    config = ProcessingConfig(mode=mode, detection_interval=1, high_recall=True)
+    worker = PreviewWorker(str(video), output_queue, stop_event, pause_event, lambda: config, lambda: 1.0)
+    worker.start()
+    ratios = [0.0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.0]
+    targets = [round((total - 1) * ratio) for ratio in ratios]
+    observed: list[int] = []
+    started = time.perf_counter()
+
+    def drain() -> None:
+        while True:
+            try:
+                packet = output_queue.get_nowait()
+            except queue.Empty:
+                return
+            if packet.index >= 0:
+                observed.append(packet.index)
+
+    try:
+        for target in targets:
+            worker.request_seek(target)
+            time.sleep(0.04)
+            drain()
+        deadline = time.perf_counter() + 20.0
+        while time.perf_counter() < deadline:
+            drain()
+            if all(target in observed for target in targets):
+                break
+            time.sleep(0.05)
+        drain()
+    finally:
+        stop_event.set()
+        worker.join(timeout=10.0)
+    received_targets = [target for target in targets if target in observed]
+    target_order = [index for index in observed if index in set(targets)]
+    return {
+        "mode": mode.value,
+        "drag_path_targets": targets,
+        "drag_path_received": received_targets,
+        "drag_path_follow_ratio": round(len(received_targets) / len(targets), 4),
+        "drag_path_order_is_monotonic": all(a <= b for a, b in zip(target_order, target_order[1:])),
+        "drag_path_final_received": bool(targets and targets[-1] in observed),
+        "drag_path_elapsed_ms": round((time.perf_counter() - started) * 1000.0, 2),
+    }
+
+
 def main() -> int:
     rows: list[dict[str, object]] = []
     for video in VIDEOS:
@@ -188,7 +247,8 @@ def main() -> int:
         print(f"testing {video.name}", flush=True)
         effects = [_effect_metrics(video, mode) for mode in (EffectMode.EYES, EffectMode.FACE)]
         drags = [_drag_metrics(video, mode) for mode in (EffectMode.EYES, EffectMode.FACE)]
-        rows.append({"video": str(video), "effects": effects, "live_drag": drags})
+        continuous = [_continuous_drag_metrics(video, mode) for mode in (EffectMode.EYES, EffectMode.FACE)]
+        rows.append({"video": str(video), "effects": effects, "live_drag": drags, "continuous_drag": continuous})
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
     output = ROOT / "docs" / "multi-video-effect-regression.json"
     output.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

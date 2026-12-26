@@ -10,6 +10,7 @@ import queue
 import threading
 import time
 import tkinter as tk
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -57,22 +58,31 @@ class PreviewWorker(threading.Thread):
         self.config_getter = config_getter
         self.speed_getter = speed_getter
         self.seek_lock = threading.Lock()
-        self.seek_target: int | None = None
+        # A slider emits many positions during one drag.  Keeping one
+        # ``seek_target`` made the worker discard every completed frame except
+        # the last one.  A short FIFO lets the preview visibly follow the
+        # pointer while bounding work after a very fast drag.
+        self.seek_targets: deque[int] = deque()
+        self.max_seek_backlog = 32
         self.processor = MosaicProcessor()
 
-    def request_seek(self, frame_index: int) -> None:
+    def request_seek(self, frame_index: int, *, replace_pending: bool = False) -> None:
         with self.seek_lock:
-            self.seek_target = max(0, int(frame_index))
+            target = max(0, int(frame_index))
+            if replace_pending:
+                self.seek_targets.clear()
+            if not self.seek_targets or self.seek_targets[-1] != target:
+                if len(self.seek_targets) >= self.max_seek_backlog:
+                    self.seek_targets.popleft()
+                self.seek_targets.append(target)
 
     def _take_seek(self) -> int | None:
         with self.seek_lock:
-            target = self.seek_target
-            self.seek_target = None
-            return target
+            return self.seek_targets.popleft() if self.seek_targets else None
 
     def _has_seek(self) -> bool:
         with self.seek_lock:
-            return self.seek_target is not None
+            return bool(self.seek_targets)
 
     def _put_latest(self, packet: PreviewPacket) -> None:
         try:
@@ -113,11 +123,9 @@ class PreviewWorker(threading.Thread):
                     self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
                     break
                 output = self.processor.process(frame, self.config_getter())
-                # During a drag, only the newest target is useful.  Discard a
-                # completed stale frame before it reaches the canvas so the
-                # preview never visibly walks through old positions.
-                if self.pause_event.is_set() and self._has_seek():
-                    continue
+                # Do not discard a completed seek while dragging.  Each
+                # queued position is intentionally visible in the canvas so
+                # the image follows the slider instead of jumping to its end.
                 self._put_latest(PreviewPacket(output, index))
                 index += 1
                 # The queue is bounded, so the UI receives the newest frame
@@ -365,6 +373,11 @@ class FaceMosaicStudio(tk.Tk):
     def _mode_changed(self) -> None:
         self.status_var.set("已切换处理模式")
         self._sync_config()
+        # When playback is paused there is no next frame to trigger the new
+        # mode. Reprocess the frame currently on screen so the radio buttons
+        # have immediate, visible feedback.
+        if self.preview_worker and self.preview_worker.is_alive() and self.current_index >= 0:
+            self.preview_worker.request_seek(self.current_index, replace_pending=True)
 
     def _read_config_from_ui(self) -> ProcessingConfig:
         try:
@@ -429,11 +442,11 @@ class FaceMosaicStudio(tk.Tk):
             return
         frame_index = max(0, min(self.total_frames - 1, round(float(self.timeline_var.get()))))
         if self.preview_worker and self.preview_worker.is_alive():
-            self.preview_worker.request_seek(frame_index)
+            self.preview_worker.request_seek(frame_index, replace_pending=True)
         else:
             self._start_preview()
             if self.preview_worker:
-                self.preview_worker.request_seek(frame_index)
+                self.preview_worker.request_seek(frame_index, replace_pending=True)
         if self.timeline_resume_after:
             self.preview_pause.clear()
             self.play_button.configure(text="Ⅱ  暂停预览")
@@ -511,11 +524,20 @@ class FaceMosaicStudio(tk.Tk):
     def _drain_preview(self) -> None:
         self._sync_config()
         packet = None
-        while True:
+        if self.timeline_dragging:
+            # Keep one completed scrub frame on screen long enough to be
+            # observable.  Draining the whole queue in one callback would
+            # collapse a fast drag back to its last packet.
             try:
                 packet = self.preview_queue.get_nowait()
             except queue.Empty:
-                break
+                packet = None
+        else:
+            while True:
+                try:
+                    packet = self.preview_queue.get_nowait()
+                except queue.Empty:
+                    break
         if packet is not None:
             if packet.index == -1:
                 self.status_var.set("视频打开失败")

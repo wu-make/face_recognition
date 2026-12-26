@@ -37,7 +37,9 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 四段样例视频的连续 60 帧对照结果见 [docs/multi-video-audit-60.md](face_mosaic_studio/docs/multi-video-audit-60.md)。默认检测间隔为 1，逐帧检测和 EMA 平滑同时保留实时性与稳定性。
 
-最新的眼部和整脸实时拖动回归见 [docs/multi-video-effect-regression.md](face_mosaic_studio/docs/multi-video-effect-regression.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动目标是否按序到达。预览拖动时只显示最新请求，避免快速拖动时旧帧堆积。仓库内的压缩包对应这份回归后的源码。
+最新的眼部和整脸实时拖动回归见 [docs/multi-video-effect-regression.md](face_mosaic_studio/docs/multi-video-effect-regression.md)。
+
+重新构建的 Windows EXE 已在四段样例视频上做过实际窗口测试，记录见 [docs/windows-ui-test-2026-12-26.md](face_mosaic_studio/docs/windows-ui-test-2026-12-26.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动路径是否按序到达。预览拖动时使用有限队列逐个显示中间位置，松开滑块后优先处理最终请求。仓库内的压缩包对应这份回归后的源码。
 
 检测短暂漏掉一帧时，程序会沿用上一帧位置继续遮挡。完整检测帧短时失效时，光流跟踪接管，连续失联后自动清除，避免人物离开后残留马赛克。汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](face_mosaic_studio/docs/false-positive-filter-audit.jpg)。
 

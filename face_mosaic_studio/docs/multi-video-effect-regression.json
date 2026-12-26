@@ -16,9 +16,9 @@
         "mean_coverage": 1.0,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0,
-        "mean_latency_ms": 133.97,
-        "p95_latency_ms": 146.58,
-        "processing_fps": 7.46,
+        "mean_latency_ms": 126.91,
+        "p95_latency_ms": 142.1,
+        "processing_fps": 7.88,
         "changed_pixels": 98330,
         "outside_reference_changed_pixels": 4860,
         "outside_reference_changed_ratio": 0.049425,
@@ -38,9 +38,9 @@
         "mean_coverage": 1.0,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0,
-        "mean_latency_ms": 133.8,
-        "p95_latency_ms": 141.73,
-        "processing_fps": 7.47,
+        "mean_latency_ms": 127.28,
+        "p95_latency_ms": 145.36,
+        "processing_fps": 7.86,
         "changed_pixels": 567069,
         "outside_reference_changed_pixels": 343155,
         "outside_reference_changed_ratio": 0.605138,
@@ -64,9 +64,9 @@
           450,
           540
         ],
-        "mean_seek_latency_ms": 232.24,
-        "p95_seek_latency_ms": 272.2,
-        "seek_fps_equivalent": 4.31
+        "mean_seek_latency_ms": 220.28,
+        "p95_seek_latency_ms": 250.97,
+        "seek_fps_equivalent": 4.54
       },
       {
         "mode": "face",
@@ -84,9 +84,77 @@
           450,
           540
         ],
-        "mean_seek_latency_ms": 236.66,
-        "p95_seek_latency_ms": 281.07,
-        "seek_fps_equivalent": 4.23
+        "mean_seek_latency_ms": 225.03,
+        "p95_seek_latency_ms": 263.67,
+        "seek_fps_equivalent": 4.44
+      }
+    ],
+    "continuous_drag": [
+      {
+        "mode": "eyes",
+        "drag_path_targets": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_received": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2477.21
+      },
+      {
+        "mode": "face",
+        "drag_path_targets": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_received": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2640.99
       }
     ]
   },
@@ -107,9 +175,9 @@
         "mean_coverage": 0.9995,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0024,
-        "mean_latency_ms": 134.54,
-        "p95_latency_ms": 144.57,
-        "processing_fps": 7.43,
+        "mean_latency_ms": 134.88,
+        "p95_latency_ms": 145.29,
+        "processing_fps": 7.41,
         "changed_pixels": 26844,
         "outside_reference_changed_pixels": 1702,
         "outside_reference_changed_ratio": 0.063403,
@@ -129,9 +197,9 @@
         "mean_coverage": 0.9995,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0024,
-        "mean_latency_ms": 132.81,
-        "p95_latency_ms": 141.52,
-        "processing_fps": 7.53,
+        "mean_latency_ms": 115.7,
+        "p95_latency_ms": 124.01,
+        "processing_fps": 8.64,
         "changed_pixels": 524199,
         "outside_reference_changed_pixels": 330238,
         "outside_reference_changed_ratio": 0.629986,
@@ -155,9 +223,9 @@
           450,
           540
         ],
-        "mean_seek_latency_ms": 239.71,
-        "p95_seek_latency_ms": 271.11,
-        "seek_fps_equivalent": 4.17
+        "mean_seek_latency_ms": 204.28,
+        "p95_seek_latency_ms": 239.6,
+        "seek_fps_equivalent": 4.9
       },
       {
         "mode": "face",
@@ -175,9 +243,77 @@
           450,
           540
         ],
-        "mean_seek_latency_ms": 232.33,
-        "p95_seek_latency_ms": 267.88,
-        "seek_fps_equivalent": 4.3
+        "mean_seek_latency_ms": 217.25,
+        "p95_seek_latency_ms": 247.51,
+        "seek_fps_equivalent": 4.6
+      }
+    ],
+    "continuous_drag": [
+      {
+        "mode": "eyes",
+        "drag_path_targets": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_received": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2341.0
+      },
+      {
+        "mode": "face",
+        "drag_path_targets": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_received": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          359,
+          419,
+          479,
+          539,
+          599
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2428.31
       }
     ]
   },
@@ -198,9 +334,9 @@
         "mean_coverage": 0.9996,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0026,
-        "mean_latency_ms": 145.68,
-        "p95_latency_ms": 178.74,
-        "processing_fps": 6.86,
+        "mean_latency_ms": 140.82,
+        "p95_latency_ms": 152.64,
+        "processing_fps": 7.1,
         "changed_pixels": 96522,
         "outside_reference_changed_pixels": 4604,
         "outside_reference_changed_ratio": 0.047699,
@@ -220,9 +356,9 @@
         "mean_coverage": 0.9996,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0026,
-        "mean_latency_ms": 137.01,
-        "p95_latency_ms": 157.72,
-        "processing_fps": 7.3,
+        "mean_latency_ms": 134.77,
+        "p95_latency_ms": 150.29,
+        "processing_fps": 7.42,
         "changed_pixels": 1081363,
         "outside_reference_changed_pixels": 662368,
         "outside_reference_changed_ratio": 0.612531,
@@ -246,9 +382,9 @@
           356,
           427
         ],
-        "mean_seek_latency_ms": 265.46,
-        "p95_seek_latency_ms": 303.84,
-        "seek_fps_equivalent": 3.77
+        "mean_seek_latency_ms": 230.67,
+        "p95_seek_latency_ms": 271.09,
+        "seek_fps_equivalent": 4.34
       },
       {
         "mode": "face",
@@ -266,9 +402,77 @@
           356,
           427
         ],
-        "mean_seek_latency_ms": 264.1,
-        "p95_seek_latency_ms": 312.15,
-        "seek_fps_equivalent": 3.79
+        "mean_seek_latency_ms": 230.67,
+        "p95_seek_latency_ms": 279.73,
+        "seek_fps_equivalent": 4.34
+      }
+    ],
+    "continuous_drag": [
+      {
+        "mode": "eyes",
+        "drag_path_targets": [
+          0,
+          47,
+          95,
+          142,
+          189,
+          236,
+          284,
+          331,
+          378,
+          426,
+          473
+        ],
+        "drag_path_received": [
+          0,
+          47,
+          95,
+          142,
+          189,
+          236,
+          284,
+          331,
+          378,
+          426,
+          473
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2579.24
+      },
+      {
+        "mode": "face",
+        "drag_path_targets": [
+          0,
+          47,
+          95,
+          142,
+          189,
+          236,
+          284,
+          331,
+          378,
+          426,
+          473
+        ],
+        "drag_path_received": [
+          0,
+          47,
+          95,
+          142,
+          189,
+          236,
+          284,
+          331,
+          378,
+          426,
+          473
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2474.59
       }
     ]
   },
@@ -289,9 +493,9 @@
         "mean_coverage": 1.0,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0,
-        "mean_latency_ms": 139.02,
-        "p95_latency_ms": 148.78,
-        "processing_fps": 7.19,
+        "mean_latency_ms": 137.12,
+        "p95_latency_ms": 151.83,
+        "processing_fps": 7.29,
         "changed_pixels": 5531,
         "outside_reference_changed_pixels": 58,
         "outside_reference_changed_ratio": 0.010486,
@@ -311,9 +515,9 @@
         "mean_coverage": 1.0,
         "p05_coverage": 1.0,
         "under_95_coverage_ratio": 0.0,
-        "mean_latency_ms": 132.7,
-        "p95_latency_ms": 144.46,
-        "processing_fps": 7.54,
+        "mean_latency_ms": 128.13,
+        "p95_latency_ms": 146.97,
+        "processing_fps": 7.8,
         "changed_pixels": 1056236,
         "outside_reference_changed_pixels": 656431,
         "outside_reference_changed_ratio": 0.621481,
@@ -337,9 +541,9 @@
           280,
           337
         ],
-        "mean_seek_latency_ms": 223.18,
-        "p95_seek_latency_ms": 247.59,
-        "seek_fps_equivalent": 4.48
+        "mean_seek_latency_ms": 218.76,
+        "p95_seek_latency_ms": 273.68,
+        "seek_fps_equivalent": 4.57
       },
       {
         "mode": "face",
@@ -357,9 +561,77 @@
           280,
           337
         ],
-        "mean_seek_latency_ms": 215.77,
-        "p95_seek_latency_ms": 232.94,
-        "seek_fps_equivalent": 4.63
+        "mean_seek_latency_ms": 218.68,
+        "p95_seek_latency_ms": 240.65,
+        "seek_fps_equivalent": 4.57
+      }
+    ],
+    "continuous_drag": [
+      {
+        "mode": "eyes",
+        "drag_path_targets": [
+          0,
+          37,
+          75,
+          112,
+          149,
+          186,
+          224,
+          261,
+          298,
+          336,
+          373
+        ],
+        "drag_path_received": [
+          0,
+          37,
+          75,
+          112,
+          149,
+          186,
+          224,
+          261,
+          298,
+          336,
+          373
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2681.88
+      },
+      {
+        "mode": "face",
+        "drag_path_targets": [
+          0,
+          37,
+          75,
+          112,
+          149,
+          186,
+          224,
+          261,
+          298,
+          336,
+          373
+        ],
+        "drag_path_received": [
+          0,
+          37,
+          75,
+          112,
+          149,
+          186,
+          224,
+          261,
+          298,
+          336,
+          373
+        ],
+        "drag_path_follow_ratio": 1.0,
+        "drag_path_order_is_monotonic": true,
+        "drag_path_final_received": true,
+        "drag_path_elapsed_ms": 2781.73
       }
     ]
   }
