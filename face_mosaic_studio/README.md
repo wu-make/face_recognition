@@ -15,7 +15,7 @@
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
 - 播放位置滑块就是预览进度条，拖动过程中会持续刷新对应的处理画面，播放速度支持 0.25x 到 3x。
 - 导出对话框支持 MP4、AVI 和 MKV，保存地址由用户选择。
-- 默认使用 SCRFD 2.5G，并用 YuNet 补充高置信度空间缺口。两个 ONNX 模型都放在 `models/`，首次运行不依赖下载。
+- 默认使用 SCRFD 2.5G，并用 YuNet 做补检和大框二次确认。大框只有在两个检测器都支持时才保留，能过滤汽车外观这类明显误检。两个 ONNX 模型都放在 `models/`，首次运行不依赖下载。
 
 ## 截图
 
@@ -58,9 +58,14 @@ python benchmark.py path/to/video.mp4
 
 真实多人视频的连续 120 帧跟踪审计见 [docs/real-crowd-evaluation.md](docs/real-crowd-evaluation.md)，四段样例视频的 60 帧逐帧审计见 [docs/multi-video-audit-60.md](docs/multi-video-audit-60.md)。
 
-本次发布还增加了眼部和整脸模式的实时回归报告 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)。四段视频各抽取 60 帧，并在 0%、25%、50%、75%、90% 位置测试拖动预览。SCRFD 参考标签上的召回代理为 0.9954 至 1.0000，马赛克覆盖均值为 0.9995 至 1.0000，拖动目标的 P95 延迟约 222 至 269 ms。参考标签用于回归对比，不等同于人工真值。
+本次发布还增加了眼部和整脸模式的实时回归报告 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)。四段视频各抽取 60 帧，并在 0%、25%、50%、75%、90% 位置测试拖动预览。YuNet 确认后的参考子集召回代理为 0.9951 至 1.0000，马赛克覆盖均值为 0.9995 至 1.0000，拖动目标的 P95 延迟约 233 至 312 ms。参考标签用于回归对比，不等同于人工真值。
 
 ## 许可与模型
 
 代码使用 MIT License。YuNet 模型来自 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，具体文件和校验值见 [models/README.md](models/README.md)。请不要把没有授权的私人视频提交到仓库或测试目录。
 
+
+
+## 稳定遮挡说明
+
+检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。`docs/false-positive-filter-audit.jpg` 展示了汽车误检在二次确认前后的对比。

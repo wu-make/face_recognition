@@ -198,6 +198,11 @@ class MosaicProcessor:
         self._face_landmarks: list[np.ndarray | None] = []
         self._face_scores: list[float] = []
         self._face_miss_counts: list[int] = []
+        # Per-track optical-flow validity. A missed detector frame may keep a
+        # target covered only while enough face-region points still follow the
+        # image. This prevents a stale box from surviving after a person exits
+        # the frame or an occluder takes its place.
+        self._face_flow_ok: list[bool] = []
         self._previous_gray: np.ndarray | None = None
         self._person_boxes: list[tuple[int, int, int, int]] = []
         self._eye_boxes: dict[int, tuple[tuple[int, int, int, int], ...]] = {}
@@ -209,6 +214,7 @@ class MosaicProcessor:
         self._face_landmarks.clear()
         self._face_scores.clear()
         self._face_miss_counts.clear()
+        self._face_flow_ok.clear()
         self._previous_gray = None
         self._person_boxes.clear()
         self._eye_boxes.clear()
@@ -264,16 +270,33 @@ class MosaicProcessor:
                 boxes, landmarks, scores = self.scrfd.detect(frame, score_threshold=0.25)
             except cv2.error:
                 boxes, landmarks, scores = [], [], []
-            if high_recall and self.yunet is not None:
-                # YuNet complements SCRFD on very small frontal faces. Only
-                # add spatially distinct boxes to avoid duplicate mosaics.
-                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 1280, 0.90)
-                for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
-                    if any(_iou(box, existing) >= 0.15 for existing in boxes):
+            if self.yunet is not None:
+                # A large SCRFD box that YuNet cannot confirm is a common
+                # false positive on vehicle bodywork and storefront texture.
+                # Verify only large boxes so tiny distant faces keep SCRFD's
+                # recall. The same YuNet pass also supplies high-confidence
+                # small-face supplements, avoiding a second DNN inference.
+                verify_boxes, verify_landmarks, verify_scores = self._run_yunet(frame, 1280, 0.25)
+                verified: list[tuple[tuple[int, int, int, int], np.ndarray | None, float]] = []
+                for box, points, score in zip(boxes, landmarks, scores):
+                    large_box = box[2] * box[3] >= 4000
+                    confirmed = any(_iou(box, candidate) >= 0.12 for candidate in verify_boxes)
+                    if large_box and not confirmed:
                         continue
-                    boxes.append(box)
-                    landmarks.append(points)
-                    scores.append(score)
+                    verified.append((box, points, score))
+                boxes = [item[0] for item in verified]
+                landmarks = [item[1] for item in verified]
+                scores = [item[2] for item in verified]
+                if high_recall:
+                    # YuNet complements SCRFD on very small frontal faces.
+                    # Only add distinct, high-confidence boxes to avoid
+                    # duplicate mosaics and new false positives.
+                    for box, points, score in zip(verify_boxes, verify_landmarks, verify_scores):
+                        if score < 0.90 or any(_iou(box, existing) >= 0.15 for existing in boxes):
+                            continue
+                        boxes.append(box)
+                        landmarks.append(points)
+                        scores.append(score)
             if boxes:
                 return boxes, landmarks, scores
         if self.yunet is not None:
@@ -322,6 +345,7 @@ class MosaicProcessor:
         previous_landmarks = list(self._face_landmarks)
         previous_scores = list(self._face_scores)
         previous_misses = list(self._face_miss_counts)
+        previous_flow_ok = list(self._face_flow_ok)
         if not previous:
             return list(current_faces), list(current_landmarks), list(current_scores), [0] * len(current_faces)
         candidates = sorted(
@@ -349,7 +373,7 @@ class MosaicProcessor:
                 merged_landmarks.append(current_landmarks[new_index])
                 merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
                 merged_misses.append(0)
-            elif previous_misses[old_index] < allowed_misses:
+            elif previous_misses[old_index] < allowed_misses and (not previous_flow_ok or previous_flow_ok[old_index]):
                 merged_boxes.append(old_box)
                 merged_landmarks.append(previous_landmarks[old_index] if old_index < len(previous_landmarks) else None)
                 merged_scores.append(previous_scores[old_index] if old_index < len(previous_scores) else 0.0)
@@ -395,11 +419,15 @@ class MosaicProcessor:
             [merged_misses[index] for index in kept],
         )
 
-    def _track_boxes_with_optical_flow(self, gray: np.ndarray) -> None:
+    def _track_boxes_with_optical_flow(self, gray: np.ndarray, indices: Iterable[int] | None = None) -> list[bool]:
         """Move existing face regions between detector frames using sparse flow."""
+        selected = set(range(len(self._face_boxes)) if indices is None else (int(index) for index in indices))
+        flow_ok = [index not in selected for index in range(len(self._face_boxes))]
         if self._previous_gray is None or not self._face_boxes:
-            return
+            return flow_ok
         for index, box in enumerate(list(self._face_boxes)):
+            if index not in selected:
+                continue
             x, y, w, h = box
             points = np.asarray(
                 [[x + w * 0.25, y + h * 0.25], [x + w * 0.75, y + h * 0.25],
@@ -414,17 +442,35 @@ class MosaicProcessor:
                 continue
             if next_points is None or status is None:
                 continue
-            valid = status.reshape(-1).astype(bool)
-            if valid.sum() < 2:
+            tracking_error = _error.reshape(-1) if _error is not None else np.zeros(len(status), dtype=np.float32)
+            valid = status.reshape(-1).astype(bool) & (tracking_error < 30.0)
+            # Four points are sampled inside the face box. Requiring three
+            # low-error points rejects a box whose face was replaced by an
+            # occluder or background texture while tolerating one lost point.
+            if valid.sum() < 3 or float(np.mean(tracking_error[valid])) > 18.0:
                 continue
             deltas = next_points.reshape(-1, 2)[valid] - points.reshape(-1, 2)[valid]
             dx, dy = np.median(deltas, axis=0)
             if abs(float(dx)) > w * 0.75 or abs(float(dy)) > h * 0.75:
                 continue
-            self._face_boxes[index] = (round(x + dx), round(y + dy), w, h)
+            next_box = (round(x + dx), round(y + dy), w, h)
+            # A box that has mostly crossed the image edge is no longer a
+            # reliable privacy target. It will be removed on this missed
+            # detector frame instead of leaving a mask on the background.
+            height, width = gray.shape[:2]
+            visible_left = max(0, next_box[0])
+            visible_top = max(0, next_box[1])
+            visible_right = min(width, next_box[0] + next_box[2])
+            visible_bottom = min(height, next_box[1] + next_box[3])
+            visible_area = max(0, visible_right - visible_left) * max(0, visible_bottom - visible_top)
+            if visible_area < 0.30 * max(1, w * h):
+                continue
+            self._face_boxes[index] = next_box
+            flow_ok[index] = True
             landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
             if landmarks is not None:
                 self._face_landmarks[index] = landmarks + np.asarray([dx, dy], dtype=np.float32)
+        return flow_ok
 
     def _detect_people(self, frame: np.ndarray, face_boxes: list[tuple[int, int, int, int]]) -> list[tuple[int, int, int, int]]:
         # HOG is only run on a reduced frame and only at the configured interval.
@@ -542,12 +588,47 @@ class MosaicProcessor:
         )
         if should_detect:
             current_faces, current_landmarks, current_scores = self._detect_faces(frame, config.high_recall)
+            # A detector result is the authoritative position on a detection
+            # frame. Keeping this merge stationary avoids accumulating a
+            # second, drifting copy of every face. Optical flow is applied
+            # below only to tracks that were actually missed.
+            self._face_flow_ok = [True] * len(self._face_boxes)
             self._face_boxes, self._face_landmarks, self._face_scores, self._face_miss_counts = self._merge_face_tracks(
                 current_faces,
                 current_landmarks,
                 current_scores,
-                max_missed_detections=0 if config.detection_interval <= 1 else None,
+                # A completely missed frame gets a slightly longer optical
+                # flow bridge. When other faces are still detected, an
+                # unmatched track is allowed only one frame so an occluder or
+                # an exiting person cannot leave a stale mosaic behind.
+                max_missed_detections=(3 if not current_faces else 1)
+                if config.detection_interval <= 1
+                else max(2, interval),
             )
+            self._face_flow_ok = [True] * len(self._face_boxes)
+            missed_indices = [index for index, misses in enumerate(self._face_miss_counts) if misses > 0]
+            if missed_indices:
+                if current_faces:
+                    # When some faces are present, keep a missed track at its
+                    # last detector position for this one-frame bridge. This
+                    # avoids a visible gap without letting a long-lived stale
+                    # track accumulate. The next detector frame must match it
+                    # or the one-frame allowance expires.
+                    self._face_flow_ok = [True] * len(self._face_boxes)
+                else:
+                    flow_ok = self._track_boxes_with_optical_flow(gray, missed_indices)
+                    # A completely missed frame can use flow. The first miss
+                    # is always bridged to avoid a one-frame privacy gap. If
+                    # the miss continues, a target with no reliable points is
+                    # removed, which prevents a box lingering after a person
+                    # exits or is fully occluded.
+                    keep = [index for index, misses in enumerate(self._face_miss_counts)
+                            if misses <= 1 or flow_ok[index]]
+                    self._face_boxes = [self._face_boxes[index] for index in keep]
+                    self._face_landmarks = [self._face_landmarks[index] for index in keep]
+                    self._face_scores = [self._face_scores[index] for index in keep]
+                    self._face_miss_counts = [self._face_miss_counts[index] for index in keep]
+                    self._face_flow_ok = [flow_ok[index] for index in keep]
             self._face_missed_detections = 0 if current_faces else self._face_missed_detections + 1
             if not current_faces and not self._face_boxes:
                 self._face_landmarks = []
@@ -558,7 +639,7 @@ class MosaicProcessor:
             if config.mode is EffectMode.EYES:
                 self._eye_boxes = self._detect_eyes(frame, self._face_boxes)
         else:
-            self._track_boxes_with_optical_flow(gray)
+            self._face_flow_ok = self._track_boxes_with_optical_flow(gray)
         self._frame_index += 1
         self._previous_gray = gray
 

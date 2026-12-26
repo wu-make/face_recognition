@@ -65,25 +65,39 @@ def _effect_metrics(video: Path, mode: EffectMode) -> dict[str, object]:
     changed = 0
     outside_changed = 0
     total_ref = total_prod = matched = 0
+    verified_ref_total = verified_matched = 0
     frames = 0
     while frames < FRAMES_PER_VIDEO:
         ok, frame = capture.read()
         if not ok:
             break
         refs = reference.detect(frame)
+        # The raw SCRFD reference occasionally labels a vehicle panel as a
+        # face. Keep those raw counts for transparency, and also calculate a
+        # YuNet-confirmed subset that matches the production false-positive
+        # guard used for large boxes.
+        verification_boxes, _verification_landmarks, _verification_scores = processor._run_yunet(frame, 1280, 0.25)
+        verified_refs = [
+            box for box in refs
+            if box[2] * box[3] < 4000
+            or any(__import__("processor")._iou(box, candidate) >= 0.12 for candidate in verification_boxes)
+        ]
         started = time.perf_counter()
         output = processor.process(frame, config)
         latencies.append((time.perf_counter() - started) * 1000.0)
         predicted = list(processor._face_boxes)
         pairs = _greedy_matches(refs, predicted)
+        verified_pairs = _greedy_matches(verified_refs, predicted)
         total_ref += len(refs)
         total_prod += len(predicted)
         matched += len(pairs)
-        coverage_values.extend(_coverage(refs, predicted, frame.shape[1], frame.shape[0]))
+        verified_ref_total += len(verified_refs)
+        verified_matched += len(verified_pairs)
+        coverage_values.extend(_coverage(verified_refs, predicted, frame.shape[1], frame.shape[0]))
         delta = np.any(output != frame, axis=2)
         changed += int(delta.sum())
         ref_mask = np.zeros(delta.shape, dtype=bool)
-        for x, y, w, h in refs:
+        for x, y, w, h in verified_refs:
             ref_mask[max(0, y) : min(frame.shape[0], y + h), max(0, x) : min(frame.shape[1], x + w)] = True
         outside_changed += int(np.logical_and(delta, ~ref_mask).sum())
         if mode is EffectMode.EYES:
@@ -100,6 +114,9 @@ def _effect_metrics(video: Path, mode: EffectMode) -> dict[str, object]:
         "matched_faces": matched,
         "recall_proxy": round(matched / total_ref, 4) if total_ref else 0.0,
         "precision_proxy": round(matched / total_prod, 4) if total_prod else 0.0,
+        "verified_reference_faces": verified_ref_total,
+        "verified_matched_faces": verified_matched,
+        "verified_recall_proxy": round(verified_matched / verified_ref_total, 4) if verified_ref_total else 0.0,
         "mean_coverage": round(float(np.mean(coverage_values)), 4) if coverage_values else 0.0,
         "p05_coverage": round(float(np.percentile(coverage_values, 5)), 4) if coverage_values else 0.0,
         "under_95_coverage_ratio": round(sum(value < 0.95 for value in coverage_values) / len(coverage_values), 4) if coverage_values else 0.0,

@@ -43,3 +43,24 @@ class ProcessorTests(unittest.TestCase):
         self.assertTrue(processor._landmarks_are_plausible((100, 100, 30, 30), valid))
         self.assertFalse(processor._landmarks_are_plausible((100, 100, 30, 30), invalid))
 
+    def test_short_detector_miss_keeps_flow_valid_track(self):
+        processor = MosaicProcessor()
+        processor._face_boxes = [(40, 40, 30, 30)]
+        processor._face_landmarks = [None]
+        processor._face_scores = [0.8]
+        processor._face_miss_counts = [0]
+        processor._face_flow_ok = [True]
+        boxes, _landmarks, _scores, misses = processor._merge_face_tracks([], [], [], max_missed_detections=3)
+        self.assertEqual(boxes, [(40, 40, 30, 30)])
+        self.assertEqual(misses, [1])
+
+    def test_invalid_flow_track_is_removed_instead_of_lingering(self):
+        processor = MosaicProcessor()
+        processor._face_boxes = [(40, 40, 30, 30)]
+        processor._face_landmarks = [None]
+        processor._face_scores = [0.8]
+        processor._face_miss_counts = [0]
+        processor._face_flow_ok = [False]
+        boxes, _landmarks, _scores, _misses = processor._merge_face_tracks([], [], [], max_missed_detections=3)
+        self.assertEqual(boxes, [])
+

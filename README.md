@@ -25,7 +25,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 也可以直接下载仓库里的 [Windows 压缩包](face_mosaic_studio/releases/FaceMosaicStudio-windows-x64.zip)，校验值见同目录的 `.sha256` 文件。
 
-默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 高置信度补检和短时光流跟踪，减少远处小脸漏检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
+默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 补检与大框二次确认，再配合短时光流跟踪，减少远处小脸漏检、汽车误检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 
 播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
 
@@ -38,6 +38,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 四段样例视频的连续 60 帧对照结果见 [docs/multi-video-audit-60.md](face_mosaic_studio/docs/multi-video-audit-60.md)。默认检测间隔为 1，逐帧检测和 EMA 平滑同时保留实时性与稳定性。
 
 最新的眼部和整脸实时拖动回归见 [docs/multi-video-effect-regression.md](face_mosaic_studio/docs/multi-video-effect-regression.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动目标是否按序到达。预览拖动时只显示最新请求，避免快速拖动时旧帧堆积。仓库内的压缩包对应这份回归后的源码。
+
+检测短暂漏掉一帧时，程序会沿用上一帧位置继续遮挡。完整检测帧短时失效时，光流跟踪接管，连续失联后自动清除，避免人物离开后残留马赛克。汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](face_mosaic_studio/docs/false-positive-filter-audit.jpg)。
 
 ## 旧实验
 
