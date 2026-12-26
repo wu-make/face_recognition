@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 
 try:
-    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig
+    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box
 except ModuleNotFoundError:
-    from processor import EffectMode, MosaicProcessor, ProcessingConfig
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box
 
 
 class ProcessorTests(unittest.TestCase):
@@ -28,4 +28,7 @@ class ProcessorTests(unittest.TestCase):
             ProcessingConfig(mode=EffectMode.PERSON, excluded_points=((0.5, 0.5),)),
         )
         self.assertEqual(result.shape, frame.shape)
+
+    def test_privacy_box_has_safety_margin(self):
+        self.assertEqual(_expand_box((100, 100, 20, 20), 200, 200, 0.30), (94, 94, 32, 32))
 

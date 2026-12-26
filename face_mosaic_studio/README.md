@@ -9,7 +9,7 @@
 ## 现在能做什么
 
 - 只遮眼睛，使用 YuNet 的眼睛关键点生成会跟随头部角度变化的白色隐私条。
-- 整脸马赛克，只处理椭圆脸部区域，尽量不把背景一起打花。
+- 整脸马赛克，会在检测框外扩展安全边界，优先保证脸部边缘不漏遮挡。
 - 整个人马赛克，优先使用 HOG 行人检测，检测不到完整人体时根据人脸位置生成保守的身体区域。
 - 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
@@ -40,13 +40,13 @@ python app.py
 
 ## 多人测试
 
-我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4` 和 `street_person_in_red.mp4` 的抽样帧中，最大检测人数分别为 17、18 和 14。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
+我们用公开的 Pexels 样例短片做了抽样测试。`crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4` 和 `street_person_in_red.mp4` 的抽样帧中，最大检测人数分别为 18、20 和 16。复现方法和素材来源在 [docs/test-videos.md](docs/test-videos.md)，运行脚本是
 
 ```bash
 python benchmark.py path/to/video.mp4
 ```
 
-这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。OpenCV Zoo 公布的 YuNet WIDER Face AP 是 easy 0.884、medium 0.866、hard 0.750，因此这里不会把模型宣传成“任何视频都能达到 95%”。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。模型指标和测试说明见 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。
+这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。带真值的合成回归结果和运行方式见 [docs/annotated-evaluation.md](docs/annotated-evaluation.md)。OpenCV Zoo 公布的 YuNet WIDER Face AP 是 easy 0.884、medium 0.866、hard 0.750，因此这里不会把模型宣传成“任何视频都能达到 95%”。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。模型指标和测试说明见 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。
 
 ## 许可与模型
 

@@ -4,27 +4,27 @@
     "frames": 600,
     "sample_every": 10,
     "sampled_frames": 60,
-    "max_faces_in_sample": 17,
-    "mean_faces_in_sample": 12.33,
-    "wall_seconds": 5.19
+    "max_faces_in_sample": 18,
+    "mean_faces_in_sample": 12.65,
+    "wall_seconds": 6.27
   },
   {
     "file": "pedestrians_summer_street.mp4",
     "frames": 600,
     "sample_every": 10,
     "sampled_frames": 60,
-    "max_faces_in_sample": 18,
-    "mean_faces_in_sample": 11.63,
-    "wall_seconds": 4.56
+    "max_faces_in_sample": 20,
+    "mean_faces_in_sample": 12.93,
+    "wall_seconds": 6.12
   },
   {
     "file": "street_person_in_red.mp4",
     "frames": 474,
     "sample_every": 10,
     "sampled_frames": 48,
-    "max_faces_in_sample": 14,
-    "mean_faces_in_sample": 9.75,
-    "wall_seconds": 3.45
+    "max_faces_in_sample": 16,
+    "mean_faces_in_sample": 11.23,
+    "wall_seconds": 5.04
   },
   {
     "file": "yoga_warrior_pose.mp4",
@@ -32,7 +32,7 @@
     "sample_every": 10,
     "sampled_frames": 38,
     "max_faces_in_sample": 10,
-    "mean_faces_in_sample": 5.5,
-    "wall_seconds": 3.61
+    "mean_faces_in_sample": 5.95,
+    "wall_seconds": 4.02
   }
 ]

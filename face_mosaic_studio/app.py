@@ -161,7 +161,7 @@ class FaceMosaicStudio(tk.Tk):
 
     def __init__(self) -> None:
         super().__init__()
-        self.title("Face Mosaic Studio · 人脸隐私处理")
+        self.title("视频人脸隐私处理")
         self.geometry("1220x780")
         self.minsize(980, 650)
         self.configure(bg=self.BG)
@@ -191,6 +191,7 @@ class FaceMosaicStudio(tk.Tk):
         self.block_var = tk.IntVar(value=16)
         self.interval_var = tk.IntVar(value=2)
         self.box_var = tk.BooleanVar(value=False)
+        self.high_recall_var = tk.BooleanVar(value=True)
         self.status_var = tk.StringVar(value="请选择一个视频开始")
         self.file_var = tk.StringVar(value="尚未导入视频")
         self.progress_var = tk.DoubleVar(value=0)
@@ -236,9 +237,9 @@ class FaceMosaicStudio(tk.Tk):
         preview_side = ttk.Frame(root)
         preview_side.pack(side="right", fill="both", expand=True)
 
-        ttk.Label(controls, text="Face Mosaic Studio", style="Title.Panel.TLabel").pack(anchor="w", padx=18, pady=(20, 2))
-        ttk.Label(controls, text="轻量、实时、可导出的人脸隐私处理", style="Muted.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 20))
-        ttk.Button(controls, text="＋  导入视频", command=self._open_video, style="Accent.TButton").pack(fill="x", padx=18)
+        ttk.Label(controls, text="视频人脸隐私处理", style="Title.Panel.TLabel").pack(anchor="w", padx=18, pady=(20, 2))
+        ttk.Label(controls, text="本地处理，不上传视频", style="Muted.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 20))
+        ttk.Button(controls, text="选择视频", command=self._open_video, style="Accent.TButton").pack(fill="x", padx=18)
         ttk.Label(controls, textvariable=self.file_var, style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(8, 18))
 
         ttk.Label(controls, text="处理模式", style="Section.Panel.TLabel").pack(anchor="w", padx=18, pady=(0, 7))
@@ -258,6 +259,12 @@ class FaceMosaicStudio(tk.Tk):
         interval = ttk.Spinbox(controls, from_=1, to=8, textvariable=self.interval_var, width=7)
         interval.pack(anchor="w", padx=18, pady=(4, 12))
         ttk.Checkbutton(controls, text="显示检测框（调试）", variable=self.box_var).pack(anchor="w", padx=18, pady=(0, 18))
+        ttk.Checkbutton(
+            controls,
+            text="高覆盖检测（推荐，CPU 占用较高）",
+            variable=self.high_recall_var,
+            command=self._sync_config,
+        ).pack(anchor="w", padx=18, pady=(0, 18))
 
         ttk.Separator(controls).pack(fill="x", padx=18, pady=(0, 18))
         self.play_button = ttk.Button(controls, text="▶  播放预览", command=self._toggle_play, style="Secondary.TButton")
@@ -300,6 +307,7 @@ class FaceMosaicStudio(tk.Tk):
             block_size=max(6, min(40, int(self.block_var.get()))),
             detection_interval=interval,
             draw_boxes=bool(self.box_var.get()),
+            high_recall=bool(self.high_recall_var.get()),
             excluded_points=tuple(self.excluded_points),
         )
 

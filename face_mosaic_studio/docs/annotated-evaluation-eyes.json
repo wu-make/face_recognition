@@ -1,0 +1,14 @@
+{
+  "video": "synthetic_faces.mp4",
+  "annotation": "synthetic_faces.json",
+  "mode": "eyes",
+  "annotated_frames": 6,
+  "face_recall": 1.0,
+  "face_precision": 1.0,
+  "mean_matched_iou": 0.6877,
+  "face_area_coverage": 0.801,
+  "eye_white_pixel_coverage": 0.9774,
+  "ground_truth_faces": 64,
+  "predicted_faces": 64,
+  "fixture": "6 frames, 12 repeated face patches, 64 labelled faces"
+}

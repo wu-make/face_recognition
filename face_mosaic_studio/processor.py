@@ -29,6 +29,7 @@ class ProcessingConfig:
     block_size: int = 16
     detection_interval: int = 2
     draw_boxes: bool = False
+    high_recall: bool = True
     excluded_points: tuple[tuple[float, float], ...] = field(default_factory=tuple)
 
 
@@ -39,6 +40,13 @@ def _clip_box(box: Sequence[int], width: int, height: int) -> tuple[int, int, in
     if x1 <= x0 or y1 <= y0:
         return None
     return x0, y0, x1 - x0, y1 - y0
+
+
+def _expand_box(box: Sequence[int], width: int, height: int, margin: float = 0.30) -> tuple[int, int, int, int] | None:
+    """Expand a privacy region so small detector-box errors do not leak pixels."""
+    x, y, w, h = (int(v) for v in box)
+    dx, dy = round(w * margin), round(h * margin)
+    return _clip_box((x - dx, y - dy, w + 2 * dx, h + 2 * dy), width, height)
 
 
 def _iou(a: Sequence[int], b: Sequence[int]) -> float:
@@ -84,8 +92,10 @@ class MosaicProcessor:
         yunet_path = Path(__file__).resolve().parent / "models" / "face_detection_yunet_2023mar.onnx"
         if yunet_path.exists() and hasattr(cv2, "FaceDetectorYN_create"):
             try:
+                # Keep the detector threshold low and apply the final score
+                # policy after the multi-scale merge below.
                 self.yunet = cv2.FaceDetectorYN_create(
-                    str(yunet_path), "", (320, 320), 0.55, 0.30, 5000
+                    str(yunet_path), "", (320, 320), 0.25, 0.30, 5000
                 )
             except cv2.error:
                 self.yunet = None
@@ -116,36 +126,58 @@ class MosaicProcessor:
         scale = max_width / float(width)
         return cv2.resize(frame, (max_width, max(1, round(height * scale))), interpolation=cv2.INTER_AREA), scale
 
-    def _detect_faces(self, frame: np.ndarray) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None]]:
+    def _run_yunet(
+        self, frame: np.ndarray, max_width: int, min_score: float
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
+        height, width = frame.shape[:2]
+        if self.yunet is None:
+            return [], [], []
+        small, scale = self._detect_scale(frame, max_width=max_width)
+        self.yunet.setInputSize((small.shape[1], small.shape[0]))
+        try:
+            _status, detections = self.yunet.detect(small)
+        except cv2.error:
+            detections = None
+        boxes: list[tuple[int, int, int, int]] = []
+        landmarks: list[np.ndarray | None] = []
+        scores: list[float] = []
+        if detections is not None:
+            for detection in detections:
+                score = float(detection[14])
+                if score < min_score:
+                    continue
+                raw = detection[:4]
+                if scale != 1.0:
+                    raw = [float(value) / scale for value in raw]
+                box = _clip_box(raw, width, height)
+                if box is None:
+                    continue
+                points = np.asarray(detection[4:14], dtype=np.float32).reshape(5, 2)
+                if scale != 1.0:
+                    points /= scale
+                boxes.append(box)
+                landmarks.append(points)
+                scores.append(score)
+        return boxes, landmarks, scores
+
+    def _detect_faces(
+        self, frame: np.ndarray, high_recall: bool = True
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None]]:
         height, width = frame.shape[:2]
         if self.yunet is not None:
-            # Keep up to 1280 px for the detector. The extra pixels matter for
-            # distant faces in a crowd and are still practical on a CPU for a
-            # preview that detects every second frame.
-            small, scale = self._detect_scale(frame, max_width=1280)
-            self.yunet.setInputSize((small.shape[1], small.shape[0]))
-            try:
-                _status, detections = self.yunet.detect(small)
-            except cv2.error:
-                detections = None
-            boxes: list[tuple[int, int, int, int]] = []
-            landmarks: list[np.ndarray | None] = []
-            if detections is not None:
-                for detection in detections:
-                    score = float(detection[14])
-                    if score < 0.55:
+            # The full-resolution pass handles ordinary faces. A second,
+            # smaller pass catches distant faces that disappear after a video
+            # resize. Only non-overlapping, reasonably confident boxes from
+            # the second pass are added, which keeps false positives bounded.
+            boxes, landmarks, scores = self._run_yunet(frame, 1280, 0.55)
+            if high_recall:
+                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 640, 0.50)
+                for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
+                    if any(_iou(box, existing) >= 0.15 for existing in boxes):
                         continue
-                    raw = detection[:4]
-                    if scale != 1.0:
-                        raw = [float(value) / scale for value in raw]
-                    box = _clip_box(raw, width, height)
-                    if box is None:
-                        continue
-                    points = np.asarray(detection[4:14], dtype=np.float32).reshape(5, 2)
-                    if scale != 1.0:
-                        points /= scale
                     boxes.append(box)
                     landmarks.append(points)
+                    scores.append(score)
             if boxes:
                 return boxes, landmarks
 
@@ -266,7 +298,7 @@ class MosaicProcessor:
             or (config.mode is EffectMode.PERSON and not self._person_boxes)
         )
         if should_detect:
-            current_faces, current_landmarks = self._detect_faces(frame)
+            current_faces, current_landmarks = self._detect_faces(frame, config.high_recall)
             if current_faces:
                 self._face_missed_detections = 0
                 self._face_boxes = _smooth_boxes(self._face_boxes, current_faces)
@@ -325,7 +357,7 @@ class MosaicProcessor:
                 else:
                     eyes = self._eye_boxes.get(index, ())
                     if len(eyes) >= 2:
-                    # Extend the two eye boxes into one clean privacy bar.
+                        # Extend the two eye boxes into one clean privacy bar.
                         left = min(eye[0] for eye in eyes)
                         top = min(eye[1] for eye in eyes)
                         right = max(eye[0] + eye[2] for eye in eyes)
@@ -345,7 +377,13 @@ class MosaicProcessor:
         else:
             for face in self._face_boxes:
                 if not self._is_excluded(face, frame.shape, config.excluded_points):
-                    self._pixelate(output, face, config.block_size, ellipse=True)
+                    # A rectangular region with a generous privacy margin is
+                    # deliberate. It covers detector jitter and face edges in
+                    # motion, which is safer than leaving elliptical corners
+                    # visible when the user selects full-face anonymisation.
+                    mask_box = _expand_box(face, frame.shape[1], frame.shape[0], margin=0.30)
+                    if mask_box is not None:
+                        self._pixelate(output, mask_box, config.block_size)
                 if config.draw_boxes:
                     self._draw_box(output, face, (72, 196, 255))
 
