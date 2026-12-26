@@ -287,6 +287,7 @@ class DraftExportWorker(threading.Thread):
 
 def render_from_draft(source_path: str, tracks_path: str, output_path: str, block_size: int = 16) -> int:
     """Render an edited tracks.jsonl file back to a video."""
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     capture = cv2.VideoCapture(str(source_path))
     if not capture.isOpened():
         raise RuntimeError(f"无法打开源视频: {source_path}")
