@@ -49,6 +49,77 @@ def _expand_box(box: Sequence[int], width: int, height: int, margin: float = 0.3
     return _clip_box((x - dx, y - dy, w + 2 * dx, h + 2 * dy), width, height)
 
 
+class _ScrfdDetector:
+    """Small OpenCV-DNN decoder for the bundled SCRFD 2.5G model."""
+
+    def __init__(self, model_path: Path, input_size: int = 640) -> None:
+        self.net = cv2.dnn.readNetFromONNX(str(model_path))
+        self.input_size = input_size
+        self.strides = (16, 32, 8)
+
+    def detect(
+        self, frame: np.ndarray, score_threshold: float = 0.25, nms_threshold: float = 0.40
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
+        height, width = frame.shape[:2]
+        scale = min(self.input_size / width, self.input_size / height)
+        new_width, new_height = round(width * scale), round(height * scale)
+        resized = cv2.resize(frame, (new_width, new_height), interpolation=cv2.INTER_AREA)
+        pad_x, pad_y = (self.input_size - new_width) // 2, (self.input_size - new_height) // 2
+        canvas = np.zeros((self.input_size, self.input_size, 3), dtype=np.uint8)
+        canvas[pad_y : pad_y + new_height, pad_x : pad_x + new_width] = resized
+        blob = cv2.dnn.blobFromImage(
+            canvas, 1 / 128.0, (self.input_size, self.input_size), (127.5, 127.5, 127.5), swapRB=True
+        )
+        self.net.setInput(blob)
+        try:
+            outputs = self.net.forward(self.net.getUnconnectedOutLayersNames())
+        except cv2.error:
+            return [], [], []
+        candidates: list[list[float]] = []
+        landmarks_candidates: list[np.ndarray] = []
+        scores: list[float] = []
+        for output_index, stride in enumerate(self.strides):
+            boxes = outputs[output_index][0]
+            keypoints = outputs[3 + output_index][0]
+            confidence = outputs[6 + output_index][0, :, 0]
+            grid_width = grid_height = self.input_size // stride
+            centres = np.stack(np.meshgrid(np.arange(grid_width), np.arange(grid_height)), axis=-1).reshape(-1, 2) * stride
+            centres = np.repeat(centres, 2, axis=0)
+            for distances, points, score, centre in zip(boxes, keypoints, confidence, centres):
+                score = float(score)
+                if score < score_threshold:
+                    continue
+                left, top, right, bottom = distances * stride
+                x0 = (float(centre[0] - left) - pad_x) / scale
+                y0 = (float(centre[1] - top) - pad_y) / scale
+                x1 = (float(centre[0] + right) - pad_x) / scale
+                y1 = (float(centre[1] + bottom) - pad_y) / scale
+                candidates.append([x0, y0, x1 - x0, y1 - y0])
+                landmarks_candidates.append(
+                    np.asarray(
+                        [[(float(points[i]) * stride + float(centre[0]) - pad_x) / scale,
+                          (float(points[i + 1]) * stride + float(centre[1]) - pad_y) / scale]
+                         for i in range(0, 10, 2)],
+                        dtype=np.float32,
+                    )
+                )
+                scores.append(score)
+        kept = cv2.dnn.NMSBoxes(candidates, scores, score_threshold, nms_threshold)
+        result: list[tuple[int, int, int, int]] = []
+        result_landmarks: list[np.ndarray | None] = []
+        result_scores: list[float] = []
+        for index in kept:
+            index = int(index)
+            x, y, w, h = (int(round(value)) for value in candidates[index])
+            clipped = _clip_box((x, y, w, h), width, height)
+            if clipped is None:
+                continue
+            result.append(clipped)
+            result_landmarks.append(landmarks_candidates[index])
+            result_scores.append(scores[index])
+        return result, result_landmarks, result_scores
+
+
 def _iou(a: Sequence[int], b: Sequence[int]) -> float:
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
@@ -69,8 +140,9 @@ def _smooth_boxes(previous: Iterable[Sequence[int]], current: Iterable[Sequence[
         best_index, best_iou = max(matches, key=lambda item: item[1], default=(-1, 0.0))
         if best_index >= 0 and best_iou >= 0.20:
             prior = old[best_index]
-            # A modest EMA makes a moving face stable without introducing much lag.
-            box = tuple(round(0.65 * now + 0.35 * before) for now, before in zip(box, prior))
+            # A stronger EMA makes the privacy region stable between detector
+            # updates while still following a moving face without a large lag.
+            box = tuple(round(0.45 * now + 0.55 * before) for now, before in zip(box, prior))
         result.append(box)
     return result
 
@@ -99,14 +171,26 @@ class MosaicProcessor:
                 )
             except cv2.error:
                 self.yunet = None
+        self.scrfd = None
+        scrfd_path = Path(__file__).resolve().parent / "models" / "scrfd_2.5g_bnkps.onnx"
+        if scrfd_path.exists():
+            try:
+                self.scrfd = _ScrfdDetector(scrfd_path)
+            except cv2.error:
+                self.scrfd = None
 
         self.hog = cv2.HOGDescriptor()
         self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
         self._frame_index = 0
         self._face_missed_detections = 0
-        self._max_missed_detections = 4
+        # One-frame persistence covers a blink or a compressed frame while
+        # limiting stale privacy boxes when a person leaves a crowded scene.
+        self._max_missed_detections = 1
         self._face_boxes: list[tuple[int, int, int, int]] = []
         self._face_landmarks: list[np.ndarray | None] = []
+        self._face_scores: list[float] = []
+        self._face_miss_counts: list[int] = []
+        self._previous_gray: np.ndarray | None = None
         self._person_boxes: list[tuple[int, int, int, int]] = []
         self._eye_boxes: dict[int, tuple[tuple[int, int, int, int], ...]] = {}
 
@@ -115,6 +199,9 @@ class MosaicProcessor:
         self._face_missed_detections = 0
         self._face_boxes.clear()
         self._face_landmarks.clear()
+        self._face_scores.clear()
+        self._face_miss_counts.clear()
+        self._previous_gray = None
         self._person_boxes.clear()
         self._eye_boxes.clear()
 
@@ -162,8 +249,25 @@ class MosaicProcessor:
 
     def _detect_faces(
         self, frame: np.ndarray, high_recall: bool = True
-    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None]]:
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
         height, width = frame.shape[:2]
+        if self.scrfd is not None:
+            try:
+                boxes, landmarks, scores = self.scrfd.detect(frame, score_threshold=0.25)
+            except cv2.error:
+                boxes, landmarks, scores = [], [], []
+            if high_recall and self.yunet is not None:
+                # YuNet complements SCRFD on very small frontal faces. Only
+                # add spatially distinct boxes to avoid duplicate mosaics.
+                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 1280, 0.75)
+                for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
+                    if any(_iou(box, existing) >= 0.15 for existing in boxes):
+                        continue
+                    boxes.append(box)
+                    landmarks.append(points)
+                    scores.append(score)
+            if boxes:
+                return boxes, landmarks, scores
         if self.yunet is not None:
             # The full-resolution pass handles ordinary faces. A second,
             # smaller pass catches distant faces that disappear after a video
@@ -179,7 +283,7 @@ class MosaicProcessor:
                     landmarks.append(points)
                     scores.append(score)
             if boxes:
-                return boxes, landmarks
+                return boxes, landmarks, scores
 
         # Haar remains useful as a no-model fallback and for environments
         # where OpenCV was built without FaceDetectorYN.
@@ -195,7 +299,90 @@ class MosaicProcessor:
         if scale != 1.0:
             boxes = [(round(x / scale), round(y / scale), round(w / scale), round(h / scale)) for x, y, w, h in boxes]
         clipped_boxes = [box for raw in boxes if (box := _clip_box(raw, width, height)) is not None]
-        return clipped_boxes, [None] * len(clipped_boxes)
+        return clipped_boxes, [None] * len(clipped_boxes), [1.0] * len(clipped_boxes)
+
+    def _merge_face_tracks(
+        self,
+        current_faces: list[tuple[int, int, int, int]],
+        current_landmarks: list[np.ndarray | None],
+        current_scores: list[float],
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float], list[int]]:
+        """Keep a briefly missed face covered while other faces are detected."""
+        previous = list(self._face_boxes)
+        previous_landmarks = list(self._face_landmarks)
+        previous_scores = list(self._face_scores)
+        previous_misses = list(self._face_miss_counts)
+        if not previous:
+            return list(current_faces), list(current_landmarks), list(current_scores), [0] * len(current_faces)
+        candidates = sorted(
+            ((_iou(old, new), old_index, new_index) for old_index, old in enumerate(previous) for new_index, new in enumerate(current_faces)),
+            reverse=True,
+        )
+        matched_old: set[int] = set()
+        matched_new: set[int] = set()
+        pairs: dict[int, int] = {}
+        for overlap, old_index, new_index in candidates:
+            if overlap < 0.15 or old_index in matched_old or new_index in matched_new:
+                continue
+            matched_old.add(old_index)
+            matched_new.add(new_index)
+            pairs[old_index] = new_index
+
+        merged_boxes: list[tuple[int, int, int, int]] = []
+        merged_landmarks: list[np.ndarray | None] = []
+        merged_scores: list[float] = []
+        merged_misses: list[int] = []
+        for old_index, old_box in enumerate(previous):
+            if old_index in pairs:
+                new_index = pairs[old_index]
+                merged_boxes.append(_smooth_boxes([old_box], [current_faces[new_index]])[0])
+                merged_landmarks.append(current_landmarks[new_index])
+                merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
+                merged_misses.append(0)
+            elif previous_misses[old_index] < self._max_missed_detections:
+                merged_boxes.append(old_box)
+                merged_landmarks.append(previous_landmarks[old_index] if old_index < len(previous_landmarks) else None)
+                merged_scores.append(previous_scores[old_index] if old_index < len(previous_scores) else 0.0)
+                merged_misses.append(previous_misses[old_index] + 1)
+        for new_index, new_box in enumerate(current_faces):
+            if new_index in matched_new:
+                continue
+            merged_boxes.append(new_box)
+            merged_landmarks.append(current_landmarks[new_index] if new_index < len(current_landmarks) else None)
+            merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
+            merged_misses.append(0)
+        return merged_boxes, merged_landmarks, merged_scores, merged_misses
+
+    def _track_boxes_with_optical_flow(self, gray: np.ndarray) -> None:
+        """Move existing face regions between detector frames using sparse flow."""
+        if self._previous_gray is None or not self._face_boxes:
+            return
+        for index, box in enumerate(list(self._face_boxes)):
+            x, y, w, h = box
+            points = np.asarray(
+                [[x + w * 0.25, y + h * 0.25], [x + w * 0.75, y + h * 0.25],
+                 [x + w * 0.25, y + h * 0.75], [x + w * 0.75, y + h * 0.75]],
+                dtype=np.float32,
+            ).reshape(-1, 1, 2)
+            try:
+                next_points, status, _error = cv2.calcOpticalFlowPyrLK(
+                    self._previous_gray, gray, points, None, winSize=(21, 21), maxLevel=2
+                )
+            except cv2.error:
+                continue
+            if next_points is None or status is None:
+                continue
+            valid = status.reshape(-1).astype(bool)
+            if valid.sum() < 2:
+                continue
+            deltas = next_points.reshape(-1, 2)[valid] - points.reshape(-1, 2)[valid]
+            dx, dy = np.median(deltas, axis=0)
+            if abs(float(dx)) > w * 0.75 or abs(float(dy)) > h * 0.75:
+                continue
+            self._face_boxes[index] = (round(x + dx), round(y + dy), w, h)
+            landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
+            if landmarks is not None:
+                self._face_landmarks[index] = landmarks + np.asarray([dx, dy], dtype=np.float32)
 
     def _detect_people(self, frame: np.ndarray, face_boxes: list[tuple[int, int, int, int]]) -> list[tuple[int, int, int, int]]:
         # HOG is only run on a reduced frame and only at the configured interval.
@@ -254,6 +441,19 @@ class MosaicProcessor:
         return results
 
     @staticmethod
+    def _landmarks_are_plausible(face: Sequence[int], landmarks: np.ndarray | None) -> bool:
+        if landmarks is None or len(landmarks) < 2:
+            return False
+        x, y, w, h = (float(value) for value in face)
+        left_eye, right_eye = landmarks[0], landmarks[1]
+        if not (x <= left_eye[0] <= x + w and x <= right_eye[0] <= x + w):
+            return False
+        if not (y + 0.12 * h <= left_eye[1] <= y + 0.70 * h and y + 0.12 * h <= right_eye[1] <= y + 0.70 * h):
+            return False
+        distance = float(np.linalg.norm(right_eye - left_eye))
+        return 0.18 * w <= distance <= 0.95 * w and abs(float(right_eye[1] - left_eye[1])) <= 0.35 * h
+
+    @staticmethod
     def _is_excluded(box: Sequence[int], frame_shape: Sequence[int], points: Sequence[tuple[float, float]]) -> bool:
         if not points:
             return False
@@ -291,6 +491,7 @@ class MosaicProcessor:
             return frame
         output = frame.copy()
         interval = max(1, int(config.detection_interval))
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         should_detect = (
             self._frame_index % interval == 0
             or not self._face_boxes
@@ -298,34 +499,23 @@ class MosaicProcessor:
             or (config.mode is EffectMode.PERSON and not self._person_boxes)
         )
         if should_detect:
-            current_faces, current_landmarks = self._detect_faces(frame, config.high_recall)
-            if current_faces:
-                self._face_missed_detections = 0
-                self._face_boxes = _smooth_boxes(self._face_boxes, current_faces)
+            current_faces, current_landmarks, current_scores = self._detect_faces(frame, config.high_recall)
+            self._face_boxes, self._face_landmarks, self._face_scores, self._face_miss_counts = self._merge_face_tracks(
+                current_faces, current_landmarks, current_scores
+            )
+            self._face_missed_detections = 0 if current_faces else self._face_missed_detections + 1
+            if not current_faces and not self._face_boxes:
                 self._face_landmarks = []
-                for box in self._face_boxes:
-                    best_index, best_iou = -1, 0.0
-                    for index, candidate in enumerate(current_faces):
-                        overlap = _iou(box, candidate)
-                        if overlap > best_iou:
-                            best_index, best_iou = index, overlap
-                    self._face_landmarks.append(
-                        current_landmarks[best_index] if best_index >= 0 and best_iou >= 0.20 else None
-                    )
-            elif self._face_boxes and self._face_missed_detections < self._max_missed_detections:
-                # Privacy processing should fail closed. Keep the last safe
-                # regions for a few detector cycles during a blink, motion blur
-                # or short occlusion instead of exposing a single frame.
-                self._face_missed_detections += 1
-            else:
-                self._face_missed_detections += 1
-                self._face_boxes = []
-                self._face_landmarks = []
+                self._face_scores = []
+                self._face_miss_counts = []
             if config.mode is EffectMode.PERSON:
                 self._person_boxes = _smooth_boxes(self._person_boxes, self._detect_people(frame, self._face_boxes))
             if config.mode is EffectMode.EYES:
                 self._eye_boxes = self._detect_eyes(frame, self._face_boxes)
+        else:
+            self._track_boxes_with_optical_flow(gray)
         self._frame_index += 1
+        self._previous_gray = gray
 
         if config.mode is EffectMode.PERSON:
             for box in self._person_boxes:
@@ -338,18 +528,22 @@ class MosaicProcessor:
                 if self._is_excluded(face, frame.shape, config.excluded_points):
                     continue
                 landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
-                if landmarks is not None and len(landmarks) >= 2:
+                score = self._face_scores[index] if index < len(self._face_scores) else 0.0
+                if score >= 0.35 and self._landmarks_are_plausible(face, landmarks):
                     # YuNet returns left-eye and right-eye landmarks. A
                     # rotated polygon follows head tilt better than a fixed
                     # horizontal rectangle and remains conservative for
                     # glasses and partial occlusion.
                     left_eye, right_eye = landmarks[0], landmarks[1]
                     centre = (left_eye + right_eye) / 2.0
+                    # YuNet eye landmarks sit near the upper eyelid on some small or synthetic faces.
+                    # Shift the privacy bar slightly downward so the full eye band stays covered.
+                    centre = centre + np.array([0.0, face[3] * 0.04], dtype=np.float32)
                     direction = right_eye - left_eye
                     distance = max(1.0, float(np.linalg.norm(direction)))
                     angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
-                    bar_width = distance * 1.75
-                    bar_height = max(6.0, face[3] * 0.17)
+                    bar_width = distance * 1.90
+                    bar_height = max(8.0, face[3] * 0.24)
                     rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
                     polygon = cv2.boxPoints(rectangle).astype(np.int32)
                     cv2.fillConvexPoly(output, polygon, (255, 255, 255))
@@ -364,9 +558,11 @@ class MosaicProcessor:
                         bottom = max(eye[1] + eye[3] for eye in eyes)
                         pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
                         x, y, w, h = left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2
-                    else:
+                    elif score >= 0.70 and self._landmarks_are_plausible(face, landmarks):
                         x, y, w, h = face
                         x, y, w, h = x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19)
+                    else:
+                        continue
                     clipped = _clip_box((x, y, w, h), output.shape[1], output.shape[0])
                     if clipped is not None:
                         bx, by, bw, bh = clipped
@@ -388,4 +584,6 @@ class MosaicProcessor:
                     self._draw_box(output, face, (72, 196, 255))
 
         return output
+
+
 

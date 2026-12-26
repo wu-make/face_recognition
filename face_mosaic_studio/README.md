@@ -13,7 +13,9 @@
 - 整个人马赛克，优先使用 HOG 行人检测，检测不到完整人体时根据人脸位置生成保守的身体区域。
 - 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
-- 默认使用 OpenCV Zoo 的 YuNet 模型。模型只有约 230 KB，已经放在 `models/`，首次运行不依赖下载。
+- 预览时间线可以拖动定位，播放速度支持 0.25x 到 3x。
+- 导出对话框支持 MP4、AVI 和 MKV，保存地址由用户选择。
+- 默认使用 SCRFD 2.5G，并用 YuNet 补充高置信度空间缺口。两个 ONNX 模型都放在 `models/`，首次运行不依赖下载。
 
 ## 截图
 
@@ -35,8 +37,12 @@ python app.py
 1. 点击“选择视频”。
 2. 选择只遮眼睛、整脸或整个人。
 3. 想保留某个人时，在预览中的脸上单击。黄色圆点是跳过锚点。
-4. 调整马赛克颗粒和检测间隔。人多或移动快时建议把检测间隔设为 1 或 2。
-5. 点击“导出处理后视频”。
+4. 拖动时间线查看任意位置，调整播放速度和马赛克颗粒。人多或移动快时建议把检测间隔设为 1 或 2。
+5. 选择导出格式和保存地址，再点击“导出处理后视频”。
+
+## Windows 打包版
+
+安装 Python 和依赖后，在项目目录运行 `build_windows.bat`。脚本会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。解压后双击 exe 即可使用，模型已经打包进单文件程序。
 
 ## 多人测试
 
@@ -47,6 +53,8 @@ python benchmark.py path/to/video.mp4
 ```
 
 这组数字用于确认多人场景没有明显退化，不是带标注数据集上的准确率。带真值的合成回归结果和运行方式见 [docs/annotated-evaluation.md](docs/annotated-evaluation.md)。OpenCV Zoo 公布的 YuNet WIDER Face AP 是 easy 0.884、medium 0.866、hard 0.750，因此这里不会把模型宣传成“任何视频都能达到 95%”。真实项目如果要对外承诺 95% 以上，需要用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。正面、近正面和中等尺寸人脸是当前版本的强项，极小脸、重度遮挡、背对镜头和极暗画面仍然可能漏检。模型指标和测试说明见 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。
+
+真实多人视频的连续 120 帧审计见 [docs/real-crowd-evaluation.md](docs/real-crowd-evaluation.md)。
 
 ## 许可与模型
 

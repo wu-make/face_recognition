@@ -13,6 +13,10 @@ class ProcessorTests(unittest.TestCase):
         processor = MosaicProcessor()
         self.assertIsNotNone(processor.yunet)
 
+    def test_scrfd_model_is_loaded_when_present(self):
+        processor = MosaicProcessor()
+        self.assertIsNotNone(processor.scrfd)
+
     def test_processor_preserves_frame_shape_and_dtype(self):
         processor = MosaicProcessor()
         frame = np.zeros((180, 240, 3), dtype=np.uint8)
@@ -31,4 +35,11 @@ class ProcessorTests(unittest.TestCase):
 
     def test_privacy_box_has_safety_margin(self):
         self.assertEqual(_expand_box((100, 100, 20, 20), 200, 200, 0.30), (94, 94, 32, 32))
+
+    def test_eye_landmarks_require_face_geometry(self):
+        processor = MosaicProcessor()
+        valid = np.asarray([[108, 108], [116, 109]], dtype=np.float32)
+        invalid = np.asarray([[101, 101], [199, 199]], dtype=np.float32)
+        self.assertTrue(processor._landmarks_are_plausible((100, 100, 30, 30), valid))
+        self.assertFalse(processor._landmarks_are_plausible((100, 100, 30, 30), invalid))
 

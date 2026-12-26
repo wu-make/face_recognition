@@ -1,0 +1,29 @@
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
+if (-not (Get-Command pyinstaller -ErrorAction SilentlyContinue)) {
+    python -m pip install --upgrade pyinstaller
+}
+
+Remove-Item -LiteralPath "build", "dist" -Recurse -Force -ErrorAction SilentlyContinue
+python -m PyInstaller --noconfirm --clean FaceMosaicStudio.spec
+
+$bundle = Join-Path $PSScriptRoot "dist"
+$executable = Join-Path $bundle "FaceMosaicStudio.exe"
+if (-not (Test-Path $executable)) {
+    throw "PyInstaller did not create FaceMosaicStudio.exe"
+}
+
+$readme = @(
+    "Face Mosaic Studio",
+    "",
+    "Double-click FaceMosaicStudio.exe to start.",
+    "Videos are processed locally and are not uploaded.",
+    "Keep the model and runtime files beside the executable."
+) -join [Environment]::NewLine
+Set-Content -LiteralPath (Join-Path $bundle "使用说明.txt") -Value $readme -Encoding UTF8
+
+$zip = Join-Path $PSScriptRoot "dist\FaceMosaicStudio-windows-x64.zip"
+Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+Compress-Archive -Path $executable, (Join-Path $bundle "使用说明.txt") -DestinationPath $zip -CompressionLevel Optimal
+Write-Host "Created $zip"

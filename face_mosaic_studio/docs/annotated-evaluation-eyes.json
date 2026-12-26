@@ -1,14 +1,13 @@
 {
-  "video": "synthetic_faces.mp4",
-  "annotation": "synthetic_faces.json",
+  "video": ".tmp\\annotated_synthetic_faces.mp4",
+  "annotation": ".tmp\\annotated_synthetic_faces.json",
   "mode": "eyes",
   "annotated_frames": 6,
   "face_recall": 1.0,
   "face_precision": 1.0,
-  "mean_matched_iou": 0.6877,
-  "face_area_coverage": 0.801,
-  "eye_white_pixel_coverage": 0.9774,
+  "mean_matched_iou": 0.6964,
+  "face_area_coverage": 0.8058,
+  "eye_white_pixel_coverage": 1.0,
   "ground_truth_faces": 64,
-  "predicted_faces": 64,
-  "fixture": "6 frames, 12 repeated face patches, 64 labelled faces"
+  "predicted_faces": 64
 }

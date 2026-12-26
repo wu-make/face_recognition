@@ -8,7 +8,7 @@
 
 把视频导入桌面窗口，选择只遮眼睛、整脸马赛克或整个人马赛克。预览里单击某个人脸可以暂时跳过处理，再单击一次恢复。导出时仍然使用同一组选择。
 
-检测器使用 OpenCV Zoo 的 YuNet，模型已经放在项目目录中，Windows 安装完依赖就能运行。读取、检测和导出分线程处理，十几个人同框也可以同时处理。
+检测器默认使用 SCRFD 2.5G，并用 YuNet 补充高置信度空间缺口。模型已经放在项目目录中，Windows 安装完依赖就能运行。读取、检测和导出分线程处理，十几个人同框也可以同时处理。
 
 ```bash
 cd face_mosaic_studio
@@ -21,11 +21,17 @@ python app.py
 
 Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
-默认开启高覆盖检测。它会用 YuNet 的双尺度检测补足远处小脸，并在短暂漏检时保留最近安全区域。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
+如果希望完全不安装 Python，可以在 `face_mosaic_studio` 目录运行 `build_windows.bat`，得到 `dist/FaceMosaicStudio-windows-x64.zip`。解压后直接双击 `FaceMosaicStudio.exe`。
+
+默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 高置信度补检和短时光流跟踪，减少远处小脸漏检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
+
+预览时间线支持拖动定位，播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
 
 公开样例抽帧结果是 `crosswalk_red_car` 最多 18 张脸，`pedestrians_summer_street` 最多 20 张脸，`street_person_in_red` 最多 16 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 99.97%、眼部白条覆盖率 97.74%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
 
 更多说明、截图、测试视频来源和带标注评估在 [face_mosaic_studio/README.md](face_mosaic_studio/README.md)、[docs/test-videos.md](face_mosaic_studio/docs/test-videos.md) 和 [docs/annotated-evaluation.md](face_mosaic_studio/docs/annotated-evaluation.md)。
+
+真实多人视频逐帧审计在 [docs/real-crowd-evaluation.md](face_mosaic_studio/docs/real-crowd-evaluation.md)。该报告使用 SCRFD 参考框进行模型一致性和遮挡覆盖回归，最终项目验收仍应使用人工修订的目标视频真值。
 
 ## 旧实验
 
