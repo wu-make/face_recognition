@@ -7,7 +7,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from face_mosaic_studio.draft import _alpha_overlay_frame, _build_fcpxml, render_mask, render_regions
+from face_mosaic_studio.draft import (
+    _alpha_overlay_frame,
+    _build_fcpxml,
+    _editable_patch_bounds,
+    _opaque_patch_frame,
+    render_mask,
+    render_regions,
+)
 
 
 class DraftTests(unittest.TestCase):
@@ -34,6 +41,33 @@ class DraftTests(unittest.TestCase):
         self.assertIn("original.mp4", xml)
         self.assertIn("mosaic_preview.mp4", xml)
         self.assertIn("editable_overlays/face-0.mov", xml)
+
+    def test_fcpxml_places_opaque_patch_at_source_origin(self):
+        xml = _build_fcpxml(
+            "original.mp4",
+            1280,
+            720,
+            30,
+            2.0,
+            [{"file": "media/editable_overlays/face-0.mov", "canvas_origin": [100, 120], "canvas_size": [80, 60]}],
+        )
+        self.assertIn('width="80" height="60"', xml)
+        self.assertIn("adjust-transform", xml)
+        self.assertIn('src="file:///media/editable_overlays/face-0.mov"', xml)
+
+    def test_opaque_patch_keeps_source_pixels_outside_effect(self):
+        frame = np.zeros((60, 80, 3), dtype=np.uint8)
+        frame[:, :] = (20, 40, 60)
+        for row in range(20, 35):
+            for column in range(30, 45):
+                frame[row, column] = (row * 5 % 256, column * 7 % 256, (row + column) * 9 % 256)
+        region = {"kind": "pixelate", "box": [28, 18, 20, 20]}
+        crop = _editable_patch_bounds({0: region}, (80, 60), margin=4)
+        self.assertEqual(crop, (24, 14, 28, 28))
+        patch = _opaque_patch_frame(frame, region, crop, block_size=6)
+        self.assertEqual(patch.shape, (28, 28, 3))
+        self.assertTrue(np.array_equal(patch[0, 0], frame[14, 24]))
+        self.assertTrue(np.any(patch != frame[14:42, 24:52]))
 
     def test_editable_overlay_has_alpha_outside_one_region(self):
         frame = np.zeros((32, 48, 3), dtype=np.uint8)

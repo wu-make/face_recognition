@@ -216,6 +216,151 @@ def _alpha_overlay_frame(frame: np.ndarray, region: dict, block_size: int = 16) 
     return rgba
 
 
+def _region_points_bounds(region: dict, width: int, height: int) -> tuple[int, int, int, int] | None:
+    """Return a clipped pixel bounds for a tracked region."""
+    points = region.get("points")
+    if points:
+        polygon = np.asarray(points, dtype=np.int32)
+        if len(polygon) >= 3:
+            x, y, w, h = cv2.boundingRect(polygon)
+            return _clip_box((x, y, w, h), width, height)
+    box = region.get("box")
+    if box and len(box) == 4:
+        return _clip_box(box, width, height)
+    return None
+
+
+def _editable_patch_bounds(
+    records: dict[int, dict],
+    size: tuple[int, int],
+    margin: int = 8,
+) -> tuple[int, int, int, int] | None:
+    """Find one stable crop covering a target's full tracked path.
+
+    The crop stays fixed for the whole clip. This gives Jianying a normal
+    opaque video rectangle to hit-test while preserving exact source pixels
+    everywhere outside the privacy effect.
+    """
+    width, height = size
+    bounds: list[tuple[int, int, int, int]] = []
+    for region in records.values():
+        clipped = _region_points_bounds(region, width, height)
+        if clipped is not None:
+            bounds.append(clipped)
+    if not bounds:
+        return None
+    x0 = max(0, min(x for x, _, _, _ in bounds) - max(0, int(margin)))
+    y0 = max(0, min(y for _, y, _, _ in bounds) - max(0, int(margin)))
+    x1 = min(width, max(x + w for x, y, w, h in bounds) + max(0, int(margin)))
+    y1 = min(height, max(y + h for x, y, w, h in bounds) + max(0, int(margin)))
+    # yuv420p requires even dimensions. Expand into the available source
+    # canvas when possible so every patch uses the same H.264 path instead of
+    # falling back to a second codec for odd-sized crops.
+    if (x1 - x0) % 2:
+        if x1 < width:
+            x1 += 1
+        elif x0 > 0:
+            x0 -= 1
+        else:
+            x1 -= 1
+    if (y1 - y0) % 2:
+        if y1 < height:
+            y1 += 1
+        elif y0 > 0:
+            y0 -= 1
+        else:
+            y1 -= 1
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return x0, y0, x1 - x0, y1 - y0
+
+
+def _shift_region(region: dict, dx: int, dy: int) -> dict:
+    """Translate a region into an opaque patch's local coordinates."""
+    shifted = dict(region)
+    if region.get("box") and len(region["box"]) == 4:
+        x, y, w, h = (int(value) for value in region["box"])
+        shifted["box"] = [x - dx, y - dy, w, h]
+    if region.get("points"):
+        shifted["points"] = [[int(point[0]) - dx, int(point[1]) - dy] for point in region["points"]]
+    return shifted
+
+
+def _opaque_patch_frame(
+    frame: np.ndarray,
+    region: dict | None,
+    crop: tuple[int, int, int, int],
+    block_size: int = 16,
+) -> np.ndarray:
+    """Return source pixels for a crop with one privacy region applied."""
+    x, y, width, height = crop
+    patch = frame[y : y + height, x : x + width].copy()
+    if region:
+        patch = render_regions(patch, [_shift_region(region, x, y)], block_size)
+    return patch
+
+
+def _render_editable_patch(
+    source_path: str,
+    output_path: Path,
+    records: dict[int, dict],
+    frame_count: int,
+    fps: float,
+    crop: tuple[int, int, int, int],
+    block_size: int,
+) -> bool:
+    """Render one opaque H.264-in-MOV source patch for a tracked target."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg or frame_count <= 0:
+        return False
+    _, _, width, height = crop
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    codec_commands = (
+        ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"],
+        ["-c:v", "mpeg4", "-q:v", "2", "-pix_fmt", "yuv420p"],
+    )
+    for codec_args in codec_commands:
+        output_path.unlink(missing_ok=True)
+        command = [
+            ffmpeg, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+            "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
+            *codec_args, str(output_path),
+        ]
+        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        capture = cv2.VideoCapture(source_path)
+        if not capture.isOpened() or process.stdin is None:
+            capture.release()
+            if process.stdin is not None:
+                process.stdin.close()
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            continue
+        success = False
+        try:
+            for frame_index in range(frame_count):
+                ok, frame = capture.read()
+                if not ok:
+                    break
+                patch = _opaque_patch_frame(frame, records.get(frame_index), crop, block_size)
+                process.stdin.write(patch.tobytes())
+            process.stdin.close()
+            process.stdin = None
+            success = process.wait() == 0 and output_path.exists() and output_path.stat().st_size > 0
+        except (BrokenPipeError, OSError):
+            success = False
+        finally:
+            capture.release()
+            if process.stdin is not None:
+                process.stdin.close()
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+        if success:
+            return True
+    return False
+
+
 def _render_editable_overlay(
     source_path: str,
     output_path: Path,
@@ -295,7 +440,14 @@ def _write_editable_overlays(
     size: tuple[int, int],
     block_size: int,
 ) -> list[dict]:
-    """Create one independently editable transparent asset per tracked region."""
+    """Create one independently editable opaque source patch per target.
+
+    Transparent overlays look attractive on paper, but several Windows NLEs
+    hit-test only the alpha canvas and therefore cannot select a moving face
+    reliably. An opaque source patch has the same pixels as the original at
+    its native position, with the privacy effect baked into the target. It is
+    selectable as a normal video rectangle and remains independently editable.
+    """
     by_id: dict[str, dict[int, dict]] = {}
     target_by_id: dict[str, str] = {}
     with tracks_path.open("r", encoding="utf-8") as tracks_file:
@@ -311,13 +463,16 @@ def _write_editable_overlays(
     for region_id in sorted(by_id):
         safe_id = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in region_id)
         output_path = output_dir / f"{safe_id}.mov"
-        written = _render_editable_overlay(
+        crop = _editable_patch_bounds(by_id[region_id], size)
+        if crop is None:
+            continue
+        written = _render_editable_patch(
             source_path,
             output_path,
             by_id[region_id],
             frame_count,
             fps,
-            size,
+            crop,
             block_size,
         )
         if not written:
@@ -332,8 +487,11 @@ def _write_editable_overlays(
                 "frames": len(frames_present),
                 "first_frame": frames_present[0],
                 "last_frame": frames_present[-1],
-                "alpha": "PNG MOV RGBA, transparent outside this tracked region",
-                "editable": ["delete clip", "move clip", "resize clip", "change opacity"],
+                "format": "mov/h264/yuv420p",
+                "alpha": "opaque source patch, no transparent pixels",
+                "canvas_origin": [crop[0], crop[1]],
+                "canvas_size": [crop[2], crop[3]],
+                "editable": ["direct-drag clip", "delete clip", "move clip", "resize clip", "change opacity", "undo"],
             }
         )
     return manifest
@@ -359,19 +517,53 @@ def _build_fcpxml(
     height: int,
     fps: float,
     duration: float,
-    overlay_assets: Sequence[str] = (),
+    overlay_assets: Sequence[str | dict] = (),
 ) -> str:
     frame_duration = f"1/{max(1, round(fps))}s"
     dur = _format_duration(duration)
     project_name = xml_escape(f"{Path(original_name).stem} 可编辑草稿")
     original_uri = xml_escape(f"file:///media/{Path(original_name).name}")
+    normalized_overlays: list[dict] = []
+    for item in overlay_assets:
+        if isinstance(item, dict):
+            file_name = str(item.get("file", ""))
+            if "/" in file_name:
+                file_name = file_name.rsplit("/", 1)[-1]
+            canvas_size = item.get("canvas_size", [width, height])
+            canvas_origin = item.get("canvas_origin", [0, 0])
+            patch_width = max(1, int(canvas_size[0]))
+            patch_height = max(1, int(canvas_size[1]))
+            origin_x = int(canvas_origin[0])
+            origin_y = int(canvas_origin[1])
+            position_x = ((origin_x + patch_width / 2.0) - width / 2.0) * 100.0 / max(1, height)
+            position_y = (height / 2.0 - (origin_y + patch_height / 2.0)) * 100.0 / max(1, height)
+            normalized_overlays.append({
+                "file": file_name,
+                "format_id": f"overlayFormat{len(normalized_overlays) + 1}",
+                "position": f"{position_x:.6f} {position_y:.6f}",
+                "width": patch_width,
+                "height": patch_height,
+            })
+        else:
+            normalized_overlays.append({
+                "file": str(item),
+                "format_id": "r1",
+                "position": "0 0",
+                "width": width,
+                "height": height,
+            })
+    overlay_formats = "\n".join(
+        f'    <format id="{item["format_id"]}" name="Editable source patch" frameDuration="{frame_duration}" width="{item["width"]}" height="{item["height"]}" />'
+        for item in normalized_overlays if item["format_id"] != "r1"
+    )
     overlay_resources = "\n".join(
-        f'    <asset id="overlay{index}" name="{xml_escape(Path(name).stem)}" src="file:///media/editable_overlays/{xml_escape(Path(name).name)}" start="0s" duration="{dur}" hasVideo="1" format="r1" />'
-        for index, name in enumerate(overlay_assets, start=1)
+        f'    <asset id="overlay{index}" name="{xml_escape(Path(item["file"]).stem)}" src="file:///media/editable_overlays/{xml_escape(Path(item["file"]).name)}" start="0s" duration="{dur}" hasVideo="1" format="{item["format_id"]}" />'
+        for index, item in enumerate(normalized_overlays, start=1)
     )
     overlay_clips = "\n".join(
-        f'            <asset-clip name="{xml_escape(Path(name).stem)}" ref="overlay{index}" offset="0s" duration="{dur}" start="0s" lane="{index + 1}" />'
-        for index, name in enumerate(overlay_assets, start=1)
+        f'            <asset-clip name="{xml_escape(Path(item["file"]).stem)}" ref="overlay{index}" offset="0s" duration="{dur}" start="0s" lane="{index + 1}">'
+        f'<adjust-transform position="{item["position"]}" scale="1 1" /></asset-clip>'
+        for index, item in enumerate(normalized_overlays, start=1)
     )
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
@@ -380,6 +572,7 @@ def _build_fcpxml(
     <format id="r1" name="Face Mosaic Draft" frameDuration="{frame_duration}" width="{width}" height="{height}" />
     <asset id="r2" name="original" src="{original_uri}" start="0s" duration="{dur}" hasVideo="1" format="r1" />
     <asset id="r3" name="mosaic_preview" src="file:///media/mosaic_preview.mp4" start="0s" duration="{dur}" hasVideo="1" format="r1" />
+{overlay_formats}
 {overlay_resources}
   </resources>
   <library>
@@ -508,19 +701,18 @@ class DraftExportWorker(threading.Thread):
                 "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
                 "config": _config_payload(self.config),
                 "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "editable_overlays": "media/editable_overlays", "overlay_manifest": "editable_overlays.json", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
-                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/png/rgba", "editable_overlay_count": len(editable_overlay_manifest)},
+                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/h264/yuv420p_patch", "editable_overlay_mode": "opaque_source_patch", "editable_overlay_count": len(editable_overlay_manifest)},
             }
             (temp_root / "draft.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
-            overlay_names = [Path(item["file"]).name for item in editable_overlay_manifest]
             (temp_root / "timeline.fcpxml").write_text(
-                _build_fcpxml(original_name, width, height, fps, duration, overlay_names),
+                _build_fcpxml(original_name, width, height, fps, duration, editable_overlay_manifest),
                 encoding="utf-8",
             )
             (temp_root / "README.txt").write_text(
                 "Face Mosaic Studio 可编辑草稿包\n\n"
                 "media/original.* 是原视频，media/mosaic_preview.mp4 是当前处理预览，media/privacy_mask.mp4 是黑底白色遮罩。\n"
-                "media/editable_overlays/ 下的每个 MOV 只包含一个跟踪区域，透明背景，导入剪映后可以单独删除、移动、缩放或调整透明度。\n"
-                "editable_overlays.json 记录每个独立遮挡块对应的目标、帧范围和素材文件。\n"
+                "media/editable_overlays/ 下的每个 MOV 是一个独立的 H.264 实心源画面补丁，只包含一个跟踪目标。补丁在原位置与原视频像素一致，目标区域替换为马赛克或白条，因此导入剪映后能被鼠标直接命中并单独移动、缩放、删除、调整透明度或撤销。\n"
+                "editable_overlays.json 记录每个独立遮挡块对应的目标、帧范围、素材文件、canvas_origin 和 canvas_size。\n"
                 "如果系统安装了 ffmpeg，预览视频和重新渲染的视频会复用原视频音频；原视频文件始终原样保留。\n"
                 "tracks.jsonl 每行对应一帧，regions 可以直接修改、删除或新增。坐标单位是原视频像素。\n"
                 "修改 tracks.jsonl 后，在草稿目录运行 python render_from_draft.py --draft draft.json --output corrected.mp4。\n"

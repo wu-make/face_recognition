@@ -4,11 +4,11 @@
 
 目录中的每个 MOV 对应一个持续跟踪的目标，例如 `face-0.mov`。每个文件有以下特性
 
-- 透明背景，只有对应目标的马赛克或白条有像素
+- 实心源画面补丁，原位置的非目标像素来自原视频，目标区域替换为马赛克或白条
 - 与原视频同样的帧数、帧率和时间起点
 - 每个目标都是独立片段，可以单独删除
-- 选中片段后可以移动、缩放、旋转、调整透明度
-- `editable_overlays.json` 记录目标编号、目标类型和有效帧范围
+- 选中片段后可以直接鼠标拖拽，也可以移动、缩放、旋转、调整透明度、删除和撤销
+- `editable_overlays.json` 记录目标编号、目标类型、有效帧范围、补丁原点和尺寸
 
 ## 剪映操作
 
@@ -19,7 +19,7 @@
 5. 删除误检时只选中对应片段并按 Delete。其余遮挡块不会被删除。
 6. 想临时恢复某个目标时，可以点击时间线左侧的眼睛图标关闭该轨道。
 
-当前版本剪映对透明视频片段的画布鼠标命中区域存在兼容性差异。右侧位置、缩放、旋转控件对独立片段稳定有效，删除和 Ctrl+Z 也已实测。若画布直接拖拽没有响应，先点击时间线中的目标片段，再用右侧位置控件调整，效果不会影响其他轨道。
+补丁使用实心 H.264 MOV，因此剪映画布能命中整个片段矩形，直接拖拽比透明视频更稳定。每个目标仍是独立轨道，删除或撤销只影响当前目标。补丁初始位置与原视频像素对齐，移动后会连同补丁内的源画面一起移动，适合人工校正位置和尺寸。需要完全程序化地改变某一帧时，继续修改 `tracks.jsonl` 并重新渲染。
 
 ![独立遮挡块导入时间线](assets/jianying/jianying_overlay_timeline_drag.png)
 
@@ -35,7 +35,7 @@
 
 ## 格式说明
 
-独立素材使用 PNG 编码的 MOV 和 `rgba` 透明通道。剪映在 Windows 上能保留透明区并显示对应的马赛克块，适合单独选中后移动、缩放或删除。若某个剪辑软件不支持透明通道，可以继续使用 `mosaic_preview.mp4` 做成片，或使用 `privacy_mask.mp4` 配合软件的亮度键。
+独立素材使用 H.264 编码的 MOV 和 `yuv420p`，不依赖透明通道，因此 Windows 剪辑软件不会把透明区误当成黑底，也能稳定命中素材。若要保留完全原始的像素级轨迹，继续使用 `tracks.jsonl` 和 `render_from_draft.py`，`mosaic_preview.mp4` 仍可直接做成片，`privacy_mask.mp4` 可配合亮度键使用。
 
 每个独立素材仍然是渲染后的像素块，检测坐标和跟踪结果保存在 `tracks.jsonl`。需要改变跟踪路径时，直接修改 `tracks.jsonl` 后运行
 
@@ -45,4 +45,4 @@ python render_from_draft.py --draft draft.json --output corrected.mp4
 
 这样可以同时保留剪映里的手工调整和程序化的逐帧修正。
 
-仓库的 `releases/FaceMosaicStudio-editable-overlays-sample.zip` 是一份带 29 个独立遮挡块的完整 600 帧样例草稿包，可以直接解压导入剪映。
+仓库的 `releases/FaceMosaicStudio-editable-overlays-sample.zip` 是一份轻量 120 帧样例草稿包，`releases/FaceMosaicStudio-editable-overlays-600f.zip` 是完整 600 帧多人样例。两个包都可以直接解压导入剪映，校验值在同目录的 `.sha256` 文件中。完整回归指标见 `docs/editable-overlays-patches-validation.json`。

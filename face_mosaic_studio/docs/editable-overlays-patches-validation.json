@@ -1,0 +1,107 @@
+{
+  "source": "..\\..\\yolo-stream\\videos\\crosswalk_with_audio.mp4",
+  "package": "releases/FaceMosaicStudio-editable-overlays-600f.zip",
+  "package_exists": true,
+  "worker_finished": true,
+  "progress": {
+    "written": 600,
+    "total": 600,
+    "done": true,
+    "error": "",
+    "output_path": "releases/FaceMosaicStudio-editable-overlays-600f.zip"
+  },
+  "required_files": {
+    "draft.json": true,
+    "README.txt": true,
+    "timeline.fcpxml": true,
+    "tracks.jsonl": true,
+    "media/original.mp4": true,
+    "media/mosaic_preview.mp4": true,
+    "media/privacy_mask.mp4": true
+  },
+  "editable_overlays": {
+    "manifest_exists": true,
+    "count": 29,
+    "files_exist": true,
+    "opaque_sample": true,
+    "alignment": {
+      "source_frame_read": true,
+      "patch_frame_read": true,
+      "outside_effect_matches": true,
+      "effect_changes_pixels": true,
+      "outside_mean_abs_error": 2.797244751019191,
+      "outside_p99_abs_error": 11.0
+    }
+  },
+  "fcpxml_patch_transforms": true,
+  "metadata": {
+    "schema_version": 1,
+    "kind": "face_mosaic_editable_draft",
+    "source": {
+      "filename": "crosswalk_with_audio.mp4",
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "frames": 600,
+      "duration": 20.0
+    },
+    "config": {
+      "mode": "face",
+      "block_size": 16,
+      "detection_interval": 1,
+      "high_recall": true,
+      "excluded_points": []
+    },
+    "assets": {
+      "original": "media/original.mp4",
+      "mosaic_preview": "media/mosaic_preview.mp4",
+      "privacy_mask": "media/privacy_mask.mp4",
+      "editable_overlays": "media/editable_overlays",
+      "overlay_manifest": "editable_overlays.json",
+      "tracks": "tracks.jsonl",
+      "fcpxml": "timeline.fcpxml"
+    },
+    "editing": {
+      "region_coordinates": "source pixels, origin at top-left",
+      "white_bar_kind": "white_bar",
+      "pixelate_kind": "pixelate",
+      "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4",
+      "preview_audio_preserved": true,
+      "editable_overlay_format": "mov/h264/yuv420p_patch",
+      "editable_overlay_mode": "opaque_source_patch",
+      "editable_overlay_count": 29
+    }
+  },
+  "track_lines": 600,
+  "preview": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "mask": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "corrected_frames": 600,
+  "corrected": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "pass": true,
+  "package_size_bytes": 98907435,
+  "publication_note": "Full 600-frame archive is committed as releases/FaceMosaicStudio-editable-overlays-600f.zip and verified against this report."
+}

@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in __import__("sys").path:
@@ -46,6 +47,59 @@ def _video_info(path: Path) -> dict:
             last = first
     cap.release()
     return {"opened": opened, "frames": frames, "width": width, "height": height, "fps": fps, "first_frame_read": first, "last_frame_read": last}
+
+
+def _patch_alignment(source_path: Path, patch_path: Path, item: dict, tracks_path: Path) -> dict:
+    """Check that an opaque patch matches source pixels outside its effect."""
+    source = cv2.VideoCapture(str(source_path))
+    patch = cv2.VideoCapture(str(patch_path))
+    frame_index = int(item.get("first_frame", 0))
+    source.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
+    patch.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
+    ok_source, source_frame = source.read()
+    ok_patch, patch_frame = patch.read()
+    source.release()
+    patch.release()
+    result = {"source_frame_read": bool(ok_source), "patch_frame_read": bool(ok_patch), "outside_effect_matches": False, "effect_changes_pixels": False, "outside_mean_abs_error": None, "outside_p99_abs_error": None}
+    if not ok_source or not ok_patch:
+        return result
+    origin = item.get("canvas_origin", [0, 0])
+    x0, y0 = int(origin[0]), int(origin[1])
+    ph, pw = patch_frame.shape[:2]
+    source_crop = source_frame[y0 : y0 + ph, x0 : x0 + pw]
+    if source_crop.shape != patch_frame.shape:
+        return result
+    records = {}
+    with tracks_path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            record = json.loads(line)
+            if int(record.get("frame", -1)) == frame_index:
+                records = {str(region.get("id")): region for region in record.get("regions", ())}
+                break
+    region = records.get(str(item.get("id")))
+    changed = np.any(patch_frame != source_crop, axis=2)
+    effect_mask = np.zeros(changed.shape, dtype=bool)
+    if region:
+        points = region.get("points")
+        if points and len(points) >= 3:
+            polygon = np.asarray([[int(point[0]) - x0, int(point[1]) - y0] for point in points], dtype=np.int32)
+            cv2.fillConvexPoly(effect_mask, polygon, True)
+        elif region.get("box") and len(region["box"]) == 4:
+            x, y, w, h = (int(value) for value in region["box"])
+            x -= x0
+            y -= y0
+            effect_mask[max(0, y) : min(effect_mask.shape[0], y + h), max(0, x) : min(effect_mask.shape[1], x + w)] = True
+    outside = ~effect_mask
+    outside_diff = np.abs(patch_frame.astype(np.int16) - source_crop.astype(np.int16))
+    if np.any(outside):
+        outside_values = outside_diff[outside]
+        result["outside_mean_abs_error"] = float(np.mean(outside_values))
+        result["outside_p99_abs_error"] = float(np.percentile(outside_values, 99))
+        result["outside_effect_matches"] = bool(result["outside_mean_abs_error"] <= 6.0 and result["outside_p99_abs_error"] <= 28.0)
+    else:
+        result["outside_effect_matches"] = True
+    result["effect_changes_pixels"] = bool(np.any(changed & effect_mask)) if np.any(effect_mask) else bool(np.any(changed))
+    return result
 
 
 def main() -> int:
@@ -84,19 +138,23 @@ def main() -> int:
                 "manifest_exists": overlay_manifest_path.exists(),
                 "count": len(overlay_manifest),
                 "files_exist": bool(overlay_manifest) and all(path.exists() and path.stat().st_size > 0 for path in overlay_files),
-                "transparent_sample": False,
+                "opaque_sample": False,
+                "alignment": {},
             }
             if overlay_files:
                 ffmpeg = shutil.which("ffmpeg")
                 if ffmpeg:
                     sample = subprocess.run(
-                        [ffmpeg, "-v", "error", "-i", str(overlay_files[0]), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
+                        [ffmpeg, "-v", "error", "-i", str(overlay_files[0]), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                         capture_output=True,
                         check=False,
                     )
-                    result["editable_overlays"]["transparent_sample"] = sample.returncode == 0 and len(sample.stdout) > 3 and sample.stdout[3] == 0
+                    result["editable_overlays"]["opaque_sample"] = sample.returncode == 0 and len(sample.stdout) > 3
+                result["editable_overlays"]["alignment"] = _patch_alignment(root / metadata["assets"]["original"], overlay_files[0], overlay_manifest[0], root / "tracks.jsonl")
             tracks = (root / "tracks.jsonl").read_text(encoding="utf-8").splitlines()
-            ET.fromstring((root / "timeline.fcpxml").read_text(encoding="utf-8"))
+            fcpxml_text = (root / "timeline.fcpxml").read_text(encoding="utf-8")
+            ET.fromstring(fcpxml_text)
+            result["fcpxml_patch_transforms"] = fcpxml_text.count("adjust-transform") == len(overlay_manifest)
             result["metadata"] = metadata
             result["track_lines"] = len(tracks)
             result["preview"] = _video_info(root / "media/mosaic_preview.mp4")
@@ -117,7 +175,10 @@ def main() -> int:
         and result.get("editable_overlays", {}).get("manifest_exists")
         and result.get("editable_overlays", {}).get("count", 0) > 0
         and result.get("editable_overlays", {}).get("files_exist")
-        and result.get("editable_overlays", {}).get("transparent_sample")
+        and result.get("editable_overlays", {}).get("opaque_sample")
+        and result.get("editable_overlays", {}).get("alignment", {}).get("outside_effect_matches")
+        and result.get("editable_overlays", {}).get("alignment", {}).get("effect_changes_pixels")
+        and result.get("fcpxml_patch_transforms")
     )
     report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))

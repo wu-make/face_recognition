@@ -52,7 +52,7 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 
 新工具代码使用 MIT License。检测模型的来源和校验值见 [face_mosaic_studio/models/README.md](face_mosaic_studio/models/README.md)。测试视频不随仓库提交，请使用有授权的素材。
 
-需要人工补遮或继续剪辑时，点击“导出可编辑草稿”。草稿包说明和逐帧修订方法见 [可编辑草稿说明](face_mosaic_studio/docs/editable-draft.md)，验证报告见 [草稿验证报告](face_mosaic_studio/docs/editable-draft-validation.json)。
+需要人工补遮或继续剪辑时，点击“导出可编辑草稿”。草稿包说明和逐帧修订方法见 [可编辑草稿说明](face_mosaic_studio/docs/editable-draft.md)，验证报告见 [草稿验证报告](face_mosaic_studio/docs/editable-draft-validation.json)。独立遮挡块现在使用可直接命中的实心源画面补丁，剪映中可单独拖拽、缩放、删除和撤销，说明见 [独立遮挡块说明](face_mosaic_studio/docs/editable-overlays.md)，600 帧多人回归见 [补丁验证报告](face_mosaic_studio/docs/editable-overlays-patches-validation.json)。
 
 四段样例视频的可编辑草稿回归见 [docs/four-video-draft-validation.md](face_mosaic_studio/docs/four-video-draft-validation.md)，包含遮罩同步、逐帧修订和音频复用验证。
 
