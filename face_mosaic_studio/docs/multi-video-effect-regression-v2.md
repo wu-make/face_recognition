@@ -27,6 +27,6 @@
 
 ## 压力回归
 
-低清模糊、15 FPS、跳剪和暗部翻转四个变体各处理 30 帧，三种模式共 12 组，均无异常且每帧都有非空遮挡区域。CPU 处理速度为 4.18～8.61 FPS。无 GPU 机器可以运行，不能把这个结果理解为无 GPU 也能保持 30 FPS。
+低清模糊、15 FPS、跳剪和暗部翻转四个变体各处理 30 帧，三种模式共 12 组，均无异常且每帧都有非空遮挡区域。CPU 处理速度为 5.10～8.59 FPS。无 GPU 机器可以运行，不能把这个结果理解为无 GPU 也能保持 30 FPS。
 
 完整机器结果见 `multi-video-effect-regression.json`、`manual-evaluation-v1.json` 和 `stress-regression-v1.json`。
