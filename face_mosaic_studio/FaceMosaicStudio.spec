@@ -15,7 +15,7 @@ a = Analysis(
     pathex=[str(project_root)],
     binaries=[],
     datas=opencv_data + extra_data,
-    hiddenimports=["PIL._tkinter_finder"],
+    hiddenimports=["PIL._tkinter_finder", "person_detector"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -38,3 +38,4 @@ exe = EXE(
     disable_windowed_traceback=False,
     argv_emulation=False,
 )
+

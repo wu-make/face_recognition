@@ -10,7 +10,7 @@ import queue
 import threading
 import time
 import tkinter as tk
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -50,6 +50,37 @@ class ExportProgress:
     error: str = ""
 
 
+class PreviewFrameCache:
+    """Small LRU cache for decoded and processed seek frames.
+
+    The cache is bounded by count and stores only frames requested through the
+    timeline.  It keeps repeated scrubbing responsive without retaining an
+    entire video in memory.
+    """
+
+    def __init__(self, capacity: int = 24) -> None:
+        self.capacity = max(0, int(capacity))
+        self._items: OrderedDict[tuple, np.ndarray] = OrderedDict()
+
+    def get(self, key: tuple) -> np.ndarray | None:
+        value = self._items.pop(key, None)
+        if value is None:
+            return None
+        self._items[key] = value
+        return value.copy()
+
+    def put(self, key: tuple, frame: np.ndarray) -> None:
+        if self.capacity <= 0 or frame is None or frame.size == 0:
+            return
+        self._items.pop(key, None)
+        self._items[key] = frame.copy()
+        while len(self._items) > self.capacity:
+            self._items.popitem(last=False)
+
+    def clear(self) -> None:
+        self._items.clear()
+
+
 class PreviewWorker(threading.Thread):
     def __init__(self, path: str, output_queue: queue.Queue, stop_event: threading.Event, pause_event: threading.Event, config_getter, speed_getter):
         super().__init__(daemon=True)
@@ -67,6 +98,7 @@ class PreviewWorker(threading.Thread):
         self.seek_targets: deque[int] = deque()
         self.max_seek_backlog = 32
         self.processor = MosaicProcessor()
+        self.frame_cache = PreviewFrameCache(capacity=24)
 
     def request_seek(self, frame_index: int, *, replace_pending: bool = False) -> None:
         with self.seek_lock:
@@ -124,7 +156,16 @@ class PreviewWorker(threading.Thread):
                 if not ok:
                     self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
                     break
-                output = self.processor.process(frame, self.config_getter())
+                config = self.config_getter()
+                cache_key = (
+                    int(index), config.mode.value, int(config.block_size),
+                    int(config.detection_interval), bool(config.high_recall),
+                )
+                output = self.frame_cache.get(cache_key) if did_seek else None
+                if output is None:
+                    output = self.processor.process(frame, config)
+                    if did_seek:
+                        self.frame_cache.put(cache_key, output)
                 # Do not discard a completed seek while dragging.  Each
                 # queued position is intentionally visible in the canvas so
                 # the image follows the slider instead of jumping to its end.

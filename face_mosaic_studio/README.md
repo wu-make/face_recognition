@@ -49,6 +49,8 @@ python app.py
 
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。
 
+默认后端是 CPU。若本地 OpenCV 编译了 CUDA 或 OpenVINO，可以通过 `FACE_MOSAIC_BACKEND=cuda` 或 `FACE_MOSAIC_BACKEND=openvino` 选择后端。没有 GPU 时保持默认即可。GPU 后端是加速选项，不是运行前提。时间线拖动会使用有限 LRU 帧缓存，缓存按数量限制，不会把整段视频载入内存。
+
 ## 测试与评估
 
 四段样例视频是 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4`。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。复现命令是
@@ -59,6 +61,8 @@ python evaluation/run_effect_regression.py
 
 可编辑草稿的四段视频回归见 [docs/four-video-draft-validation.md](docs/four-video-draft-validation.md)。回归报告中的参考框用于模型一致性对比，不等同于人工逐帧真值。真实项目如果要对外承诺 95% 以上，仍应使用自己的目标视频逐帧标注，再计算 recall、precision 和漏遮挡率。
 
+当前仓库新增了 24 帧的人工审校基准，包含 215 个人脸框、215 个眼部框和 148 个人体框。结果和标注流程见 [docs/manual-annotation-report-v1.md](docs/manual-annotation-report-v1.md)。低清、模糊、15 FPS、跳剪和暗部翻转压力回归见 [docs/stress-regression-v1.md](docs/stress-regression-v1.md)。
+
 ## 许可与模型
 
 代码使用 MIT License。检测模型来自 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，具体文件和校验值见 [models/README.md](models/README.md)。请不要把没有授权的私人视频提交到仓库或测试目录。
@@ -66,3 +70,5 @@ python evaluation/run_effect_regression.py
 
 仓库附带一个严格 20 秒的清理工程，解决旧测试工程残留空白时间线导致的黑屏尾段。导入 `releases/Jianying-clean-20s-direct-export-2026-12-27.zip` 后，可以直接打开 `12月27日_clean` 继续编辑。压缩包同时包含剪映原生导出的 MP4。这个 MP4 已在剪映 11.5.5.14461 中直接导出，视频为 600 帧，最后一帧有完整画面，不需要再用 ffmpeg 裁剪。校验详情见 `docs/jianying-solid-patch-ui-validation-2026-12-27.md`。
 
+
+本轮完整结果汇总见 [docs/multi-video-effect-regression-v2.md](docs/multi-video-effect-regression-v2.md)，Windows 构建脚本会生成 `dist/FaceMosaicStudio-windows-x64.zip`，发布包和 SHA-256 文件放在 `releases/`。

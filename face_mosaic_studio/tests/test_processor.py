@@ -64,3 +64,32 @@ class ProcessorTests(unittest.TestCase):
         boxes, _landmarks, _scores, _misses = processor._merge_face_tracks([], [], [], max_missed_detections=3)
         self.assertEqual(boxes, [])
 
+    def test_backend_selection_is_cpu_safe_without_cuda(self):
+        processor = MosaicProcessor(backend="cpu")
+        self.assertEqual(processor.backend, "cpu")
+
+    def test_face_track_ids_survive_detector_reordering(self):
+        # Exercise the dependency-free tracker through two synthetic track sets.
+        try:
+            from face_mosaic_studio.processor import _assign_stable_ids
+        except ModuleNotFoundError:
+            from processor import _assign_stable_ids
+        first, next_id = _assign_stable_ids([], [], [(10, 10, 20, 20), (80, 10, 20, 20)], 1)
+        second, _ = _assign_stable_ids(
+            [(10, 10, 20, 20), (80, 10, 20, 20)],
+            first,
+            [(81, 11, 20, 20), (11, 9, 20, 20)],
+            next_id,
+        )
+        self.assertEqual(second, [first[1], first[0]])
+
+    def test_eye_fallback_bridges_one_frame_only(self):
+        processor = MosaicProcessor()
+        previous = {0: ((20, 20, 8, 5), (32, 20, 8, 5))}
+        processor._eye_boxes = previous
+        merged = processor._merge_eye_boxes({}, [(10, 10, 40, 40)])
+        self.assertEqual(merged, previous)
+        processor._eye_boxes = merged
+        merged = processor._merge_eye_boxes({}, [(10, 10, 40, 40)])
+        self.assertEqual(merged, {})
+

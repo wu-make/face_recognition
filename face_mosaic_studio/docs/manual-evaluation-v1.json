@@ -1,0 +1,165 @@
+{
+  "annotation": "face_mosaic_studio\\evaluation\\manual_annotations_v1.json",
+  "totals": {
+    "eyes": {
+      "truth": 215,
+      "predicted": 215,
+      "matched": 208,
+      "iou_sum": 167.3585937550902,
+      "frames": 24,
+      "recall": 0.9674418604651163,
+      "precision": 0.9674418604651163,
+      "mean_iou": 0.804608623822549
+    },
+    "face": {
+      "truth": 215,
+      "predicted": 215,
+      "matched": 215,
+      "iou_sum": 84.96972602447536,
+      "frames": 24,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mean_iou": 0.39520802802081567
+    },
+    "person": {
+      "truth": 148,
+      "predicted": 146,
+      "matched": 145,
+      "iou_sum": 95.05028540730198,
+      "frames": 24,
+      "recall": 0.9797297297297297,
+      "precision": 0.9931506849315068,
+      "mean_iou": 0.6555192097055309
+    }
+  },
+  "per_video": {
+    "crosswalk_red_car": {
+      "eyes": {
+        "truth": 76,
+        "predicted": 76,
+        "matched": 76,
+        "iou_sum": 62.748431421480404,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.8256372555457948
+      },
+      "face": {
+        "truth": 76,
+        "predicted": 76,
+        "matched": 76,
+        "iou_sum": 30.177981322912053,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.3970787016172639
+      },
+      "person": {
+        "truth": 46,
+        "predicted": 44,
+        "matched": 44,
+        "iou_sum": 27.977359397368186,
+        "frames": 6,
+        "recall": 0.9565217391304348,
+        "precision": 1.0,
+        "mean_iou": 0.6358490772129133
+      }
+    },
+    "pedestrians_summer_street": {
+      "eyes": {
+        "truth": 36,
+        "predicted": 36,
+        "matched": 36,
+        "iou_sum": 27.65569691930575,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.7682138033140486
+      },
+      "face": {
+        "truth": 36,
+        "predicted": 36,
+        "matched": 36,
+        "iou_sum": 14.278881385559549,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.3966355940433208
+      },
+      "person": {
+        "truth": 27,
+        "predicted": 27,
+        "matched": 27,
+        "iou_sum": 20.116547261026767,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.7450573059639544
+      }
+    },
+    "street_person_in_red": {
+      "eyes": {
+        "truth": 84,
+        "predicted": 84,
+        "matched": 80,
+        "iou_sum": 64.78104327961708,
+        "frames": 6,
+        "recall": 0.9523809523809523,
+        "precision": 0.9523809523809523,
+        "mean_iou": 0.8097630409952135
+      },
+      "face": {
+        "truth": 84,
+        "predicted": 84,
+        "matched": 84,
+        "iou_sum": 32.88788583595422,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.39152245042802647
+      },
+      "person": {
+        "truth": 55,
+        "predicted": 55,
+        "matched": 54,
+        "iou_sum": 37.72367558046771,
+        "frames": 6,
+        "recall": 0.9818181818181818,
+        "precision": 0.9818181818181818,
+        "mean_iou": 0.6985865848234761
+      }
+    },
+    "yoga_warrior_pose": {
+      "eyes": {
+        "truth": 19,
+        "predicted": 19,
+        "matched": 16,
+        "iou_sum": 12.173422134686982,
+        "frames": 6,
+        "recall": 0.8421052631578947,
+        "precision": 0.8421052631578947,
+        "mean_iou": 0.7608388834179364
+      },
+      "face": {
+        "truth": 19,
+        "predicted": 19,
+        "matched": 19,
+        "iou_sum": 7.624977480049514,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.4013146042131323
+      },
+      "person": {
+        "truth": 20,
+        "predicted": 20,
+        "matched": 20,
+        "iou_sum": 9.232703168439333,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.4616351584219666
+      }
+    }
+  }
+}

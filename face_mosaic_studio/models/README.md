@@ -14,3 +14,6 @@
 项目代码在没有该文件时会自动回退到 OpenCV 自带的 Haar cascade。仓库保留模型文件，是为了让首次运行不依赖网络。
 
 高覆盖模式优先运行 SCRFD 640 输入，再用 YuNet 1280 像素宽度补检高置信度空间缺口，并合并非重叠结果。检测器阈值和补检策略在 `processor.py` 中维护，便于根据目标素材重新评估 precision 与 recall。
+人体模式还附带 OpenCV Zoo 的 MediaPipe person detector INT8 ONNX 模型 `person_detection_mediapipe_2023mar_int8bq.onnx`。它遵循 Apache-2.0，默认不强制启用，避免 CPU 较弱的机器增加额外推理开销。需要尝试时设置 `FACE_MOSAIC_ENABLE_MEDIAPIPE_PERSON=1`，程序仍会在模型不可用时回退到 HOG 加人脸锚定的人体框。
+
+该模型 SHA-256 为 `c5ed8c00c028b98e5d2c55b920a6e975af6c4cd538cfeea7c054f4fbbd8b9075`。

@@ -1,0 +1,143 @@
+{
+  "schema": "face-mosaic-stress-v1",
+  "cpu_only": true,
+  "max_frames_per_video": 30,
+  "videos": [
+    {
+      "path": "D:\\Temp\\face_mosaic_stress\\crosswalk_lowres_blur.mp4",
+      "source_fps": 30.0,
+      "source_frames": 600,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 8.542,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 11.967,
+          "max_regions": 13,
+          "unique_track_ids": 19,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 8.587,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 11.967,
+          "max_regions": 13,
+          "unique_track_ids": 19,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 5.988,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 7.867,
+          "max_regions": 9,
+          "unique_track_ids": 10,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\Temp\\face_mosaic_stress\\pedestrians_vfr_like.mp4",
+      "source_fps": 15.0,
+      "source_frames": 300,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 6.986,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 7.4,
+          "max_regions": 12,
+          "unique_track_ids": 33,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 7.863,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 7.4,
+          "max_regions": 12,
+          "unique_track_ids": 33,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 5.865,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 5.667,
+          "max_regions": 8,
+          "unique_track_ids": 17,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\Temp\\face_mosaic_stress\\street_jumpcut.mp4",
+      "source_fps": 30.0,
+      "source_frames": 458,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 5.661,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 13.933,
+          "max_regions": 17,
+          "unique_track_ids": 32,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 6.333,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 13.933,
+          "max_regions": 17,
+          "unique_track_ids": 32,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 5.099,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 10.467,
+          "max_regions": 13,
+          "unique_track_ids": 22,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\Temp\\face_mosaic_stress\\yoga_dark_flip.mp4",
+      "source_fps": 30.0,
+      "source_frames": 374,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 6.168,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.367,
+          "max_regions": 4,
+          "unique_track_ids": 7,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 6.5,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.367,
+          "max_regions": 4,
+          "unique_track_ids": 7,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 5.199,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 3.633,
+          "max_regions": 6,
+          "unique_track_ids": 7,
+          "exceptions": 0
+        }
+      }
+    }
+  ]
+}

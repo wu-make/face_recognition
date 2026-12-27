@@ -19,7 +19,9 @@ $readme = @(
     "",
     "Double-click FaceMosaicStudio.exe to start.",
     "Videos are processed locally and are not uploaded.",
-    "Keep the model and runtime files beside the executable."
+    "Default backend is CPU and no GPU is required.",
+    "Optional backends can be selected with FACE_MOSAIC_BACKEND=cuda or openvino.",
+    "The preview uses a bounded frame cache for responsive timeline dragging."
 ) -join [Environment]::NewLine
 Set-Content -LiteralPath (Join-Path $bundle "使用说明.txt") -Value $readme -Encoding UTF8
 
@@ -27,3 +29,4 @@ $zip = Join-Path $PSScriptRoot "dist\FaceMosaicStudio-windows-x64.zip"
 Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path $executable, (Join-Path $bundle "使用说明.txt") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Created $zip"
+
