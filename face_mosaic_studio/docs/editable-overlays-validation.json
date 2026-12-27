@@ -99,7 +99,8 @@
     "docs/assets/jianying/jianying_overlay_scale_slider.png",
     "docs/assets/jianying/jianying_overlay_selected_only.png",
     "docs/assets/jianying/jianying_overlay_delete_single.png",
-    "docs/assets/jianying/jianying_overlay_delete_single_undo.png"
+    "docs/assets/jianying/jianying_overlay_delete_single_undo.png",
+    "docs/assets/jianying/jianying_overlay_move_position.png"
   ],
   "jianying_ui_test": {
     "imported_asset": "face-0.mov",
@@ -112,7 +113,10 @@
     "notes": [
       "The overlay was imported as a separate top video track.",
       "The right-side transform panel exposed scale and position controls for the selected overlay clip.",
-      "After deselecting the other clips and selecting only face-0.mov, Delete removed that top clip while the original, preview and mask tracks stayed. Ctrl+Z restored it."
-    ]
+      "After deselecting the other clips and selecting only face-0.mov, Delete removed that top clip while the original, preview and mask tracks stayed. Ctrl+Z restored it.",
+      "The selected overlay position X spinbox was incremented with the native control, changing X from -1 to 9 while the other timeline clips remained unchanged."
+    ],
+    "position_control_changed_from_minus_1_to_9": true,
+    "independent_clip_transform_verified": true
   }
 }
