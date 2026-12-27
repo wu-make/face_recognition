@@ -6,6 +6,7 @@ import argparse
 import json
 import queue
 import shutil
+import subprocess
 import tempfile
 import threading
 import zipfile
@@ -76,6 +77,24 @@ def main() -> int:
             required = ["draft.json", "README.txt", "timeline.fcpxml", "tracks.jsonl", "media/original.mp4", "media/mosaic_preview.mp4", "media/privacy_mask.mp4"]
             result["required_files"] = {name: name in names for name in required}
             metadata = json.loads((root / "draft.json").read_text(encoding="utf-8"))
+            overlay_manifest_path = root / "editable_overlays.json"
+            overlay_manifest = json.loads(overlay_manifest_path.read_text(encoding="utf-8")) if overlay_manifest_path.exists() else []
+            overlay_files = [root / item["file"] for item in overlay_manifest]
+            result["editable_overlays"] = {
+                "manifest_exists": overlay_manifest_path.exists(),
+                "count": len(overlay_manifest),
+                "files_exist": bool(overlay_manifest) and all(path.exists() and path.stat().st_size > 0 for path in overlay_files),
+                "transparent_sample": False,
+            }
+            if overlay_files:
+                ffmpeg = shutil.which("ffmpeg")
+                if ffmpeg:
+                    sample = subprocess.run(
+                        [ffmpeg, "-v", "error", "-i", str(overlay_files[0]), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
+                        capture_output=True,
+                        check=False,
+                    )
+                    result["editable_overlays"]["transparent_sample"] = sample.returncode == 0 and len(sample.stdout) > 3 and sample.stdout[3] == 0
             tracks = (root / "tracks.jsonl").read_text(encoding="utf-8").splitlines()
             ET.fromstring((root / "timeline.fcpxml").read_text(encoding="utf-8"))
             result["metadata"] = metadata
@@ -95,6 +114,10 @@ def main() -> int:
         and result.get("mask", {}).get("opened")
         and result.get("corrected", {}).get("opened")
         and result.get("corrected_frames", 0) == result.get("track_lines", -1)
+        and result.get("editable_overlays", {}).get("manifest_exists")
+        and result.get("editable_overlays", {}).get("count", 0) > 0
+        and result.get("editable_overlays", {}).get("files_exist")
+        and result.get("editable_overlays", {}).get("transparent_sample")
     )
     report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))

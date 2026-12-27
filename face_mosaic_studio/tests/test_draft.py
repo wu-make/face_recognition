@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from face_mosaic_studio.draft import _build_fcpxml, render_mask, render_regions
+from face_mosaic_studio.draft import _alpha_overlay_frame, _build_fcpxml, render_mask, render_regions
 
 
 class DraftTests(unittest.TestCase):
@@ -30,9 +30,19 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(tuple(mask[0, 0]), (0, 0, 0))
 
     def test_fcpxml_contains_original_and_preview_assets(self):
-        xml = _build_fcpxml("original.mp4", 1280, 720, 30, 2.0)
+        xml = _build_fcpxml("original.mp4", 1280, 720, 30, 2.0, ["face-0.mov"])
         self.assertIn("original.mp4", xml)
         self.assertIn("mosaic_preview.mp4", xml)
+        self.assertIn("editable_overlays/face-0.mov", xml)
+
+    def test_editable_overlay_has_alpha_outside_one_region(self):
+        frame = np.zeros((32, 48, 3), dtype=np.uint8)
+        frame[10:20, 10:20] = (20, 80, 160)
+        overlay = _alpha_overlay_frame(frame, {"id": "face-0", "kind": "pixelate", "box": [8, 8, 16, 16]})
+        self.assertEqual(overlay.shape, (32, 48, 4))
+        self.assertEqual(int(overlay[0, 0, 3]), 0)
+        self.assertEqual(int(overlay[12, 12, 3]), 255)
+        self.assertTrue(np.any(overlay[8:24, 8:24, :3] != 0))
 
 
 

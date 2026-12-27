@@ -44,3 +44,7 @@ python face_mosaic_studio\evaluation\run_four_video_draft_validation.py `
 ## 剪映时间线叠加导出
 
 已在 Windows 剪映专业版 11.5.5.14461 中完成真实时间线测试。三个素材从 0 秒同时开始，9.08 秒处拖动播放头时马赛克和黑白遮罩都能跟随。播放时观察到 AAC 音频电平，导出 MP4 已完整解码 600 帧并保留 AAC。详细截图、文件哈希和导出结果见 [`jianying-timeline-validation.md`](jianying-timeline-validation.md)。
+
+## 独立遮挡块
+
+新版草稿包会在 `media/editable_overlays/` 生成每个跟踪目标的透明 MOV。每个文件可以在剪映内单独删除、移动、缩放或调整透明度。完整 600 帧的带音频样例生成了 29 个独立遮挡块，透明通道和帧数检查全部通过。操作说明见 [`editable-overlays.md`](editable-overlays.md)，机器记录见 [`editable-overlays-validation.json`](editable-overlays-validation.json)。

@@ -28,7 +28,7 @@
 
 ## 可编辑草稿
 
-草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。 剪映真实三轨道叠加、拖动、音频和 MP4 导出记录见 [docs/jianying-timeline-validation.md](docs/jianying-timeline-validation.md)。
+草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl`、`timeline.fcpxml` 和 `media/editable_overlays/`。`editable_overlays` 里的每个 MOV 都只包含一个跟踪目标，背景为透明。导入剪映后可以单独选中某个人的遮挡块，删除、拖动、缩放或调整透明度，不需要重新添加新的遮挡素材。具体操作见 [docs/editable-overlays.md](docs/editable-overlays.md)。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。你也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。剪映真实三轨道叠加、拖动、音频和 MP4 导出记录见 [docs/jianying-timeline-validation.md](docs/jianying-timeline-validation.md)。独立遮挡块验证见 [docs/editable-overlays-validation.json](docs/editable-overlays-validation.json)。
 
 ## 安装
 

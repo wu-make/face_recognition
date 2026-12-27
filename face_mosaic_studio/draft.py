@@ -171,6 +171,169 @@ def render_mask(frame_shape: Sequence[int], regions: Iterable[dict]) -> np.ndarr
     return mask
 
 
+def _alpha_overlay_frame(frame: np.ndarray, region: dict, block_size: int = 16) -> np.ndarray:
+    """Build one transparent RGBA frame containing one editable region.
+
+    The previous draft only exposed a single baked full-frame preview.  That is
+    convenient for a quick review, but an editor cannot select one face and
+    move, resize, or remove it.  Each overlay asset now contains exactly one
+    region on a transparent canvas.  The region follows its tracked box frame
+    by frame, while the clip itself remains independently editable in an NLE.
+    """
+    height, width = frame.shape[:2]
+    rgba = np.zeros((height, width, 4), dtype=np.uint8)
+    kind = str(region.get("kind", "pixelate"))
+    points = region.get("points")
+    if kind == "white_bar" and points:
+        polygon = np.asarray(points, dtype=np.int32)
+        if len(polygon) >= 3:
+            cv2.fillConvexPoly(rgba[:, :, 0], polygon, 255)
+            cv2.fillConvexPoly(rgba[:, :, 1], polygon, 255)
+            cv2.fillConvexPoly(rgba[:, :, 2], polygon, 255)
+            cv2.fillConvexPoly(rgba[:, :, 3], polygon, 255)
+            return rgba
+    box = region.get("box")
+    if not box or len(box) != 4:
+        return rgba
+    clipped = _clip_box(box, width, height)
+    if clipped is None:
+        return rgba
+    x, y, w, h = clipped
+    if kind == "white_bar":
+        rgba[y : y + h, x : x + w, :3] = 255
+        rgba[y : y + h, x : x + w, 3] = 255
+        return rgba
+    source = frame[y : y + h, x : x + w]
+    small_w = max(2, min(w, round(w / max(2, block_size))))
+    small_h = max(2, min(h, round(h / max(2, block_size))))
+    pixelated = cv2.resize(
+        cv2.resize(source, (small_w, small_h), interpolation=cv2.INTER_AREA),
+        (w, h),
+        interpolation=cv2.INTER_NEAREST,
+    )
+    rgba[y : y + h, x : x + w, :3] = cv2.cvtColor(pixelated, cv2.COLOR_BGR2RGB)
+    rgba[y : y + h, x : x + w, 3] = 255
+    return rgba
+
+
+def _render_editable_overlay(
+    source_path: str,
+    output_path: Path,
+    records: dict[int, dict],
+    frame_count: int,
+    fps: float,
+    size: tuple[int, int],
+    block_size: int,
+) -> bool:
+    """Render one transparent QuickTime Animation overlay track."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg or frame_count <= 0:
+        return False
+    width, height = size
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        ffmpeg,
+        "-y",
+        "-v",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "-s",
+        f"{width}x{height}",
+        "-r",
+        str(fps),
+        "-i",
+        "-",
+        "-an",
+        "-c:v",
+        "qtrle",
+        "-pix_fmt",
+        "argb",
+        str(output_path),
+    ]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    capture = cv2.VideoCapture(source_path)
+    if not capture.isOpened() or process.stdin is None:
+        capture.release()
+        process.kill()
+        process.wait()
+        return False
+    try:
+        for frame_index in range(frame_count):
+            ok, frame = capture.read()
+            if not ok:
+                return False
+            rgba = _alpha_overlay_frame(frame, records.get(frame_index, {}), block_size)
+            process.stdin.write(rgba.tobytes())
+        process.stdin.close()
+        process.stdin = None
+        return process.wait() == 0 and output_path.exists() and output_path.stat().st_size > 0
+    except (BrokenPipeError, OSError):
+        return False
+    finally:
+        capture.release()
+        if process.stdin is not None:
+            process.stdin.close()
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+
+
+def _write_editable_overlays(
+    source_path: str,
+    tracks_path: Path,
+    output_dir: Path,
+    frame_count: int,
+    fps: float,
+    size: tuple[int, int],
+    block_size: int,
+) -> list[dict]:
+    """Create one independently editable transparent asset per tracked region."""
+    by_id: dict[str, dict[int, dict]] = {}
+    target_by_id: dict[str, str] = {}
+    with tracks_path.open("r", encoding="utf-8") as tracks_file:
+        for line in tracks_file:
+            record = json.loads(line)
+            frame_index = int(record.get("frame", 0))
+            for region in record.get("regions", ()):
+                region_id = str(region.get("id", f"region-{frame_index}"))
+                by_id.setdefault(region_id, {})[frame_index] = region
+                target_by_id.setdefault(region_id, str(region.get("target", "unknown")))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest: list[dict] = []
+    for region_id in sorted(by_id):
+        safe_id = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in region_id)
+        output_path = output_dir / f"{safe_id}.mov"
+        written = _render_editable_overlay(
+            source_path,
+            output_path,
+            by_id[region_id],
+            frame_count,
+            fps,
+            size,
+            block_size,
+        )
+        if not written:
+            output_path.unlink(missing_ok=True)
+            continue
+        frames_present = sorted(by_id[region_id])
+        manifest.append(
+            {
+                "id": region_id,
+                "target": target_by_id.get(region_id, "unknown"),
+                "file": f"media/editable_overlays/{output_path.name}",
+                "frames": len(frames_present),
+                "first_frame": frames_present[0],
+                "last_frame": frames_present[-1],
+                "alpha": "QuickTime Animation ARGB, transparent outside this tracked region",
+                "editable": ["delete clip", "move clip", "resize clip", "change opacity"],
+            }
+        )
+    return manifest
+
+
 def _config_payload(config: ProcessingConfig) -> dict:
     return {
         "mode": config.mode.value,
@@ -185,11 +348,26 @@ def _format_duration(seconds: float) -> str:
     return f"{max(0.001, float(seconds)):.6f}s"
 
 
-def _build_fcpxml(original_name: str, width: int, height: int, fps: float, duration: float) -> str:
+def _build_fcpxml(
+    original_name: str,
+    width: int,
+    height: int,
+    fps: float,
+    duration: float,
+    overlay_assets: Sequence[str] = (),
+) -> str:
     frame_duration = f"1/{max(1, round(fps))}s"
     dur = _format_duration(duration)
     project_name = xml_escape(f"{Path(original_name).stem} 可编辑草稿")
     original_uri = xml_escape(f"file:///media/{Path(original_name).name}")
+    overlay_resources = "\n".join(
+        f'    <asset id="overlay{index}" name="{xml_escape(Path(name).stem)}" src="file:///media/editable_overlays/{xml_escape(Path(name).name)}" start="0s" duration="{dur}" hasVideo="1" format="r1" />'
+        for index, name in enumerate(overlay_assets, start=1)
+    )
+    overlay_clips = "\n".join(
+        f'            <asset-clip name="{xml_escape(Path(name).stem)}" ref="overlay{index}" offset="0s" duration="{dur}" start="0s" lane="{index + 1}" />'
+        for index, name in enumerate(overlay_assets, start=1)
+    )
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.9">
@@ -197,6 +375,7 @@ def _build_fcpxml(original_name: str, width: int, height: int, fps: float, durat
     <format id="r1" name="Face Mosaic Draft" frameDuration="{frame_duration}" width="{width}" height="{height}" />
     <asset id="r2" name="original" src="{original_uri}" start="0s" duration="{dur}" hasVideo="1" format="r1" />
     <asset id="r3" name="mosaic_preview" src="file:///media/mosaic_preview.mp4" start="0s" duration="{dur}" hasVideo="1" format="r1" />
+{overlay_resources}
   </resources>
   <library>
     <event name="Face Mosaic Draft">
@@ -205,6 +384,7 @@ def _build_fcpxml(original_name: str, width: int, height: int, fps: float, durat
           <spine>
             <asset-clip name="Original video" ref="r2" offset="0s" duration="{dur}" start="0s" />
             <asset-clip name="Mosaic preview (toggle or relink)" ref="r3" offset="0s" duration="{dur}" start="0s" lane="1" enabled="0" />
+{overlay_clips}
           </spine>
         </sequence>
       </project>
@@ -304,19 +484,38 @@ class DraftExportWorker(threading.Thread):
             preview_path = media / "mosaic_preview.mp4"
             audio_preserved = _mux_source_audio(self.source_path, preview_video_only, preview_path)
             duration = written / fps if fps else 0.0
+            editable_overlay_manifest = _write_editable_overlays(
+                self.source_path,
+                tracks_path,
+                media / "editable_overlays",
+                written,
+                fps,
+                (width, height),
+                self.config.block_size,
+            )
+            (temp_root / "editable_overlays.json").write_text(
+                json.dumps(editable_overlay_manifest, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
             metadata = {
                 "schema_version": 1,
                 "kind": "face_mosaic_editable_draft",
                 "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
                 "config": _config_payload(self.config),
-                "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
-                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved},
+                "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "editable_overlays": "media/editable_overlays", "overlay_manifest": "editable_overlays.json", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
+                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/qtrle/argb", "editable_overlay_count": len(editable_overlay_manifest)},
             }
             (temp_root / "draft.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
-            (temp_root / "timeline.fcpxml").write_text(_build_fcpxml(original_name, width, height, fps, duration), encoding="utf-8")
+            overlay_names = [Path(item["file"]).name for item in editable_overlay_manifest]
+            (temp_root / "timeline.fcpxml").write_text(
+                _build_fcpxml(original_name, width, height, fps, duration, overlay_names),
+                encoding="utf-8",
+            )
             (temp_root / "README.txt").write_text(
                 "Face Mosaic Studio 可编辑草稿包\n\n"
                 "media/original.* 是原视频，media/mosaic_preview.mp4 是当前处理预览，media/privacy_mask.mp4 是黑底白色遮罩。\n"
+                "media/editable_overlays/ 下的每个 MOV 只包含一个跟踪区域，透明背景，导入剪映后可以单独删除、移动、缩放或调整透明度。\n"
+                "editable_overlays.json 记录每个独立遮挡块对应的目标、帧范围和素材文件。\n"
                 "如果系统安装了 ffmpeg，预览视频和重新渲染的视频会复用原视频音频；原视频文件始终原样保留。\n"
                 "tracks.jsonl 每行对应一帧，regions 可以直接修改、删除或新增。坐标单位是原视频像素。\n"
                 "修改 tracks.jsonl 后，在草稿目录运行 python render_from_draft.py --draft draft.json --output corrected.mp4。\n"

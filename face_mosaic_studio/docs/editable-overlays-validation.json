@@ -1,0 +1,118 @@
+{
+  "source": ".tmp\\yolo-stream\\videos\\crosswalk_with_audio.mp4",
+  "package": ".tmp\\draft_editable_overlays_v2\\crosswalk_editable_overlays_v2.zip",
+  "package_exists": true,
+  "worker_finished": true,
+  "progress": {
+    "written": 600,
+    "total": 600,
+    "done": true,
+    "error": "",
+    "output_path": ".tmp\\draft_editable_overlays_v2\\crosswalk_editable_overlays_v2.zip"
+  },
+  "required_files": {
+    "draft.json": true,
+    "README.txt": true,
+    "timeline.fcpxml": true,
+    "tracks.jsonl": true,
+    "media/original.mp4": true,
+    "media/mosaic_preview.mp4": true,
+    "media/privacy_mask.mp4": true
+  },
+  "editable_overlays": {
+    "manifest_exists": true,
+    "count": 29,
+    "files_exist": true,
+    "transparent_sample": true
+  },
+  "metadata": {
+    "schema_version": 1,
+    "kind": "face_mosaic_editable_draft",
+    "source": {
+      "filename": "crosswalk_with_audio.mp4",
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "frames": 600,
+      "duration": 20.0
+    },
+    "config": {
+      "mode": "face",
+      "block_size": 16,
+      "detection_interval": 1,
+      "high_recall": true,
+      "excluded_points": []
+    },
+    "assets": {
+      "original": "media/original.mp4",
+      "mosaic_preview": "media/mosaic_preview.mp4",
+      "privacy_mask": "media/privacy_mask.mp4",
+      "editable_overlays": "media/editable_overlays",
+      "overlay_manifest": "editable_overlays.json",
+      "tracks": "tracks.jsonl",
+      "fcpxml": "timeline.fcpxml"
+    },
+    "editing": {
+      "region_coordinates": "source pixels, origin at top-left",
+      "white_bar_kind": "white_bar",
+      "pixelate_kind": "pixelate",
+      "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4",
+      "preview_audio_preserved": true,
+      "editable_overlay_format": "mov/qtrle/argb",
+      "editable_overlay_count": 29
+    }
+  },
+  "track_lines": 600,
+  "preview": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "mask": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "corrected_frames": 600,
+  "corrected": {
+    "opened": true,
+    "frames": 600,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "first_frame_read": true,
+    "last_frame_read": true
+  },
+  "pass": true,
+  "screenshots": [
+    "docs/assets/jianying/jianying_after_import_overlay.png",
+    "docs/assets/jianying/jianying_overlay_timeline_drag.png",
+    "docs/assets/jianying/jianying_overlay_only_before_move.png",
+    "docs/assets/jianying/jianying_overlay_scale_slider.png",
+    "docs/assets/jianying/jianying_overlay_selected_only.png",
+    "docs/assets/jianying/jianying_overlay_delete_single.png",
+    "docs/assets/jianying/jianying_overlay_delete_single_undo.png"
+  ],
+  "jianying_ui_test": {
+    "imported_asset": "face-0.mov",
+    "timeline_clip_added": true,
+    "independent_clip_selected": true,
+    "scale_control_changed_from_100_to_259_percent": true,
+    "delete_selected_clip_action_observed": true,
+    "other_tracks_remained_after_single_clip_delete": true,
+    "undo_restored_clip": true,
+    "notes": [
+      "The overlay was imported as a separate top video track.",
+      "The right-side transform panel exposed scale and position controls for the selected overlay clip.",
+      "After deselecting the other clips and selecting only face-0.mov, Delete removed that top clip while the original, preview and mask tracks stayed. Ctrl+Z restored it."
+    ]
+  }
+}

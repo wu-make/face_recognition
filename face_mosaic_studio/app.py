@@ -365,7 +365,7 @@ class FaceMosaicStudio(tk.Tk):
         self.draft_button.pack(fill="x", padx=18, pady=4)
         ttk.Label(
             controls,
-            text="草稿包包含原视频、处理预览、黑白遮罩和逐帧标注，可在剪辑软件中继续编辑。",
+            text="草稿包包含独立遮挡块、原视频、处理预览、黑白遮罩和逐帧标注。导入剪辑软件后可单独删除、移动或缩放每个遮挡块。",
             style="Muted.Panel.TLabel",
             wraplength=250,
         ).pack(anchor="w", padx=18, pady=(4, 0))
@@ -733,7 +733,7 @@ class FaceMosaicStudio(tk.Tk):
                 self.progress_var.set(100)
                 self.progress_text.set("草稿导出完成")
                 self.status_var.set("草稿包已保存，可继续编辑")
-                messagebox.showinfo("草稿导出完成", "草稿包已保存，解压后可看到原视频、处理预览、遮罩和逐帧标注。")
+                messagebox.showinfo("草稿导出完成", "草稿包已保存。editable_overlays 目录中的每个遮挡块都可以在剪辑软件中单独删除、移动、缩放或调透明度。")
         self.draft_after_id = self.after(100, self._drain_draft)
 
     def _close(self) -> None:
