@@ -62,4 +62,7 @@ python evaluation/run_effect_regression.py
 ## 许可与模型
 
 代码使用 MIT License。检测模型来自 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，具体文件和校验值见 [models/README.md](models/README.md)。请不要把没有授权的私人视频提交到仓库或测试目录。
+## 剪映黑屏尾段修复包
+
+仓库附带一个严格 20 秒的清理工程，解决旧测试工程残留空白时间线导致的黑屏尾段。导入 `releases/Jianying-clean-20s-direct-export-2026-12-27.zip` 后，可以直接打开 `12月27日_clean` 继续编辑。压缩包同时包含剪映原生导出的 MP4。这个 MP4 已在剪映 11.5.5.14461 中直接导出，视频为 600 帧，最后一帧有完整画面，不需要再用 ffmpeg 裁剪。校验详情见 `docs/jianying-solid-patch-ui-validation-2026-12-27.md`。
 

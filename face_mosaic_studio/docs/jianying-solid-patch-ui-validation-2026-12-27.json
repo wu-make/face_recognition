@@ -3,17 +3,101 @@
   "application": "JianyingPro 11.5.5.14461",
   "project": "12月27日",
   "background_mode": true,
-  "assets": ["face-0.mov", "face-1.mov", "face-2.mov"],
+  "assets": [
+    "face-0.mov",
+    "face-1.mov",
+    "face-2.mov"
+  ],
   "ui_validation": {
-    "face-0.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 92, "y": -45}, "delete": "passed", "undo": "passed"},
-    "face-1.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 97, "y": -52}, "delete": "passed", "undo": "passed"},
-    "face-2.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 128, "y": -63}, "delete": "passed", "undo": "passed"}
+    "face-0.mov": {
+      "add": "passed",
+      "scale_100_to_40": "passed",
+      "drag_position": {
+        "x": 92,
+        "y": -45
+      },
+      "delete": "passed",
+      "undo": "passed"
+    },
+    "face-1.mov": {
+      "add": "passed",
+      "scale_100_to_40": "passed",
+      "drag_position": {
+        "x": 97,
+        "y": -52
+      },
+      "delete": "passed",
+      "undo": "passed"
+    },
+    "face-2.mov": {
+      "add": "passed",
+      "scale_100_to_40": "passed",
+      "drag_position": {
+        "x": 128,
+        "y": -63
+      },
+      "delete": "passed",
+      "undo": "passed"
+    }
   },
   "isolation_check": "passed_each_drag_changed_only_selected_patch_transform",
   "jianying_export": {
-    "raw": {"path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final.mp4", "duration_seconds": 32.438005, "video_frames": 973, "audio": "AAC stereo 44.1kHz", "decode": "passed", "issue": "black_tail_after_20_seconds"},
-    "trimmed_delivery": {"path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final-trimmed.mp4", "duration_seconds": 20.0, "video_frames": 600, "video": "H.264 1920x1080 30fps yuv420p", "audio": "AAC stereo 44.1kHz", "decode": "passed", "opencv_frames_0_300_599": "passed", "sha256": "9C8AD337627152121C2EB40F3AE94777F98B80D0AC7240FC430EEAE20E053161"}
+    "raw": {
+      "path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final.mp4",
+      "duration_seconds": 32.438005,
+      "video_frames": 973,
+      "audio": "AAC stereo 44.1kHz",
+      "decode": "passed",
+      "issue": "black_tail_after_20_seconds"
+    },
+    "trimmed_delivery": {
+      "path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final-trimmed.mp4",
+      "duration_seconds": 20.0,
+      "video_frames": 600,
+      "video": "H.264 1920x1080 30fps yuv420p",
+      "audio": "AAC stereo 44.1kHz",
+      "decode": "passed",
+      "opencv_frames_0_300_599": "passed",
+      "sha256": "9C8AD337627152121C2EB40F3AE94777F98B80D0AC7240FC430EEAE20E053161"
+    },
+    "direct_clean_project": {
+      "path": "D:/Temp/jianying-solid-patch-ui-export-direct/jianying-solid-patch-ui-direct/jianying-solid-patch-ui-direct.mp4",
+      "duration_seconds": 20.015011,
+      "video_duration_seconds": 20.0,
+      "video_frames": 600,
+      "video": "H.264 1920x1080 30fps yuv420p",
+      "audio": "AAC stereo 44.1kHz",
+      "decode": "passed",
+      "opencv_frames_0_1_300_598_599": "passed",
+      "last_frame_mean": 141.05413740997943,
+      "last_frame_nonblack_ratio": 0.9996344521604938,
+      "black_tail": "absent",
+      "postprocessing": "none",
+      "sha256": "9378251E34BFE8747421E1B68A2C9A1DB30E7B1CF76D0A0FD972F4570CE2CCB7"
+    }
   },
-  "regression": {"unittest_discover": "14 passed", "offline_600_frame_validation": "passed", "audio_preservation": "passed"},
-  "note": "The raw Jianying project retained a blank tail after earlier test clips were deleted. The delivered verification file trims only that blank tail."
+  "regression": {
+    "unittest_discover": "14 passed",
+    "offline_600_frame_validation": "passed",
+    "audio_preservation": "passed"
+  },
+  "note": "The historical project retained a blank tail after earlier test clips were deleted. A separate clean 20-second draft was rebuilt and exported directly in Jianying. The direct MP4 has no black tail and needs no post-processing.",
+  "clean_project": {
+    "name": "12月27日_clean",
+    "path": "D:/program_wu/JianyingPro Drafts/12月27日_clean",
+    "timeline_duration_microseconds": 20000000,
+    "tracks": [
+      "original.mp4",
+      "privacy_mask.mp4"
+    ],
+    "purpose": "rebuild exact 20-second timeline to remove retained blank tail"
+  },
+  "package": {
+    "path": "face_mosaic_studio/releases/Jianying-clean-20s-direct-export-2026-12-27.zip",
+    "sha256": "5A4ED18BE9C510C3F4E98F710965536C46CBA630EADC56207133D9310C5ED5FD",
+    "contents": [
+      "jianying_project/12月27日_clean",
+      "direct_export/jianying-solid-patch-ui-direct.mp4"
+    ]
+  }
 }
