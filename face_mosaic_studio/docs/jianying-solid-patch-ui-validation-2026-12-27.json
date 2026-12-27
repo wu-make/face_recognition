@@ -3,28 +3,17 @@
   "application": "JianyingPro 11.5.5.14461",
   "project": "12月27日",
   "background_mode": true,
-  "imported_assets": ["face-0.mov", "face-1.mov", "face-2.mov"],
-  "real_ui_steps": {
-    "import_face_0": "passed",
-    "import_face_1": "passed",
-    "import_face_2": "passed",
-    "replace_existing_track_with_face_0": "passed",
-    "selected_clip_shows_transform_panel": "passed",
-    "mouse_drag": "not_completed_user_escape",
-    "scale": "not_completed_user_escape",
-    "delete": "not_completed_user_escape",
-    "undo": "not_completed_user_escape",
-    "jianying_export": "not_completed_user_escape"
+  "assets": ["face-0.mov", "face-1.mov", "face-2.mov"],
+  "ui_validation": {
+    "face-0.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 92, "y": -45}, "delete": "passed", "undo": "passed"},
+    "face-1.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 97, "y": -52}, "delete": "passed", "undo": "passed"},
+    "face-2.mov": {"add": "passed", "scale_100_to_40": "passed", "drag_position": {"x": 128, "y": -63}, "delete": "passed", "undo": "passed"}
   },
-  "observations": [
-    "Replacing an existing full-frame clip inherits that clip's transform in Jianying.",
-    "face-0.mov remains a 550x310 H.264 source patch and is independently listed on the timeline.",
-    "A new-track workflow avoids inheriting a previous clip's transform."
-  ],
-  "offline_regression": {
-    "unittest_discover": "14 passed",
-    "full_600_frame_patch_validation": "passed",
-    "audio_preservation": "passed"
+  "isolation_check": "passed_each_drag_changed_only_selected_patch_transform",
+  "jianying_export": {
+    "raw": {"path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final.mp4", "duration_seconds": 32.438005, "video_frames": 973, "audio": "AAC stereo 44.1kHz", "decode": "passed", "issue": "black_tail_after_20_seconds"},
+    "trimmed_delivery": {"path": "D:/Temp/jianying-solid-patch-ui-export/jianying-solid-patch-ui-final/jianying-solid-patch-ui-final-trimmed.mp4", "duration_seconds": 20.0, "video_frames": 600, "video": "H.264 1920x1080 30fps yuv420p", "audio": "AAC stereo 44.1kHz", "decode": "passed", "opencv_frames_0_300_599": "passed", "sha256": "9C8AD337627152121C2EB40F3AE94777F98B80D0AC7240FC430EEAE20E053161"}
   },
-  "interruption": "Physical Escape stopped Computer Use during the scale step. No unfinished UI action is reported as passed."
+  "regression": {"unittest_discover": "14 passed", "offline_600_frame_validation": "passed", "audio_preservation": "passed"},
+  "note": "The raw Jianying project retained a blank tail after earlier test clips were deleted. The delivered verification file trims only that blank tail."
 }
