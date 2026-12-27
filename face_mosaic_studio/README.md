@@ -28,7 +28,7 @@
 
 ## 可编辑草稿
 
-草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。
+草稿 ZIP 里包含原视频、当前处理预览、黑底白色隐私遮罩、逐帧 `tracks.jsonl` 和 `timeline.fcpxml`。安装 ffmpeg 时，预览视频和重新渲染的视频会复用原视频音频。你可以在剪映或其他剪辑软件中继续剪辑，也可以手工修改逐帧区域后运行 `render_from_draft.py` 重新输出。这样检测漏掉的人可以补上，误检区域也可以删掉。 剪映真实三轨道叠加、拖动、音频和 MP4 导出记录见 [docs/jianying-timeline-validation.md](docs/jianying-timeline-validation.md)。
 
 ## 安装
 
@@ -62,3 +62,4 @@ python evaluation/run_effect_regression.py
 ## 许可与模型
 
 代码使用 MIT License。检测模型来自 [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，具体文件和校验值见 [models/README.md](models/README.md)。请不要把没有授权的私人视频提交到仓库或测试目录。
+

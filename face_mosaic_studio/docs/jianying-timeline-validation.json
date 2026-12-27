@@ -1,0 +1,83 @@
+{
+  "test_name": "Jianying timeline overlay validation",
+  "tested_at_utc": "2026-12-27T03:32:00Z",
+  "application": {
+    "name": "Jianying Pro",
+    "version": "11.5.5.14461",
+    "draft": "12月27日",
+    "timeline": "时间线01"
+  },
+  "inputs": [
+    {
+      "track": 1,
+      "role": "mosaic_preview",
+      "file": "media/mosaic_preview.mp4",
+      "start_sec": 0.0,
+      "duration_sec": 20.0,
+      "fps": 30.0,
+      "resolution": "1280x720",
+      "audio": "AAC in source preview file"
+    },
+    {
+      "track": 2,
+      "role": "original_with_audio",
+      "file": "media/original.mp4",
+      "start_sec": 0.0,
+      "duration_sec": 20.0,
+      "fps": 30.0,
+      "resolution": "1280x720",
+      "audio": "AAC"
+    },
+    {
+      "track": 3,
+      "role": "privacy_mask",
+      "file": "media/privacy_mask.mp4",
+      "start_sec": 0.0,
+      "duration_sec": 20.0,
+      "fps": 30.0,
+      "resolution": "1280x720",
+      "audio": "none"
+    }
+  ],
+  "timeline_checks": {
+    "three_tracks_visible": true,
+    "all_tracks_start_sec": 0.0,
+    "all_tracks_duration_sec": 20.0,
+    "playhead_midpoint_sec": 9.08,
+    "mosaic_follows_playhead": true,
+    "mask_follows_playhead": true,
+    "mask_only_preview_shows_white_blocks": true,
+    "audio_meter_visible_during_playback": true,
+    "playback_observed_sec": 12.09
+  },
+  "export": {
+    "file": "docs/assets/jianying/jianying_timeline_export.mp4",
+    "format": "MP4",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "resolution": "1920x1080",
+    "fps": 30.0,
+    "video_frames": 600,
+    "video_duration_sec": 20.0,
+    "audio_duration_sec": 20.015011,
+    "container_duration_sec": 20.015011,
+    "decoded_frames": 600,
+    "ffmpeg_decode_errors": false,
+    "sha256": "b844cfa71ba0477bb1f993efe350f0af2b222489c35951999590c1a3eb193e4a",
+    "bytes": 23276198
+  },
+  "screenshots": [
+    "docs/assets/jianying/jianying_timeline_realign_original.png",
+    "docs/assets/jianying/jianying_timeline_midpoint.png",
+    "docs/assets/jianying/jianying_mask_only_midpoint.png",
+    "docs/assets/jianying/jianying_playback_overlay.png",
+    "docs/assets/jianying/jianying_export_started.png",
+    "docs/assets/jianying/jianying_export_mid.png"
+  ],
+  "result": "pass",
+  "notes": [
+    "Jianying export preset was 1080P, so the 1280x720 source was exported at 1920x1080.",
+    "The mask is retained as an editable third track. The final export preview is mosaic_preview on the upper track with original audio preserved.",
+    "The black and white mask was verified by temporarily hiding the upper two tracks at the 9.08 second playhead position."
+  ]
+}

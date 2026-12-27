@@ -40,3 +40,7 @@ python face_mosaic_studio\evaluation\run_four_video_draft_validation.py `
 ```
 
 `--frames 0` 表示使用源视频的全部帧。四段真实样例和带音频副本全部通过。
+
+## 剪映时间线叠加导出
+
+已在 Windows 剪映专业版 11.5.5.14461 中完成真实时间线测试。三个素材从 0 秒同时开始，9.08 秒处拖动播放头时马赛克和黑白遮罩都能跟随。播放时观察到 AAC 音频电平，导出 MP4 已完整解码 600 帧并保留 AAC。详细截图、文件哈希和导出结果见 [`jianying-timeline-validation.md`](jianying-timeline-validation.md)。
