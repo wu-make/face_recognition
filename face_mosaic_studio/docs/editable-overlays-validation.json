@@ -1,6 +1,6 @@
 {
-  "source": ".tmp\\yolo-stream\\videos\\crosswalk_with_audio.mp4",
-  "package": ".tmp\\draft_editable_overlays_v2\\crosswalk_editable_overlays_v2.zip",
+  "source": "sample fixture crosswalk_with_audio.mp4",
+  "package": "releases/FaceMosaicStudio-editable-overlays-sample.zip",
   "package_exists": true,
   "worker_finished": true,
   "progress": {
@@ -8,7 +8,7 @@
     "total": 600,
     "done": true,
     "error": "",
-    "output_path": ".tmp\\draft_editable_overlays_v2\\crosswalk_editable_overlays_v2.zip"
+    "output_path": "releases/FaceMosaicStudio-editable-overlays-sample.zip"
   },
   "required_files": {
     "draft.json": true,
