@@ -225,7 +225,12 @@ def _render_editable_overlay(
     size: tuple[int, int],
     block_size: int,
 ) -> bool:
-    """Render one transparent QuickTime Animation overlay track."""
+    """Render one transparent PNG-in-MOV overlay track.
+
+    Jianying's Windows decoder keeps the alpha channel of PNG/RGBA MOV clips
+    reliably. QuickTime Animation/ARGB clips can present transparent pixels as
+    black, which makes an imported overlay look like a full black frame.
+    """
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg or frame_count <= 0:
         return False
@@ -248,9 +253,9 @@ def _render_editable_overlay(
         "-",
         "-an",
         "-c:v",
-        "qtrle",
+        "png",
         "-pix_fmt",
-        "argb",
+        "rgba",
         str(output_path),
     ]
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -327,7 +332,7 @@ def _write_editable_overlays(
                 "frames": len(frames_present),
                 "first_frame": frames_present[0],
                 "last_frame": frames_present[-1],
-                "alpha": "QuickTime Animation ARGB, transparent outside this tracked region",
+                "alpha": "PNG MOV RGBA, transparent outside this tracked region",
                 "editable": ["delete clip", "move clip", "resize clip", "change opacity"],
             }
         )
@@ -503,7 +508,7 @@ class DraftExportWorker(threading.Thread):
                 "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
                 "config": _config_payload(self.config),
                 "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "editable_overlays": "media/editable_overlays", "overlay_manifest": "editable_overlays.json", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
-                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/qtrle/argb", "editable_overlay_count": len(editable_overlay_manifest)},
+                "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/png/rgba", "editable_overlay_count": len(editable_overlay_manifest)},
             }
             (temp_root / "draft.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
             overlay_names = [Path(item["file"]).name for item in editable_overlay_manifest]

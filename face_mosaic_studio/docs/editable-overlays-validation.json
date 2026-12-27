@@ -58,8 +58,9 @@
       "pixelate_kind": "pixelate",
       "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4",
       "preview_audio_preserved": true,
-      "editable_overlay_format": "mov/qtrle/argb",
-      "editable_overlay_count": 29
+      "editable_overlay_format": "mov/png/rgba",
+      "editable_overlay_count": 29,
+      "editable_overlay_codec": "png"
     }
   },
   "track_lines": 600,
@@ -114,9 +115,21 @@
       "The overlay was imported as a separate top video track.",
       "The right-side transform panel exposed scale and position controls for the selected overlay clip.",
       "After deselecting the other clips and selecting only face-0.mov, Delete removed that top clip while the original, preview and mask tracks stayed. Ctrl+Z restored it.",
-      "The selected overlay position X spinbox was incremented with the native control, changing X from -1 to 9 while the other timeline clips remained unchanged."
+      "The selected overlay position X spinbox was incremented with the native control, changing X from -1 to 9 while the other timeline clips remained unchanged.",
+      "The new package uses PNG/RGBA MOV because the current Jianying decoder displayed QTRLE/ARGB transparent pixels as black."
     ],
     "position_control_changed_from_minus_1_to_9": true,
-    "independent_clip_transform_verified": true
+    "independent_clip_transform_verified": true,
+    "native_transform_controls_verified": true,
+    "png_overlay_format_for_new_package": "mov/png/rgba",
+    "canvas_direct_drag_attempted": true,
+    "canvas_direct_drag_transform_changed": false,
+    "canvas_direct_drag_note": "The current Jianying 11.5.5 transparent-video hit test did not update the transform from a mouse drag in the isolated test. Position and scale controls, independent clip deletion and Ctrl+Z worked. The package now uses PNG/RGBA MOV so the overlay remains visible and editable through those native controls."
+  },
+  "codec_compatibility": {
+    "selected_format": "mov/png/rgba",
+    "png_rgba_alpha_sample": true,
+    "qtrle_argb_alpha_sample": false,
+    "reason": "Jianying on Windows retained PNG/RGBA transparency in the compatibility check, while QTRLE/ARGB rendered transparent pixels as black."
   }
 }

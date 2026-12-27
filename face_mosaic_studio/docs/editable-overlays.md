@@ -19,6 +19,8 @@
 5. 删除误检时只选中对应片段并按 Delete。其余遮挡块不会被删除。
 6. 想临时恢复某个目标时，可以点击时间线左侧的眼睛图标关闭该轨道。
 
+当前版本剪映对透明视频片段的画布鼠标命中区域存在兼容性差异。右侧位置、缩放、旋转控件对独立片段稳定有效，删除和 Ctrl+Z 也已实测。若画布直接拖拽没有响应，先点击时间线中的目标片段，再用右侧位置控件调整，效果不会影响其他轨道。
+
 ![独立遮挡块导入时间线](assets/jianying/jianying_overlay_timeline_drag.png)
 
 ![只显示独立遮挡块](assets/jianying/jianying_overlay_only_before_move.png)
@@ -33,7 +35,7 @@
 
 ## 格式说明
 
-独立素材使用 QuickTime Animation `qtrle` 和 `argb` 透明通道。剪映实测可以导入该 MOV，并在原视频上显示对应的马赛克块。若某个剪辑软件不支持透明通道，可以继续使用 `mosaic_preview.mp4` 做成片，或使用 `privacy_mask.mp4` 配合软件的亮度键。
+独立素材使用 PNG 编码的 MOV 和 `rgba` 透明通道。剪映在 Windows 上能保留透明区并显示对应的马赛克块，适合单独选中后移动、缩放或删除。若某个剪辑软件不支持透明通道，可以继续使用 `mosaic_preview.mp4` 做成片，或使用 `privacy_mask.mp4` 配合软件的亮度键。
 
 每个独立素材仍然是渲染后的像素块，检测坐标和跟踪结果保存在 `tracks.jsonl`。需要改变跟踪路径时，直接修改 `tracks.jsonl` 后运行
 
