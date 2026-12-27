@@ -68,6 +68,15 @@ class ProcessorTests(unittest.TestCase):
         processor = MosaicProcessor(backend="cpu")
         self.assertEqual(processor.backend, "cpu")
 
+    def test_processing_config_coerces_string_mode(self):
+        self.assertIs(ProcessingConfig(mode="eyes").mode, EffectMode.EYES)
+
+    def test_eye_low_confidence_large_false_positive_is_gated(self):
+        processor = MosaicProcessor()
+        self.assertFalse(processor._eye_candidate_allowed((0, 0, 50, 50), 0.25, False))
+        self.assertTrue(processor._eye_candidate_allowed((0, 0, 50, 50), 0.25, True))
+        self.assertTrue(processor._eye_candidate_allowed((0, 0, 30, 30), 0.25, False))
+
     def test_face_track_ids_survive_detector_reordering(self):
         # Exercise the dependency-free tracker through two synthetic track sets.
         try:

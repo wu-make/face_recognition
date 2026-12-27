@@ -72,3 +72,5 @@ python evaluation/run_effect_regression.py
 
 
 本轮完整结果汇总见 [docs/multi-video-effect-regression-v2.md](docs/multi-video-effect-regression-v2.md)，Windows 构建脚本会生成 `dist/FaceMosaicStudio-windows-x64.zip`，发布包和 SHA-256 文件放在 `releases/`。
+
+本地双臂活体视频的眼部全长压力回归见 [docs/double-arm-eye-audit-v2.md](docs/double-arm-eye-audit-v2.md)。

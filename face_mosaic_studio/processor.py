@@ -52,6 +52,12 @@ class ProcessingConfig:
     # ``openvino`` are opt-in when the local OpenCV build exposes them.
     backend: str = "auto"
 
+    def __post_init__(self) -> None:
+        # Accept plain strings from scripts and integrations as well as the
+        # enum values used by the desktop UI.
+        if not isinstance(self.mode, EffectMode):
+            object.__setattr__(self, "mode", EffectMode(str(self.mode).strip().lower()))
+
 
 def _configure_dnn_backend(net: cv2.dnn_Net, preference: str = "auto") -> str:
     """Select an available OpenCV DNN backend without requiring a GPU.
@@ -322,6 +328,9 @@ class MosaicProcessor:
         self._face_flow_ok: list[bool] = []
         self._face_track_ids: list[int] = []
         self._next_track_id = 1
+        self._face_track_effective_scores: dict[int, float] = {}
+        self._face_track_score_frame: dict[int, int] = {}
+        self._eye_evidence: list[bool] = []
         self._previous_gray: np.ndarray | None = None
         self._person_boxes: list[tuple[int, int, int, int]] = []
         self._person_miss_counts: list[int] = []
@@ -339,6 +348,9 @@ class MosaicProcessor:
         self._face_flow_ok.clear()
         self._face_track_ids.clear()
         self._next_track_id = 1
+        self._face_track_effective_scores.clear()
+        self._face_track_score_frame.clear()
+        self._eye_evidence.clear()
         self._previous_gray = None
         self._person_boxes.clear()
         self._person_miss_counts.clear()
@@ -845,6 +857,52 @@ class MosaicProcessor:
         x, y, w, h = (int(v) for v in box)
         cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2, cv2.LINE_AA)
 
+    @staticmethod
+    def _eye_min_face_score() -> float:
+        try:
+            return max(0.20, min(0.80, float(os.environ.get("FACE_MOSAIC_EYE_MIN_SCORE", "0.32"))))
+        except ValueError:
+            return 0.32
+
+    def _eye_track_score(self, index: int, score: float) -> float:
+        track_id = self._face_track_ids[index] if index < len(self._face_track_ids) else index
+        track_id = int(track_id)
+        if self._face_track_score_frame.get(track_id) == self._frame_index:
+            return self._face_track_effective_scores.get(track_id, max(0.0, float(score)))
+        current = max(0.0, float(score))
+        self._face_track_effective_scores[track_id] = current
+        self._face_track_score_frame[track_id] = self._frame_index
+        return current
+
+    @staticmethod
+    def _eye_landmark_evidence(frame: np.ndarray, face: Sequence[int], landmarks: np.ndarray | None) -> bool:
+        if landmarks is None or len(landmarks) < 2:
+            return False
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        _x, _y, width, height = (int(value) for value in face)
+        radius = max(2, round(min(width, height) * 0.10))
+        for point in landmarks[:2]:
+            cx, cy = int(round(float(point[0]))), int(round(float(point[1])))
+            patch = gray[max(0, cy - radius):cy + radius + 1, max(0, cx - radius):cx + radius + 1]
+            if patch.size == 0:
+                continue
+            dark_ratio = float((patch < 80).mean())
+            variance = float(patch.var())
+            if dark_ratio >= 0.08 or (dark_ratio >= 0.02 and variance >= 180.0):
+                return True
+        return False
+
+    def _eye_candidate_allowed(self, face: Sequence[int], score: float, evidence: bool) -> bool:
+        minimum = self._eye_min_face_score()
+        if score >= minimum:
+            return True
+        # Large low-confidence boxes are the common false-positive shape in
+        # operating-room scenes, where a mannequin or equipment surface can
+        # resemble a face. Small low-confidence faces remain eligible because
+        # they are often real people in the background and need coverage.
+        area = max(0, int(face[2])) * max(0, int(face[3]))
+        return area < 1800 or evidence
+
     def privacy_regions(self, frame_shape: Sequence[int], config: ProcessingConfig) -> list[dict]:
         """Return the regions used by the current frame's privacy effect.
 
@@ -871,7 +929,10 @@ class MosaicProcessor:
                     continue
                 landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
                 score = self._face_scores[index] if index < len(self._face_scores) else 0.0
-                if score >= 0.22 and self._landmarks_are_plausible(face, landmarks):
+                track_score = self._eye_track_score(index, score)
+                evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
+                candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
+                if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
                     left_eye, right_eye = landmarks[0], landmarks[1]
                     centre = (left_eye + right_eye) / 2.0
                     centre = centre + np.array([0.0, face[3] * 0.04], dtype=np.float32)
@@ -893,7 +954,7 @@ class MosaicProcessor:
                     bottom = max(eye[1] + eye[3] for eye in eyes)
                     pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
                     box = (left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2)
-                elif score >= 0.25:
+                elif candidate_allowed:
                     x, y, w, h = face
                     box = (x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19))
                 else:
@@ -938,13 +999,10 @@ class MosaicProcessor:
                 current_faces,
                 current_landmarks,
                 current_scores,
-                # A completely missed frame gets a slightly longer optical
-                # flow bridge. When other faces are still detected, an
-                # unmatched track is allowed only one frame so an occluder or
-                # an exiting person cannot leave a stale mosaic behind.
-                max_missed_detections=(3 if not current_faces else 1)
-                if config.detection_interval <= 1
-                else max(2, interval),
+                # Keep a short flow bridge for an occluded face even while
+                # other faces remain visible. Flow validity removes stale
+                # tracks when a target leaves or is replaced by background.
+                max_missed_detections=3 if config.detection_interval <= 1 else max(2, interval),
             )
             self._face_track_ids, self._next_track_id = _assign_stable_ids(
                 previous_face_boxes,
@@ -956,28 +1014,17 @@ class MosaicProcessor:
             self._face_flow_ok = [True] * len(self._face_boxes)
             missed_indices = [index for index, misses in enumerate(self._face_miss_counts) if misses > 0]
             if missed_indices:
-                if current_faces:
-                    # When some faces are present, keep a missed track at its
-                    # last detector position for this one-frame bridge. This
-                    # avoids a visible gap without letting a long-lived stale
-                    # track accumulate. The next detector frame must match it
-                    # or the one-frame allowance expires.
-                    self._face_flow_ok = [True] * len(self._face_boxes)
-                else:
-                    flow_ok = self._track_boxes_with_optical_flow(gray, missed_indices)
-                    # A completely missed frame can use flow. The first miss
-                    # is always bridged to avoid a one-frame privacy gap. If
-                    # the miss continues, a target with no reliable points is
-                    # removed, which prevents a box lingering after a person
-                    # exits or is fully occluded.
-                    keep = [index for index, misses in enumerate(self._face_miss_counts)
-                            if misses <= 1 or flow_ok[index]]
-                    self._face_boxes = [self._face_boxes[index] for index in keep]
-                    self._face_landmarks = [self._face_landmarks[index] for index in keep]
-                    self._face_scores = [self._face_scores[index] for index in keep]
-                    self._face_miss_counts = [self._face_miss_counts[index] for index in keep]
-                    self._face_flow_ok = [flow_ok[index] for index in keep]
-                    self._face_track_ids = [self._face_track_ids[index] for index in keep]
+                flow_ok = self._track_boxes_with_optical_flow(gray, missed_indices)
+                # The first miss is bridged. Later misses remain only while
+                # optical flow still sees the same target.
+                keep = [index for index, misses in enumerate(self._face_miss_counts)
+                        if misses <= 1 or flow_ok[index]]
+                self._face_boxes = [self._face_boxes[index] for index in keep]
+                self._face_landmarks = [self._face_landmarks[index] for index in keep]
+                self._face_scores = [self._face_scores[index] for index in keep]
+                self._face_miss_counts = [self._face_miss_counts[index] for index in keep]
+                self._face_flow_ok = [flow_ok[index] for index in keep]
+                self._face_track_ids = [self._face_track_ids[index] for index in keep]
             self._face_missed_detections = 0 if current_faces else self._face_missed_detections + 1
             if not current_faces and not self._face_boxes:
                 self._face_landmarks = []
@@ -990,6 +1037,10 @@ class MosaicProcessor:
                 self._eye_boxes = self._merge_eye_boxes(self._detect_eyes(frame, self._face_boxes), self._face_boxes)
         else:
             self._face_flow_ok = self._track_boxes_with_optical_flow(gray)
+        self._eye_evidence = [
+            self._eye_landmark_evidence(frame, face, self._face_landmarks[index] if index < len(self._face_landmarks) else None)
+            for index, face in enumerate(self._face_boxes)
+        ]
         self._frame_index += 1
         self._previous_gray = gray
 
@@ -1005,7 +1056,10 @@ class MosaicProcessor:
                     continue
                 landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
                 score = self._face_scores[index] if index < len(self._face_scores) else 0.0
-                if score >= 0.22 and self._landmarks_are_plausible(face, landmarks):
+                track_score = self._eye_track_score(index, score)
+                evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
+                candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
+                if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
                     # YuNet returns left-eye and right-eye landmarks. A
                     # rotated polygon follows head tilt better than a fixed
                     # horizontal rectangle and remains conservative for
@@ -1034,7 +1088,7 @@ class MosaicProcessor:
                         bottom = max(eye[1] + eye[3] for eye in eyes)
                         pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
                         x, y, w, h = left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2
-                    elif score >= 0.25:
+                    elif candidate_allowed:
                         x, y, w, h = face
                         x, y, w, h = x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19)
                     else:
