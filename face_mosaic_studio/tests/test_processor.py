@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 
 try:
-    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box
+    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon
 except ModuleNotFoundError:
-    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon
 
 
 class ProcessorTests(unittest.TestCase):
@@ -35,6 +35,16 @@ class ProcessorTests(unittest.TestCase):
 
     def test_privacy_box_has_safety_margin(self):
         self.assertEqual(_expand_box((100, 100, 20, 20), 200, 200, 0.30), (94, 94, 32, 32))
+
+    def test_compact_face_margin_is_available_for_small_faces(self):
+        self.assertEqual(_expand_box((100, 100, 20, 20), 200, 200, 0.20), (96, 96, 28, 28))
+
+    def test_eye_bar_stays_inside_small_face_scale(self):
+        polygon = _eye_bar_polygon((100, 100, 20, 20), np.asarray([[105, 107], [115, 107]], dtype=np.float32))
+        width = int(polygon[:, 0].max() - polygon[:, 0].min() + 1)
+        height = int(polygon[:, 1].max() - polygon[:, 1].min() + 1)
+        self.assertLessEqual(width, 20)
+        self.assertLessEqual(height, 6)
 
     def test_eye_landmarks_require_face_geometry(self):
         processor = MosaicProcessor()

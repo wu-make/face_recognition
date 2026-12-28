@@ -39,6 +39,19 @@
       "delete": "pass",
       "undo": "pass",
       "export": "not_run"
+    },
+    {
+      "project": "FMS_stretching_from_above_20261228",
+      "patches_tested": [
+        "face-9",
+        "face-8"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "not_run",
+      "note": "Both visible overlays tested in Jianying. Final state restored from original backup."
     }
   ],
   "import_smoke": [
@@ -108,5 +121,15 @@
       ]
     }
   ],
-  "audio_note": "Jianying AAC export includes about 21 ms encoder padding. Video is 1.000 s and AAC is about 1.021 s in the 1 s UI preview."
+  "audio_note": "Jianying AAC export includes about 21 ms encoder padding. Video is 1.000 s and AAC is about 1.021 s in the 1 s UI preview.",
+  "structural_counts": {
+    "FMS_busy_intersection_20261228": 33,
+    "FMS_crosswalk_red_car_20261228": 23,
+    "FMS_stretching_from_above_20261228": 10
+  },
+  "pending_native": [
+    "FMS_busy_intersection_20261228",
+    "FMS_city_traffic_dense_20261228",
+    "FMS_crosswalk_red_car_20261228"
+  ]
 }

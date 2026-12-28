@@ -106,6 +106,28 @@ def _expand_box(box: Sequence[int], width: int, height: int, margin: float = 0.3
     return _clip_box((x - dx, y - dy, w + 2 * dx, h + 2 * dy), width, height)
 
 
+def _eye_bar_polygon(face: Sequence[int], landmarks: np.ndarray) -> np.ndarray:
+    """Build a compact eye bar that scales with the detected face.
+
+    The old fixed eight-pixel minimum was appropriate for medium faces but
+    covered too much of a distant face.  Width is bounded by the face box and
+    height follows the smaller of face width and height, so the bar remains
+    useful for tiny faces without spilling onto the cheeks or hair.
+    """
+    x, y, w, h = (float(value) for value in face)
+    left_eye, right_eye = landmarks[0], landmarks[1]
+    centre = (left_eye + right_eye) / 2.0
+    centre = centre + np.array([0.0, h * 0.04], dtype=np.float32)
+    direction = right_eye - left_eye
+    distance = max(1.0, float(np.linalg.norm(direction)))
+    angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
+    face_width = max(1.0, w)
+    bar_width = min(face_width * 0.92, max(distance * 1.75, face_width * 0.50))
+    bar_height = max(4.0, min(h * 0.22, face_width * 0.20))
+    rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
+    return cv2.boxPoints(rectangle).astype(np.int32)
+
+
 class _ScrfdDetector:
     """Small OpenCV-DNN decoder for the bundled SCRFD 2.5G model."""
 
@@ -1115,16 +1137,7 @@ class MosaicProcessor:
                 evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
                 candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
                 if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
-                    left_eye, right_eye = landmarks[0], landmarks[1]
-                    centre = (left_eye + right_eye) / 2.0
-                    centre = centre + np.array([0.0, face[3] * 0.04], dtype=np.float32)
-                    direction = right_eye - left_eye
-                    distance = max(1.0, float(np.linalg.norm(direction)))
-                    angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
-                    bar_width = distance * 1.90
-                    bar_height = max(8.0, face[3] * 0.24)
-                    rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
-                    polygon = cv2.boxPoints(rectangle).astype(np.int32)
+                    polygon = _eye_bar_polygon(face, landmarks)
                     track_id = self._face_track_ids[index] if index < len(self._face_track_ids) else index
                     regions.append({"id": f"eyes-{track_id}", "track_id": int(track_id), "kind": "white_bar", "target": "eyes", "points": polygon.tolist()})
                     continue
@@ -1134,7 +1147,7 @@ class MosaicProcessor:
                     top = min(eye[1] for eye in eyes)
                     right = max(eye[0] + eye[2] for eye in eyes)
                     bottom = max(eye[1] + eye[3] for eye in eyes)
-                    pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
+                    pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.55)
                     box = (left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2)
                 elif candidate_allowed:
                     x, y, w, h = face
@@ -1149,7 +1162,7 @@ class MosaicProcessor:
         for index, face in enumerate(self._face_boxes):
             if self._is_excluded(face, frame_shape, config.excluded_points):
                 continue
-            mask_box = _expand_box(face, width, height, margin=0.30)
+            mask_box = _expand_box(face, width, height, margin=0.20)
             if mask_box is not None:
                 track_id = self._face_track_ids[index] if index < len(self._face_track_ids) else index
                 regions.append({"id": f"face-{track_id}", "track_id": int(track_id), "kind": "pixelate", "target": "face", "box": list(mask_box)})
@@ -1246,22 +1259,9 @@ class MosaicProcessor:
                 evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
                 candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
                 if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
-                    # YuNet returns left-eye and right-eye landmarks. A
-                    # rotated polygon follows head tilt better than a fixed
-                    # horizontal rectangle and remains conservative for
-                    # glasses and partial occlusion.
-                    left_eye, right_eye = landmarks[0], landmarks[1]
-                    centre = (left_eye + right_eye) / 2.0
-                    # YuNet eye landmarks sit near the upper eyelid on some small or synthetic faces.
-                    # Shift the privacy bar slightly downward so the full eye band stays covered.
-                    centre = centre + np.array([0.0, face[3] * 0.04], dtype=np.float32)
-                    direction = right_eye - left_eye
-                    distance = max(1.0, float(np.linalg.norm(direction)))
-                    angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
-                    bar_width = distance * 1.90
-                    bar_height = max(8.0, face[3] * 0.24)
-                    rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
-                    polygon = cv2.boxPoints(rectangle).astype(np.int32)
+                    # YuNet returns eye landmarks. A compact rotated polygon
+                    # follows head tilt while staying inside the face box.
+                    polygon = _eye_bar_polygon(face, landmarks)
                     cv2.fillConvexPoly(output, polygon, (255, 255, 255))
                     cv2.polylines(output, [polygon], True, (220, 220, 220), 1, cv2.LINE_AA)
                 else:
@@ -1272,7 +1272,7 @@ class MosaicProcessor:
                         top = min(eye[1] for eye in eyes)
                         right = max(eye[0] + eye[2] for eye in eyes)
                         bottom = max(eye[1] + eye[3] for eye in eyes)
-                        pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.75)
+                        pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.55)
                         x, y, w, h = left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2
                     elif candidate_allowed:
                         x, y, w, h = face
@@ -1289,11 +1289,10 @@ class MosaicProcessor:
         else:
             for face in self._face_boxes:
                 if not self._is_excluded(face, frame.shape, config.excluded_points):
-                    # A rectangular region with a generous privacy margin is
-                    # deliberate. It covers detector jitter and face edges in
-                    # motion, which is safer than leaving elliptical corners
-                    # visible when the user selects full-face anonymisation.
-                    mask_box = _expand_box(face, frame.shape[1], frame.shape[0], margin=0.30)
+                    # Keep a measured margin around the detector box. It
+                    # covers jitter while avoiding a block that dominates a
+                    # small face or nearby person.
+                    mask_box = _expand_box(face, frame.shape[1], frame.shape[0], margin=0.20)
                     if mask_box is not None:
                         self._pixelate(output, mask_box, config.block_size)
                 if config.draw_boxes:
