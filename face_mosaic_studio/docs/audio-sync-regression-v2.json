@@ -1,0 +1,15 @@
+{
+  "schema": "face-mosaic-draft-audio-sync-audit-v2",
+  "executable": "FaceMosaicStudio.exe",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+  "frames": 30,
+  "preview_video_seconds": 1.0,
+  "preview_audio_seconds": 1.0,
+  "edited_render_video_seconds": 1.0,
+  "edited_render_audio_seconds": 1.0,
+  "edited_render_frames": 30,
+  "first_frame_opened": true,
+  "last_frame_opened": true,
+  "pass": true,
+  "fix": "Trim source audio to the generated video clock before muxing, including prefix draft exports."
+}

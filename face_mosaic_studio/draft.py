@@ -71,8 +71,33 @@ def _source_has_audio(source_path: str) -> bool:
     return result.returncode == 0 and bool(result.stdout.strip())
 
 
+def _media_duration_seconds(path: Path | str) -> float | None:
+    """Read a media duration without making ffprobe a hard dependency."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return None
+    result = subprocess.run(
+        [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    try:
+        value = float(result.stdout.strip())
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
 def _mux_source_audio(source_path: str, video_only_path: Path, output_path: Path) -> bool:
-    """Mux the source audio into a rendered video when ffmpeg is available."""
+    """Mux source audio while keeping the video-only duration authoritative.
+
+    Draft previews can intentionally contain only a prefix of a source video.
+    Muxing the complete source audio into such a prefix leaves a long silent or
+    black tail in editors.  The audio is therefore trimmed to the actual video
+    duration before muxing.  Full-length exports keep the same duration as the
+    source and are handled by the same path.
+    """
     if not _source_has_audio(source_path):
         if video_only_path != output_path:
             if output_path.exists():
@@ -89,14 +114,14 @@ def _mux_source_audio(source_path: str, video_only_path: Path, output_path: Path
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
         output_path.unlink()
-    # Do not use ``-shortest`` here.  AAC commonly has a slightly shorter
-    # stream duration because of encoder priming.  ``-shortest`` would then
-    # drop the last video frame and break one-to-one alignment with
-    # tracks.jsonl and privacy_mask.mp4.  The video-only stream is the timing
-    # authority, so it must remain intact while the source audio is muxed.
+    duration = _media_duration_seconds(video_only_path)
+    duration_args = ["-t", f"{duration:.6f}"] if duration else []
+    # The video-only stream remains the timing authority.  Re-encoding the
+    # trimmed audio first removes an AAC priming tail from short previews.
+    # A stream-copy fallback keeps the export usable on unusual codecs.
     commands = (
-        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", str(output_path)],
-        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(output_path)],
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", *( ["-af", f"atrim=duration={duration:.6f},asetpts=N/SR/TB"] if duration else [] ), "-shortest", *duration_args, str(output_path)],
+        [ffmpeg, "-y", "-v", "error", "-i", str(video_only_path), "-i", str(source_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", *duration_args, str(output_path)],
     )
     for command in commands:
         result = subprocess.run(command, capture_output=True, text=True, check=False)

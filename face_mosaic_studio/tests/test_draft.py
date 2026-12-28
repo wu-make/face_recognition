@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 import zipfile
@@ -11,6 +12,7 @@ from face_mosaic_studio.draft import (
     _alpha_overlay_frame,
     _build_fcpxml,
     _editable_patch_bounds,
+    _media_duration_seconds,
     _opaque_patch_frame,
     render_mask,
     render_regions,
@@ -18,6 +20,20 @@ from face_mosaic_studio.draft import (
 
 
 class DraftTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffprobe"), "ffprobe is required for media-duration probing")
+    def test_media_duration_seconds_reads_video_clock(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "clock.mp4"
+            writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (32, 24))
+            if not writer.isOpened():
+                self.skipTest("OpenCV MP4 writer is unavailable")
+            for _ in range(10):
+                writer.write(np.zeros((24, 32, 3), dtype=np.uint8))
+            writer.release()
+            duration = _media_duration_seconds(path)
+            self.assertIsNotNone(duration)
+            self.assertAlmostEqual(float(duration), 1.0, delta=0.08)
+
     def test_pixelate_region_changes_only_target(self):
         frame = np.zeros((40, 60, 3), dtype=np.uint8)
         frame[:, :] = (20, 40, 60)

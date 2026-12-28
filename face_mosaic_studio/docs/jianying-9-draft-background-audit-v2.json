@@ -1,0 +1,105 @@
+{
+  "schema": "face-mosaic-jianying-background-audit-v2",
+  "timestamp": "2026-12-28",
+  "native_project_root": "C:\\Users\\86130\\AppData\\Local\\JianyingPro\\User Data\\Projects\\com.lveditor.draft",
+  "projects": [
+    {
+      "video": "busy_intersection",
+      "native_folder": "FMS_busy_intersection_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 34,
+      "overlay_tracks": 33,
+      "media_files": 36
+    },
+    {
+      "video": "city_traffic_dense",
+      "native_folder": "FMS_city_traffic_dense_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 1,
+      "overlay_tracks": 0,
+      "media_files": 3
+    },
+    {
+      "video": "crosswalk_red_car",
+      "native_folder": "FMS_crosswalk_red_car_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 24,
+      "overlay_tracks": 23,
+      "media_files": 26
+    },
+    {
+      "video": "double_arm_live",
+      "native_folder": "FMS_double_arm_live_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 6,
+      "overlay_tracks": 5,
+      "media_files": 8
+    },
+    {
+      "video": "pedestrians_summer_street",
+      "native_folder": "FMS_pedestrians_summer_street_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 21,
+      "overlay_tracks": 20,
+      "media_files": 23
+    },
+    {
+      "video": "street_dogs_bikes",
+      "native_folder": "FMS_street_dogs_bikes_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 37,
+      "overlay_tracks": 36,
+      "media_files": 39
+    },
+    {
+      "video": "street_person_in_red",
+      "native_folder": "FMS_street_person_in_red_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 33,
+      "overlay_tracks": 32,
+      "media_files": 35
+    },
+    {
+      "video": "stretching_from_above",
+      "native_folder": "FMS_stretching_from_above_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 11,
+      "overlay_tracks": 10,
+      "media_files": 13
+    },
+    {
+      "video": "yoga_warrior_pose",
+      "native_folder": "FMS_yoga_warrior_pose_20261228",
+      "json_valid": true,
+      "duration_us": 1000000,
+      "track_count": 8,
+      "overlay_tracks": 7,
+      "media_files": 10
+    }
+  ],
+  "native_project_import_prepared": true,
+  "audio_sync_check": {
+    "video": "double_arm_live",
+    "preview_frames": 30,
+    "video_duration_seconds": 1.0,
+    "audio_duration_seconds": 1.0,
+    "pass": true
+  },
+  "playback_check": {
+    "generic_draft_rerender_first_last_frames_opened": true,
+    "source_playback_ffprobe": true
+  },
+  "ui_actions": {
+    "drag_scale_delete_undo_per_patch": "not_run_in_native_jianying",
+    "reason": "Jianying exposes no supported headless UI API. CUA input would raise the window to the foreground, which conflicts with the requested background-only operation. Generic per-overlay move/add/remove/rerender checks remain in exe-9-video-draft-audit-v1."
+  },
+  "note": "Nine native Jianying project folders were generated from the editable packages and registered under the local draft root. The native project files and media are local test artifacts and are not committed to GitHub."
+}

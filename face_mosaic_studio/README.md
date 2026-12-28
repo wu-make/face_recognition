@@ -90,3 +90,8 @@ FaceMosaicStudio.exe --headless-preview input.mp4 --seek-frames 0,120,240
 FaceMosaicStudio.exe --headless-export input.mp4 output.mp4 --frames 60
 FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 ```
+
+草稿预览的音频会跟随实际导出的视频时长裁剪。导出完整视频时保留原始音频时钟，导出前缀测试包时不会再留下超出画面的音频尾段。
+
+剪映九段草稿的后台工程审计见 [docs/jianying-9-draft-background-audit-v2.md](docs/jianying-9-draft-background-audit-v2.md)。
+带音频视频的草稿同步回归见 [docs/audio-sync-regression-v2.md](docs/audio-sync-regression-v2.md)。
