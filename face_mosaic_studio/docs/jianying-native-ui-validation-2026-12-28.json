@@ -1,0 +1,112 @@
+{
+  "tested_at_utc": "2026-12-28T15:51:30Z",
+  "app": "Jianying Pro 12.1.0.15067",
+  "project_root": "C:\\Users\\86130\\AppData\\Local\\JianyingPro\\User Data\\Projects\\com.lveditor.draft",
+  "full_interactive": [
+    {
+      "project": "FMS_yoga_warrior_pose_20261228",
+      "patches_tested": [
+        "face-1",
+        "face-2"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass"
+    },
+    {
+      "project": "FMS_double_arm_live_20261228",
+      "patches_tested": [
+        "face-2",
+        "face-3",
+        "face-4",
+        "face-5"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass"
+    },
+    {
+      "project": "FMS_street_person_in_red_20261228",
+      "patches_tested": [
+        "face-9"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "not_run"
+    }
+  ],
+  "import_smoke": [
+    "FMS_street_dogs_bikes_20261228",
+    "FMS_pedestrians_summer_street_20261228"
+  ],
+  "known_issue": "Canvas corner handles can select the unlocked original track. Lock original.mp4 before editing and select the overlay clip from the timeline.",
+  "exports": [
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_yoga_warrior_pose_20261228\\FMS_yoga_warrior_pose_20261228.mp4",
+      "sha256": "49875b6877758fc1f88a7ec4f18bb009556ad084b722b84b49634c3e44ec2d5c",
+      "size_bytes": 1384781,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_double_arm_live_20261228\\FMS_double_arm_live_20261228.mp4",
+      "sha256": "fddfd55ba216123e318cf7667924e28a8b99a67a96c3528831e551fdb9fae038",
+      "size_bytes": 543096,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    }
+  ],
+  "audio_note": "Jianying AAC export includes about 21 ms encoder padding. Video is 1.000 s and AAC is about 1.021 s in the 1 s UI preview."
+}
