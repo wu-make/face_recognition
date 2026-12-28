@@ -53,7 +53,7 @@ python app.py
 
 ## 测试与评估
 
-四段样例视频是 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4` 和 `yoga_warrior_pose.mp4`。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。复现命令是
+样例视频包含 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4`、`yoga_warrior_pose.mp4`、`busy_intersection.mp4`、`city_traffic_dense.mp4`、`street_dogs_bikes.mp4` 和 `stretching_from_above.mp4`，另有一段不入库的双臂活体视频。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。复现命令是
 
 ```powershell
 python evaluation/run_effect_regression.py
@@ -74,3 +74,11 @@ python evaluation/run_effect_regression.py
 本轮完整结果汇总见 [docs/multi-video-effect-regression-v2.md](docs/multi-video-effect-regression-v2.md)，Windows 构建脚本会生成 `dist/FaceMosaicStudio-windows-x64.zip`，发布包和 SHA-256 文件放在 `releases/`。
 
 本地双臂活体视频的眼部全长压力回归见 [docs/double-arm-eye-audit-v2.md](docs/double-arm-eye-audit-v2.md)。
+
+扩展真实视频逐帧复核见 [docs/manual-annotation-v2.md](docs/manual-annotation-v2.md)，其中包含远距离小脸、俯视侧脸、多人遮挡和车辆反光负样本。
+
+默认路径保持 CPU 运行，并会对低置信度候选自动做一次人体上下文验证，用来压低车辆玻璃、招牌和反光造成的误检。低配机器如果更看重预览速度，可以设置 `FACE_MOSAIC_VERIFY_LOW_FACES=0` 关闭这一步，代价是复杂反光场景的误检风险会上升。
+
+九段真实视频的 540 个模式样本回归见 [docs/extended-video-audit-v1.md](docs/extended-video-audit-v1.md)。
+
+车辆和建筑反光的 600 帧全片负样本回归见 [docs/city-traffic-negative-audit-v1.md](docs/city-traffic-negative-audit-v1.md)。

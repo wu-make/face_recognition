@@ -1,13 +1,18 @@
 {
-  "schema": "face-mosaic-local-eye-audit-original-final",
+  "schema": "face-mosaic-local-eye-audit-current",
   "video": "双臂活体视频.mp4 (local, not uploaded)",
-  "resolution": "1280x720",
   "frames": 1185,
-  "processing_fps": 6.534,
-  "faces_total": 3321,
-  "eye_regions_total": 3273,
-  "frames_with_face_no_regions": 0,
+  "processing_fps": 4.832549463755631,
+  "faces_total": 3006,
+  "eye_regions_total": 2896,
   "nonempty_ratio": 1.0,
   "exceptions": 0,
-  "unique_track_ids": 136
+  "exception_samples": [],
+  "unique_track_ids": 102,
+  "resolution": "1280x720",
+  "eye_gate_rejections": 1,
+  "eye_gate_rejection_frames": [
+    1040
+  ],
+  "eye_gate_rejection_note": "frame 1040 candidate is a face printed on a wall poster, visually reviewed and intentionally not masked"
 }

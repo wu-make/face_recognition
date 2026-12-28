@@ -21,6 +21,8 @@ $readme = @(
     "Videos are processed locally and are not uploaded.",
     "Default backend is CPU and no GPU is required.",
     "Optional backends can be selected with FACE_MOSAIC_BACKEND=cuda or openvino.",
+    "Low-confidence face candidates use CPU body-context verification by default.",
+    "Set FACE_MOSAIC_VERIFY_LOW_FACES=0 on very slow CPUs to disable it.",
     "The preview uses a bounded frame cache for responsive timeline dragging."
 ) -join [Environment]::NewLine
 Set-Content -LiteralPath (Join-Path $bundle "使用说明.txt") -Value $readme -Encoding UTF8

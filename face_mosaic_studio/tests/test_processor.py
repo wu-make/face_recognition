@@ -77,6 +77,47 @@ class ProcessorTests(unittest.TestCase):
         self.assertTrue(processor._eye_candidate_allowed((0, 0, 50, 50), 0.25, True))
         self.assertTrue(processor._eye_candidate_allowed((0, 0, 30, 30), 0.25, False))
 
+    def test_model_negative_does_not_fall_through_to_haar(self):
+        class EmptyScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [], [], []
+
+        class FakeCascade:
+            def detectMultiScale(self, *_args, **_kwargs):
+                return [(80, 50, 90, 90)]
+
+        processor = MosaicProcessor()
+        processor.scrfd = EmptyScrfd()
+        processor.yunet = None
+        processor.face_cascade = FakeCascade()
+        boxes, landmarks, scores = processor._detect_faces(np.zeros((180, 240, 3), dtype=np.uint8))
+        self.assertEqual(boxes, [])
+        self.assertEqual(landmarks, [])
+        self.assertEqual(scores, [])
+
+    def test_medium_unconfirmed_scrfd_box_is_filtered(self):
+        class FakeScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [(100, 80, 30, 30)], [np.asarray([[105, 90], [120, 90], [112, 100], [108, 108], [118, 108]], dtype=np.float32)], [0.30]
+
+        class FakeYuNet:
+            def detect(self, _frame):
+                return 1, None
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = FakeYuNet()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._frame_index = 1
+        boxes, _landmarks, _scores = processor._detect_faces(np.zeros((180, 240, 3), dtype=np.uint8))
+        self.assertEqual(boxes, [])
+        processor._frame_index = 2
+        boxes, _landmarks, _scores = processor._detect_faces(np.zeros((180, 240, 3), dtype=np.uint8))
+        # The default policy stays conservative even after temporal
+        # confirmation. Low-score candidates need a person context or an
+        # explicit high-recall opt-in before they can create a privacy mask.
+        self.assertEqual(boxes, [])
+
     def test_face_track_ids_survive_detector_reordering(self):
         # Exercise the dependency-free tracker through two synthetic track sets.
         try:

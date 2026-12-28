@@ -295,11 +295,12 @@ class MosaicProcessor:
         self.hog = cv2.HOGDescriptor()
         self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
         self.person_detector = None
+        self.person_verifier = None
         self.person_backend = "cpu"
         person_model_path = Path(__file__).resolve().parent / "models" / "person_detection_mediapipe_2023mar_int8bq.onnx"
-        # The model is bundled as an optional higher-recall path.  CPU-only
-        # installs keep the conservative HOG plus face fallback by default,
-        # while users can opt in with FACE_MOSAIC_ENABLE_MEDIAPIPE_PERSON=1.
+        # The model is bundled as a higher-recall verifier for difficult
+        # small, occluded and reflective faces. It is only invoked for low
+        # confidence candidates, so the normal face path remains light.
         enable_person_model = os.environ.get("FACE_MOSAIC_ENABLE_MEDIAPIPE_PERSON", "0").lower() in {"1", "true", "yes"}
         if enable_person_model and MPPersonDet is not None and person_model_path.exists():
             try:
@@ -312,6 +313,28 @@ class MosaicProcessor:
                 self.person_backend = _configure_dnn_backend(self.person_detector.model, self.requested_backend)
             except (cv2.error, ValueError, RuntimeError):
                 self.person_detector = None
+        # Enable the verifier by default. It runs once per frame only when a
+        # candidate is below the detector confidence gate. Set the variable
+        # to 0 on very slow CPUs when preview latency matters more than recall.
+        verify_low_faces = os.environ.get("FACE_MOSAIC_VERIFY_LOW_FACES", "1").lower() in {"1", "true", "yes"}
+        if (
+            verify_low_faces
+            and self.person_detector is None
+            and MPPersonDet is not None
+            and person_model_path.exists()
+        ):
+            try:
+                self.person_verifier = MPPersonDet(
+                    modelPath=str(person_model_path),
+                    nmsThreshold=0.30,
+                    scoreThreshold=float(os.environ.get("FACE_MOSAIC_PERSON_VERIFY_THRESHOLD", "0.25")),
+                    topK=500,
+                )
+                _configure_dnn_backend(self.person_verifier.model, self.requested_backend)
+            except (cv2.error, ValueError, RuntimeError):
+                self.person_verifier = None
+        if self.person_detector is not None:
+            self.person_verifier = self.person_detector
         self._frame_index = 0
         self._face_missed_detections = 0
         # One-frame persistence covers a blink or a compressed frame while
@@ -330,6 +353,9 @@ class MosaicProcessor:
         self._next_track_id = 1
         self._face_track_effective_scores: dict[int, float] = {}
         self._face_track_score_frame: dict[int, int] = {}
+        self._pending_low_faces: list[dict[str, object]] = []
+        self._person_verifier_frame = -1
+        self._person_verifier_boxes: list[tuple[int, int, int, int]] = []
         self._eye_evidence: list[bool] = []
         self._previous_gray: np.ndarray | None = None
         self._person_boxes: list[tuple[int, int, int, int]] = []
@@ -350,6 +376,9 @@ class MosaicProcessor:
         self._next_track_id = 1
         self._face_track_effective_scores.clear()
         self._face_track_score_frame.clear()
+        self._pending_low_faces.clear()
+        self._person_verifier_frame = -1
+        self._person_verifier_boxes.clear()
         self._eye_evidence.clear()
         self._previous_gray = None
         self._person_boxes.clear()
@@ -400,6 +429,46 @@ class MosaicProcessor:
                 scores.append(score)
         return boxes, landmarks, scores
 
+    def _low_face_has_person_context(self, frame: np.ndarray, face: Sequence[int]) -> bool:
+        """Check an ambiguous face against the lightweight body detector.
+
+        This verifier is called only for low-confidence face candidates. It
+        helps keep genuine tiny faces in crowded scenes while rejecting a
+        one-frame face-shaped patch on a vehicle or building. The model is
+        optional and remains CPU-safe.
+        """
+        detector = self.person_verifier
+        if detector is None:
+            return False
+        if self._person_verifier_frame != self._frame_index:
+            self._person_verifier_boxes = []
+            try:
+                height, width = frame.shape[:2]
+                for result in detector.infer(frame):
+                    score = float(result[-1])
+                    # MediaPipe's very low-score tail often fires on cars and
+                    # road furniture. Keep a moderate threshold for the body
+                    # context used to validate weak face candidates.
+                    if score < 0.40:
+                        continue
+                    x1, y1, x2, y2 = (float(value) for value in result[:4])
+                    box = _clip_box((round(x1), round(y1), round(x2 - x1), round(y2 - y1)), width, height)
+                    if box is None:
+                        continue
+                    x, y, w, h = box
+                    if h >= 1.5 * max(8, w * 0.35):
+                        self._person_verifier_boxes.append(box)
+            except (cv2.error, ValueError, TypeError):
+                self._person_verifier_boxes = []
+            self._person_verifier_frame = self._frame_index
+        x, y, w, h = (int(value) for value in face)
+        centre_x, centre_y = x + w / 2.0, y + h / 2.0
+        for px, py, pw, ph in self._person_verifier_boxes:
+            # Allow a small head margin above the returned body box.
+            if px - 0.10 * pw <= centre_x <= px + 1.10 * pw and py - 0.15 * ph <= centre_y <= py + ph:
+                return True
+        return False
+
     def _detect_faces(
         self, frame: np.ndarray, high_recall: bool = True
     ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
@@ -417,12 +486,87 @@ class MosaicProcessor:
                 # small-face supplements, avoiding a second DNN inference.
                 verify_boxes, verify_landmarks, verify_scores = self._run_yunet(frame, 1280, 0.25)
                 verified: list[tuple[tuple[int, int, int, int], np.ndarray | None, float]] = []
+                # A low-confidence, medium-sized candidate that appears for a
+                # single frame is usually a reflection or a vehicle window.
+                # Keep the first-frame candidate for recall, then require one
+                # consecutive confirmation for new candidates while the video
+                # is already running. Established tracks are unaffected.
+                self._pending_low_faces = [
+                    item for item in self._pending_low_faces
+                    if int(item.get("last_frame", -2)) >= self._frame_index - 1
+                ]
+                next_pending: list[dict[str, object]] = []
+                # A body-supported person anywhere in the current frame is a
+                # useful scene prior. It lets us retain genuinely tiny faces
+                # whose detector score is weak while rejecting an isolated
+                # face-shaped patch in an otherwise empty traffic/building
+                # scene.
+                scene_person_context = False
+                for candidate, candidate_score in zip(boxes, scores):
+                    if candidate_score < 0.60 and self._low_face_has_person_context(frame, candidate):
+                        scene_person_context = True
+                        break
+                scene_strong_face = any(candidate_score >= 0.60 for candidate_score in scores) or any(
+                    candidate_score >= 0.70 for candidate_score in verify_scores
+                )
                 for box, points, score in zip(boxes, landmarks, scores):
                     large_box = box[2] * box[3] >= 4000
-                    confirmed = any(_iou(box, candidate) >= 0.12 for candidate in verify_boxes)
+                    matching_scores = [
+                        verify_score
+                        for candidate, verify_score in zip(verify_boxes, verify_scores)
+                        if _iou(box, candidate) >= 0.12
+                    ]
+                    # A weak YuNet overlap is not enough to validate a weak
+                    # SCRFD candidate. Both models have the same false tail
+                    # on vehicle windows, so require a reasonably confident
+                    # second-model score before accepting the low candidate.
+                    try:
+                        confirm_score = max(
+                            0.25,
+                            min(0.90, float(os.environ.get("FACE_MOSAIC_YUNET_CONFIRM_SCORE", "0.45"))),
+                        )
+                    except ValueError:
+                        confirm_score = 0.45
+                    confirmed = any(value >= confirm_score for value in matching_scores)
                     if large_box and not confirmed:
                         continue
+                    area = box[2] * box[3]
+                    touches_edge = (
+                        box[0] <= 1 or box[1] <= 1
+                        or box[0] + box[2] >= width - 1
+                        or box[1] + box[3] >= height - 1
+                    )
+                    body_context = (
+                        self._low_face_has_person_context(frame, box)
+                        if score < 0.45 and not confirmed and not touches_edge
+                        else False
+                    )
+                    # SCRFD's low-confidence tail is particularly prone to
+                    # hallucinating faces on cars, windows and billboards.
+                    # A candidate below this threshold must be confirmed by a
+                    # second detector or by a body context. This keeps the
+                    # default privacy mask conservative on negative scenes,
+                    # while an explicit opt-in remains available for users
+                    # who prefer maximum recall on very distant faces.
+                    allow_unconfirmed_low = os.environ.get(
+                        "FACE_MOSAIC_ALLOW_UNCONFIRMED_LOW_FACES", "0"
+                    ).lower() in {"1", "true", "yes"}
+                    weak_without_confirmation = score < 0.60 and not confirmed and not body_context
+                    if weak_without_confirmation and not scene_person_context and not scene_strong_face and not allow_unconfirmed_low:
+                        continue
+                    ambiguous = score < 0.45 and area >= 500 and not confirmed and not touches_edge and not body_context
+                    if ambiguous:
+                        hits = 1
+                        for item in self._pending_low_faces:
+                            previous_box = item.get("box")
+                            if previous_box is not None and _boxes_match(previous_box, box, 0.10):
+                                hits = int(item.get("hits", 1)) + 1
+                                break
+                        next_pending.append({"box": box, "hits": hits, "last_frame": self._frame_index})
+                        if self._frame_index > 0 and hits < 2:
+                            continue
                     verified.append((box, points, score))
+                self._pending_low_faces = next_pending
                 boxes = [item[0] for item in verified]
                 landmarks = [item[1] for item in verified]
                 scores = [item[2] for item in verified]
@@ -464,17 +608,55 @@ class MosaicProcessor:
             # smaller pass catches distant faces that disappear after a video
             # resize. Only non-overlapping, reasonably confident boxes from
             # the second pass are added, which keeps false positives bounded.
-            boxes, landmarks, scores = self._run_yunet(frame, 1280, 0.55)
+            boxes, landmarks, scores = self._run_yunet(frame, 1280, 0.45)
+            filtered = []
+            allow_unconfirmed_low = os.environ.get(
+                "FACE_MOSAIC_ALLOW_UNCONFIRMED_LOW_FACES", "0"
+            ).lower() in {"1", "true", "yes"}
+            scene_person_context = any(
+                score < 0.70 and self._low_face_has_person_context(frame, box)
+                for box, score in zip(boxes, scores)
+            )
+            for box, points, score in zip(boxes, landmarks, scores):
+                # YuNet's low-score tail can fire on distant signs and
+                # building texture when SCRFD has no supporting candidate.
+                # Keep a low-score standalone box only when the eye-region
+                # patch has plausible face texture. High-score boxes remain
+                # available for tiny or profile faces.
+                body_context = self._low_face_has_person_context(frame, box) if score < 0.70 else False
+                # YuNet's low-score standalone detections are also a common
+                # source of false masks on distant traffic and architecture.
+                # Keep them only with a person verifier context by default.
+                # The previous eye-texture fallback is available through the
+                # explicit opt-in for high-recall experiments.
+                if score < 0.70 and not body_context and not scene_person_context and not allow_unconfirmed_low:
+                    continue
+                filtered.append((box, points, score))
+            boxes = [item[0] for item in filtered]
+            landmarks = [item[1] for item in filtered]
+            scores = [item[2] for item in filtered]
             if high_recall:
-                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 640, 0.50)
+                extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 640, 0.45)
                 for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
                     if any(_iou(box, existing) >= 0.15 for existing in boxes):
+                        continue
+                    body_context = self._low_face_has_person_context(frame, box) if score < 0.65 else False
+                    if score < 0.65 and not body_context and not scene_person_context and not allow_unconfirmed_low:
                         continue
                     boxes.append(box)
                     landmarks.append(points)
                     scores.append(score)
             if boxes:
                 return boxes, landmarks, scores
+
+        # When a bundled DNN detector is available, an empty DNN result is a
+        # meaningful negative.  Falling through to Haar here creates a large
+        # false-positive surface on car windows, mirrors and poster faces.
+        # Haar remains available for installations where both model files are
+        # absent, which keeps the no-model fallback useful without overriding
+        # the higher-quality detector decision.
+        if self.scrfd is not None or self.yunet is not None:
+            return [], [], []
 
         # Haar remains useful as a no-model fallback and for environments
         # where OpenCV was built without FaceDetectorYN.
@@ -1037,10 +1219,14 @@ class MosaicProcessor:
                 self._eye_boxes = self._merge_eye_boxes(self._detect_eyes(frame, self._face_boxes), self._face_boxes)
         else:
             self._face_flow_ok = self._track_boxes_with_optical_flow(gray)
-        self._eye_evidence = [
-            self._eye_landmark_evidence(frame, face, self._face_landmarks[index] if index < len(self._face_landmarks) else None)
-            for index, face in enumerate(self._face_boxes)
-        ]
+        self._eye_evidence = []
+        for index, face in enumerate(self._face_boxes):
+            landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
+            evidence = self._eye_landmark_evidence(frame, face, landmarks)
+            score = self._face_scores[index] if index < len(self._face_scores) else 0.0
+            if score < 0.38 and not self._low_face_has_person_context(frame, face):
+                evidence = False
+            self._eye_evidence.append(evidence)
         self._frame_index += 1
         self._previous_gray = gray
 

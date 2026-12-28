@@ -1,17 +1,13 @@
 {
-  "schema": "face-mosaic-local-eye-audit-640-v2",
-  "video": "double_arm_640.mp4 (local stress copy, not uploaded)",
+  "schema": "face-mosaic-local-eye-audit-640-current",
+  "video": "double_arm_640.mp4 (derived locally, not uploaded)",
+  "resolution": "640x360",
   "frames": 1185,
-  "processing_fps": 9.44,
-  "faces_total": 3251,
-  "eye_regions_total": 3251,
+  "processing_fps": 7.299944121227173,
+  "faces_total": 2998,
+  "eye_regions_total": 2998,
   "frames_with_face_no_regions": 0,
   "nonempty_ratio": 1.0,
   "exceptions": 0,
-  "low_faces": 1016,
-  "low_score_with_eye_texture": 672,
-  "outside_face_iou_lt_0_10": 40,
-  "mean_iou": 0.2752,
-  "min_iou": 0.0605,
-  "unique_track_ids": 119
+  "unique_track_ids": 112
 }

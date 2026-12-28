@@ -1,0 +1,313 @@
+{
+  "schema": "face-mosaic-extended-video-audit-v1",
+  "cpu_only": true,
+  "sample_frames_per_video": 30,
+  "videos": {
+    "crosswalk_red_car": {
+      "video": "crosswalk_red_car.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 538,
+          "regions_total": 538,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 186.73,
+          "processing_fps": 5.36
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 538,
+          "regions_total": 538,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 163.32,
+          "processing_fps": 6.12
+        }
+      }
+    },
+    "pedestrians_summer_street": {
+      "video": "pedestrians_summer_street.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 902,
+          "regions_total": 902,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 193.05,
+          "processing_fps": 5.18
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 902,
+          "regions_total": 902,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 175.67,
+          "processing_fps": 5.69
+        }
+      }
+    },
+    "street_person_in_red": {
+      "video": "street_person_in_red.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 474,
+          "source_fps": 30.0,
+          "faces_total": 503,
+          "regions_total": 502,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 186.36,
+          "processing_fps": 5.37
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 474,
+          "source_fps": 30.0,
+          "faces_total": 503,
+          "regions_total": 503,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 161.69,
+          "processing_fps": 6.18
+        }
+      }
+    },
+    "yoga_warrior_pose": {
+      "video": "yoga_warrior_pose.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 374,
+          "source_fps": 30.0,
+          "faces_total": 272,
+          "regions_total": 270,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 157.82,
+          "processing_fps": 6.34
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 374,
+          "source_fps": 30.0,
+          "faces_total": 272,
+          "regions_total": 272,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 152.9,
+          "processing_fps": 6.54
+        }
+      }
+    },
+    "busy_intersection": {
+      "video": "busy_intersection.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 499,
+          "regions_total": 499,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 179.4,
+          "processing_fps": 5.57
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 499,
+          "regions_total": 499,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 180.78,
+          "processing_fps": 5.53
+        }
+      }
+    },
+    "city_traffic_dense": {
+      "video": "city_traffic_dense.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 0,
+          "regions_total": 0,
+          "frames_with_face": 0,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 183.89,
+          "processing_fps": 5.44
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 0,
+          "regions_total": 0,
+          "frames_with_face": 0,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 189.41,
+          "processing_fps": 5.28
+        }
+      }
+    },
+    "street_dogs_bikes": {
+      "video": "street_dogs_bikes.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 489,
+          "source_fps": 30.0,
+          "faces_total": 662,
+          "regions_total": 662,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 161.06,
+          "processing_fps": 6.21
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 489,
+          "source_fps": 30.0,
+          "faces_total": 662,
+          "regions_total": 662,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 155.53,
+          "processing_fps": 6.43
+        }
+      }
+    },
+    "stretching_from_above": {
+      "video": "stretching_from_above.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 293,
+          "regions_total": 288,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 135.42,
+          "processing_fps": 7.38
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 600,
+          "source_fps": 30.0,
+          "faces_total": 293,
+          "regions_total": 293,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 135.35,
+          "processing_fps": 7.39
+        }
+      }
+    },
+    "double_arm_live": {
+      "video": "双臂活体视频.mp4",
+      "frames_sampled": 30,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "source_frames": 1185,
+          "source_fps": 30.0,
+          "faces_total": 100,
+          "regions_total": 100,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 156.52,
+          "processing_fps": 6.39
+        },
+        "face": {
+          "frames": 30,
+          "source_frames": 1185,
+          "source_fps": 30.0,
+          "faces_total": 100,
+          "regions_total": 100,
+          "frames_with_face": 30,
+          "frames_with_face_no_region": 0,
+          "frames_with_region_no_face": 0,
+          "nonempty_when_face_ratio": 1.0,
+          "exceptions": 0,
+          "mean_latency_ms": 192.56,
+          "processing_fps": 5.19
+        }
+      }
+    }
+  }
+}

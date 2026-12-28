@@ -1,15 +1,20 @@
 {
   "annotation": "face_mosaic_studio\\evaluation\\manual_annotations_v1.json",
+  "modes": [
+    "eyes",
+    "face",
+    "person"
+  ],
   "totals": {
     "eyes": {
       "truth": 215,
-      "predicted": 215,
-      "matched": 208,
-      "iou_sum": 167.3585937550902,
+      "predicted": 214,
+      "matched": 207,
+      "iou_sum": 166.6426846641811,
       "frames": 24,
-      "recall": 0.9674418604651163,
-      "precision": 0.9674418604651163,
-      "mean_iou": 0.804608623822549
+      "recall": 0.9627906976744186,
+      "precision": 0.9672897196261683,
+      "mean_iou": 0.8050371239815513
     },
     "face": {
       "truth": 215,
@@ -132,13 +137,13 @@
     "yoga_warrior_pose": {
       "eyes": {
         "truth": 19,
-        "predicted": 19,
-        "matched": 16,
-        "iou_sum": 12.173422134686982,
+        "predicted": 18,
+        "matched": 15,
+        "iou_sum": 11.457513043777892,
         "frames": 6,
-        "recall": 0.8421052631578947,
-        "precision": 0.8421052631578947,
-        "mean_iou": 0.7608388834179364
+        "recall": 0.7894736842105263,
+        "precision": 0.8333333333333334,
+        "mean_iou": 0.7638342029185261
       },
       "face": {
         "truth": 19,

@@ -1,0 +1,80 @@
+{
+  "annotation": "face_mosaic_studio/evaluation/manual_annotations_v2.json",
+  "modes": [
+    "face"
+  ],
+  "totals": {
+    "face": {
+      "truth": 211,
+      "predicted": 210,
+      "matched": 210,
+      "iou_sum": 82.66661775174057,
+      "frames": 30,
+      "recall": 0.995260663507109,
+      "precision": 1.0,
+      "mean_iou": 0.39365056072257415
+    }
+  },
+  "per_video": {
+    "busy_intersection": {
+      "face": {
+        "truth": 44,
+        "predicted": 44,
+        "matched": 44,
+        "iou_sum": 17.265123202992438,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.3923891637043736
+      }
+    },
+    "city_traffic_dense": {
+      "face": {
+        "truth": 0,
+        "predicted": 0,
+        "matched": 0,
+        "iou_sum": 0.0,
+        "frames": 6,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mean_iou": 0.0
+      }
+    },
+    "street_dogs_bikes": {
+      "face": {
+        "truth": 95,
+        "predicted": 95,
+        "matched": 95,
+        "iou_sum": 37.37912295934512,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.3934644522036328
+      }
+    },
+    "stretching_from_above": {
+      "face": {
+        "truth": 59,
+        "predicted": 59,
+        "matched": 59,
+        "iou_sum": 23.313020260186708,
+        "frames": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mean_iou": 0.395135936613334
+      }
+    },
+    "double_arm_live": {
+      "face": {
+        "truth": 13,
+        "predicted": 12,
+        "matched": 12,
+        "iou_sum": 4.709351329216327,
+        "frames": 6,
+        "recall": 0.9230769230769231,
+        "precision": 1.0,
+        "mean_iou": 0.3924459441013606
+      }
+    }
+  }
+}

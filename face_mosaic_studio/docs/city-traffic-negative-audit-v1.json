@@ -1,0 +1,22 @@
+{
+  "schema": "face-mosaic-negative-city-audit-v1",
+  "video": "city_traffic_dense.mp4",
+  "source": "Pexels public sample, 1280x720 600 frames",
+  "modes": {
+    "eyes": {
+      "frames": 600,
+      "nonempty_frames": 0,
+      "regions": 0,
+      "processing_fps": 4.095123347666951,
+      "sample_regions": []
+    },
+    "face": {
+      "frames": 600,
+      "nonempty_frames": 0,
+      "regions": 0,
+      "processing_fps": 3.8023765584779974,
+      "sample_regions": []
+    }
+  },
+  "note": "No human faces are visible in this traffic-only clip. Full-frame run used the default CPU configuration."
+}

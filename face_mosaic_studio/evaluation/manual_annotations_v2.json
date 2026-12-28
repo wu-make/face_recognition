@@ -1,0 +1,2325 @@
+{
+  "schema": "face-mosaic-manual-v2",
+  "modes": [
+    "face"
+  ],
+  "annotation_source": "detector proposals followed by frame-by-frame visual review",
+  "reviewer": "Codex visual review",
+  "coordinate_space": "source pixels, x/y/w/h",
+  "videos": {
+    "busy_intersection": {
+      "path": ".tmp\\yolo-stream\\videos\\busy_intersection.mp4",
+      "frame_count": 600,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                913,
+                345,
+                21,
+                31
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1141,
+                379,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                786,
+                383,
+                20,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                887,
+                370,
+                16,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                526,
+                380,
+                11,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 120,
+          "faces": [
+            {
+              "box": [
+                984,
+                369,
+                20,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1121,
+                379,
+                21,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                39,
+                379,
+                12,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                842,
+                364,
+                12,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                332,
+                447,
+                14,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                766,
+                364,
+                14,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                439,
+                378,
+                16,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 240,
+          "faces": [
+            {
+              "box": [
+                326,
+                378,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                222,
+                378,
+                18,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                193,
+                372,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                670,
+                385,
+                13,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                264,
+                384,
+                13,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                296,
+                365,
+                15,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                715,
+                420,
+                11,
+                13
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 360,
+          "faces": [
+            {
+              "box": [
+                535,
+                379,
+                20,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                367,
+                373,
+                20,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                734,
+                378,
+                21,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                478,
+                379,
+                19,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                572,
+                379,
+                15,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                590,
+                373,
+                16,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                234,
+                388,
+                12,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                266,
+                391,
+                12,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 480,
+          "faces": [
+            {
+              "box": [
+                1128,
+                381,
+                29,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1033,
+                365,
+                29,
+                40
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1160,
+                359,
+                29,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                701,
+                367,
+                28,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                588,
+                394,
+                19,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                545,
+                384,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                421,
+                385,
+                14,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                392,
+                380,
+                12,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                169,
+                394,
+                13,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 599,
+          "faces": [
+            {
+              "box": [
+                408,
+                377,
+                16,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1042,
+                391,
+                20,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                972,
+                386,
+                24,
+                31
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                507,
+                381,
+                18,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                540,
+                413,
+                17,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                296,
+                387,
+                12,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1085,
+                362,
+                17,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                328,
+                388,
+                12,
+                15
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        }
+      ]
+    },
+    "city_traffic_dense": {
+      "path": ".tmp\\yolo-stream\\videos\\city_traffic_dense.mp4",
+      "frame_count": 600,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [],
+          "reviewed": true
+        },
+        {
+          "frame": 120,
+          "faces": [],
+          "reviewed": true
+        },
+        {
+          "frame": 240,
+          "faces": [],
+          "reviewed": true
+        },
+        {
+          "frame": 360,
+          "faces": [],
+          "reviewed": true
+        },
+        {
+          "frame": 480,
+          "faces": [],
+          "reviewed": true
+        },
+        {
+          "frame": 599,
+          "faces": [],
+          "reviewed": true
+        }
+      ]
+    },
+    "street_dogs_bikes": {
+      "path": ".tmp\\yolo-stream\\videos\\street_dogs_bikes.mp4",
+      "frame_count": 489,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                27,
+                297,
+                27,
+                34
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                487,
+                336,
+                13,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                330,
+                347,
+                20,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                333,
+                306,
+                20,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1099,
+                287,
+                18,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                712,
+                313,
+                17,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                542,
+                320,
+                15,
+                19
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                638,
+                322,
+                16,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                163,
+                362,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                801,
+                315,
+                16,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                250,
+                384,
+                16,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                101,
+                306,
+                19,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                236,
+                327,
+                15,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                999,
+                372,
+                14,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                937,
+                317,
+                13,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                88,
+                334,
+                21,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                391,
+                340,
+                13,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 100,
+          "faces": [
+            {
+              "box": [
+                812,
+                305,
+                15,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                534,
+                323,
+                14,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                723,
+                314,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                91,
+                307,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                469,
+                345,
+                22,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                167,
+                358,
+                16,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1102,
+                283,
+                20,
+                28
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                320,
+                294,
+                20,
+                31
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                236,
+                323,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                639,
+                319,
+                17,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                337,
+                300,
+                19,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                497,
+                331,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1001,
+                372,
+                13,
+                16
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                58,
+                268,
+                14,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                39,
+                297,
+                18,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                714,
+                308,
+                16,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                365,
+                322,
+                17,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 200,
+          "faces": [
+            {
+              "box": [
+                758,
+                343,
+                21,
+                28
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1106,
+                280,
+                20,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                339,
+                304,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                823,
+                305,
+                17,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                638,
+                316,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                533,
+                316,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                137,
+                313,
+                18,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                712,
+                293,
+                21,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1000,
+                370,
+                14,
+                19
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                746,
+                308,
+                15,
+                19
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                241,
+                319,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                446,
+                308,
+                15,
+                19
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                727,
+                327,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                58,
+                270,
+                13,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 300,
+          "faces": [
+            {
+              "box": [
+                1049,
+                377,
+                24,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1111,
+                282,
+                19,
+                28
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                825,
+                304,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1055,
+                340,
+                24,
+                31
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                661,
+                312,
+                17,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                331,
+                304,
+                21,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                118,
+                304,
+                19,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                748,
+                307,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                574,
+                313,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                947,
+                294,
+                18,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1006,
+                322,
+                18,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                58,
+                269,
+                14,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                261,
+                322,
+                15,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                38,
+                296,
+                18,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 400,
+          "faces": [
+            {
+              "box": [
+                116,
+                300,
+                18,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                789,
+                305,
+                18,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                947,
+                296,
+                21,
+                30
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                336,
+                303,
+                20,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                589,
+                315,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                862,
+                299,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                653,
+                318,
+                17,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1127,
+                286,
+                18,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                267,
+                333,
+                17,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                563,
+                323,
+                15,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1218,
+                287,
+                21,
+                30
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1025,
+                329,
+                20,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                39,
+                295,
+                18,
+                26
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                57,
+                268,
+                14,
+                19
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1211,
+                293,
+                21,
+                30
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 488,
+          "faces": [
+            {
+              "box": [
+                727,
+                302,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1154,
+                334,
+                23,
+                29
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                598,
+                303,
+                18,
+                23
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                892,
+                299,
+                19,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                939,
+                289,
+                23,
+                32
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1131,
+                288,
+                19,
+                24
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                818,
+                303,
+                18,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                118,
+                299,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                270,
+                316,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1127,
+                385,
+                17,
+                22
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                649,
+                352,
+                15,
+                18
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1009,
+                326,
+                23,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1213,
+                285,
+                21,
+                30
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                371,
+                336,
+                19,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                683,
+                345,
+                13,
+                17
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                57,
+                268,
+                16,
+                20
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                180,
+                353,
+                17,
+                21
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                39,
+                294,
+                18,
+                25
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        }
+      ]
+    },
+    "stretching_from_above": {
+      "path": ".tmp\\yolo-stream\\videos\\stretching_from_above.mp4",
+      "frame_count": 600,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                395,
+                159,
+                34,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                966,
+                19,
+                31,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                585,
+                385,
+                47,
+                54
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                773,
+                153,
+                32,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                636,
+                9,
+                27,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                264,
+                18,
+                28,
+                31
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                45,
+                159,
+                40,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1204,
+                140,
+                39,
+                44
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                134,
+                416,
+                58,
+                59
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1029,
+                366,
+                46,
+                45
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 120,
+          "faces": [
+            {
+              "box": [
+                598,
+                383,
+                42,
+                52
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                971,
+                17,
+                31,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                394,
+                156,
+                31,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                270,
+                7,
+                32,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1039,
+                352,
+                45,
+                50
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                636,
+                7,
+                27,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                154,
+                403,
+                49,
+                45
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1207,
+                137,
+                44,
+                45
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                768,
+                146,
+                33,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                60,
+                153,
+                32,
+                34
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 240,
+          "faces": [
+            {
+              "box": [
+                388,
+                158,
+                34,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                638,
+                6,
+                28,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                962,
+                13,
+                31,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                588,
+                379,
+                42,
+                54
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                142,
+                401,
+                50,
+                46
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                261,
+                10,
+                29,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                773,
+                148,
+                31,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1023,
+                346,
+                44,
+                46
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1206,
+                134,
+                37,
+                45
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                41,
+                154,
+                34,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 360,
+          "faces": [
+            {
+              "box": [
+                961,
+                16,
+                31,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                134,
+                399,
+                50,
+                48
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                393,
+                154,
+                32,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                633,
+                4,
+                29,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                770,
+                141,
+                31,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                261,
+                13,
+                27,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                587,
+                377,
+                41,
+                51
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1204,
+                137,
+                37,
+                41
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                42,
+                157,
+                38,
+                34
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1009,
+                384,
+                51,
+                51
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 480,
+          "faces": [
+            {
+              "box": [
+                965,
+                19,
+                31,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                262,
+                19,
+                30,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                632,
+                11,
+                27,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                387,
+                172,
+                32,
+                33
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                585,
+                409,
+                39,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                127,
+                420,
+                51,
+                41
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                771,
+                164,
+                38,
+                44
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                50,
+                162,
+                36,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1197,
+                151,
+                37,
+                42
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 599,
+          "faces": [
+            {
+              "box": [
+                966,
+                18,
+                31,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                588,
+                389,
+                41,
+                56
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                391,
+                165,
+                32,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                765,
+                152,
+                33,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                633,
+                4,
+                27,
+                27
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                262,
+                15,
+                30,
+                34
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1206,
+                140,
+                33,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                131,
+                419,
+                56,
+                55
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1032,
+                366,
+                43,
+                52
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                35,
+                166,
+                34,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        }
+      ]
+    },
+    "double_arm_live": {
+      "path": "双臂活体视频.mp4 (local, not uploaded)",
+      "frame_count": 1185,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                1213,
+                146,
+                43,
+                70
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                749,
+                182,
+                37,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1092,
+                158,
+                30,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 200,
+          "faces": [
+            {
+              "box": [
+                1143,
+                156,
+                51,
+                73
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 400,
+          "faces": [
+            {
+              "box": [
+                1091,
+                159,
+                29,
+                32
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 600,
+          "faces": [
+            {
+              "box": [
+                1158,
+                137,
+                55,
+                81
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                746,
+                175,
+                29,
+                37
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                534,
+                103,
+                51,
+                48
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                441,
+                222,
+                47,
+                47
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1090,
+                158,
+                30,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 800,
+          "faces": [
+            {
+              "box": [
+                1132,
+                146,
+                36,
+                67
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1085,
+                154,
+                40,
+                51
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        },
+        {
+          "frame": 1000,
+          "faces": [
+            {
+              "box": [
+                1112,
+                155,
+                46,
+                72
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "reviewed": true
+        }
+      ]
+    }
+  }
+}

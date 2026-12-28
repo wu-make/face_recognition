@@ -49,16 +49,18 @@ def _match(predicted: list[tuple[int, int, int, int]], truth: list[tuple[int, in
 
 def evaluate(annotation_path: Path) -> dict:
     annotations = json.loads(annotation_path.read_text(encoding="utf-8"))
+    requested_modes = annotations.get("modes")
+    modes = [EffectMode(value) for value in requested_modes] if requested_modes else list(EffectMode)
     totals = {
         mode.value: {"truth": 0, "predicted": 0, "matched": 0, "iou_sum": 0.0, "frames": 0}
-        for mode in EffectMode
+        for mode in modes
     }
     per_video: dict[str, dict] = {}
     for name, video in annotations["videos"].items():
         selected = {int(item["frame"]): item for item in video["frames"]}
         last_selected = max(selected) if selected else -1
-        row = {mode.value: {"truth": 0, "predicted": 0, "matched": 0, "iou_sum": 0.0} for mode in EffectMode}
-        for mode in EffectMode:
+        row = {mode.value: {"truth": 0, "predicted": 0, "matched": 0, "iou_sum": 0.0} for mode in modes}
+        for mode in modes:
             capture = cv2.VideoCapture(video["path"])
             if not capture.isOpened():
                 raise RuntimeError(f"cannot open {video['path']}")
@@ -96,7 +98,7 @@ def evaluate(annotation_path: Path) -> dict:
             values["recall"] = values["matched"] / values["truth"] if values["truth"] else 0.0
             values["precision"] = values["matched"] / values["predicted"] if values["predicted"] else 0.0
             values["mean_iou"] = values["iou_sum"] / values["matched"] if values["matched"] else 0.0
-    return {"annotation": str(annotation_path), "totals": totals, "per_video": per_video}
+    return {"annotation": str(annotation_path), "modes": [mode.value for mode in modes], "totals": totals, "per_video": per_video}
 
 
 def main() -> None:
