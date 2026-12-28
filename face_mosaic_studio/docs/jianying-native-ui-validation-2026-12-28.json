@@ -48,10 +48,10 @@
       ],
       "drag": "pass",
       "scale": "pass",
-      "delete": "pass",
+      "delete": "partial",
       "undo": "pass",
       "export": "not_run",
-      "note": "Both visible overlays tested in Jianying. Final state restored from original backup."
+      "note": "face-9 drag/scale/delete/undo passed. face-8 drag/scale/undo passed; delete was blocked by Windows lock screen."
     }
   ],
   "import_smoke": [
@@ -130,6 +130,7 @@
   "pending_native": [
     "FMS_busy_intersection_20261228",
     "FMS_city_traffic_dense_20261228",
-    "FMS_crosswalk_red_car_20261228"
+    "FMS_crosswalk_red_car_20261228",
+    "FMS_stretching_from_above_20261228 face-8 delete"
   ]
 }

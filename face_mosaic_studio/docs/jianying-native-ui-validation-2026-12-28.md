@@ -38,6 +38,7 @@ A canvas corner handle can select the unlocked original video when an overlay ov
 
 ## Additional audit notes
 
-A second native pass reached `FMS_stretching_from_above_20261228` and exercised both visible overlays (`face-9.mov` and `face-8.mov`). Each overlay was selected from its own timeline row after locking `original.mp4`. Drag changed only the selected overlay position. The scale slider changed the selected scale and Ctrl+Z restored the prior scale. Delete removed only the selected row and Ctrl+Z restored it. The second overlay's position history is sensitive to repeated undo steps in Jianying, so the final project was restored from the original draft backup before any release artifact was considered.
+A second native pass reached `FMS_stretching_from_above_20261228` and exercised both visible overlays (`face-9.mov` and `face-8.mov`). Each overlay was selected from its own timeline row after locking `original.mp4`. Drag changed only the selected overlay position. The scale slider changed the selected scale and Ctrl+Z restored the prior scale. For `face-9`, delete and Ctrl+Z were also confirmed. The second overlay (`face-8`) had drag, scale and undo confirmed, but its delete action was blocked when Windows entered the lock screen. The final project was restored from the original draft backup before any release artifact was considered.
 
 The remaining three projects are structurally present in the local Jianying draft store. The generated timelines contain 33 overlays for `FMS_busy_intersection_20261228`, 23 overlays for `FMS_crosswalk_red_car_20261228`, and 10 overlays for `FMS_stretching_from_above_20261228`. Native UI completion for the remaining projects still requires an unlocked desktop session.
+
