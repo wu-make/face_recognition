@@ -82,3 +82,11 @@ python evaluation/run_effect_regression.py
 九段真实视频的 540 个模式样本回归见 [docs/extended-video-audit-v1.md](docs/extended-video-audit-v1.md)。
 
 车辆和建筑反光的 600 帧全片负样本回归见 [docs/city-traffic-negative-audit-v1.md](docs/city-traffic-negative-audit-v1.md)。
+
+新版 EXE 的后台九段视频拖动、导出和草稿审计见 [docs/exe-9-video-preview-audit-v1.md](docs/exe-9-video-preview-audit-v1.md)、[docs/exe-9-video-export-audit-v1.md](docs/exe-9-video-export-audit-v1.md) 和 [docs/exe-9-video-draft-audit-v1.md](docs/exe-9-video-draft-audit-v1.md)。无需打开主窗口即可做基本检查，例如
+
+```powershell
+FaceMosaicStudio.exe --headless-preview input.mp4 --seek-frames 0,120,240
+FaceMosaicStudio.exe --headless-export input.mp4 output.mp4 --frames 60
+FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
+```
