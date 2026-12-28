@@ -180,13 +180,22 @@ class PreviewWorker(threading.Thread):
 
 
 class ExportWorker(threading.Thread):
-    def __init__(self, source_path: str, output_path: str, output_queue: queue.Queue, stop_event: threading.Event, config: ProcessingConfig):
+    def __init__(
+        self,
+        source_path: str,
+        output_path: str,
+        output_queue: queue.Queue,
+        stop_event: threading.Event,
+        config: ProcessingConfig,
+        max_frames: int = 0,
+    ):
         super().__init__(daemon=True)
         self.source_path = source_path
         self.output_path = output_path
         self.output_queue = output_queue
         self.stop_event = stop_event
         self.config = config
+        self.max_frames = max(0, int(max_frames))
         self.processor = MosaicProcessor()
 
     def _progress(self, value: ExportProgress) -> None:
@@ -227,7 +236,8 @@ class ExportWorker(threading.Thread):
             self._progress(ExportProgress(0, 0, error="无法打开源视频"))
             return
         fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
-        total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+        source_total = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
+        total = min(source_total, self.max_frames) if self.max_frames else source_total
         width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         # Prefer broadly supported OpenCV codecs and fall back when a local
@@ -240,7 +250,7 @@ class ExportWorker(threading.Thread):
             return
         written = 0
         try:
-            while not self.stop_event.is_set():
+            while not self.stop_event.is_set() and (not total or written < total):
                 ok, frame = capture.read()
                 if not ok:
                     break
@@ -796,6 +806,104 @@ class FaceMosaicStudio(tk.Tk):
         self.destroy()
 
 
+def _run_headless_command() -> int | None:
+    """Run a small EXE-level smoke command without opening the Tk window.
+
+    This is used by automated release checks and is also convenient on a
+    machine where the desktop should remain untouched. The normal double
+    click path still opens the full UI when no headless flag is supplied.
+    """
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--headless-export", nargs=2, metavar=("INPUT", "OUTPUT"))
+    parser.add_argument("--headless-draft", nargs=2, metavar=("INPUT", "OUTPUT"))
+    parser.add_argument("--headless-preview")
+    parser.add_argument("--seek-frames", default="0,30,60")
+    parser.add_argument("--mode", choices=[mode.value for mode in EffectMode], default=EffectMode.FACE.value)
+    parser.add_argument("--frames", type=int, default=0)
+    parser.add_argument("--report")
+    args, _unknown = parser.parse_known_args()
+    if not (args.headless_export or args.headless_draft or args.headless_preview):
+        return None
+
+    config = ProcessingConfig(mode=EffectMode(args.mode), detection_interval=1, high_recall=True)
+    result: dict[str, object] = {"mode": args.mode}
+    if args.headless_preview:
+        packets: queue.Queue[PreviewPacket] = queue.Queue(maxsize=64)
+        stop_event = threading.Event()
+        pause_event = threading.Event()
+        pause_event.set()
+        worker = PreviewWorker(
+            args.headless_preview,
+            packets,
+            stop_event,
+            pause_event,
+            lambda: config,
+            lambda: 1.0,
+        )
+        requested = []
+        try:
+            requested = [max(0, int(value.strip())) for value in args.seek_frames.split(",") if value.strip()]
+            worker.start()
+            for frame_index in requested:
+                worker.request_seek(frame_index)
+            received: list[int] = []
+            deadline = time.monotonic() + max(10.0, 2.0 * len(requested))
+            while time.monotonic() < deadline and len(received) < len(requested):
+                try:
+                    packet = packets.get(timeout=0.25)
+                except queue.Empty:
+                    continue
+                if packet.index >= 0:
+                    received.append(int(packet.index))
+            result.update({"requested_frames": requested, "received_frames": received, "drag_followed": received == requested})
+        finally:
+            stop_event.set()
+            worker.join(timeout=5.0)
+    else:
+        input_path, output_path = args.headless_export or args.headless_draft
+        progress_queue: queue.Queue = queue.Queue(maxsize=128)
+        stop_event = threading.Event()
+        if args.headless_export:
+            worker = ExportWorker(input_path, output_path, progress_queue, stop_event, config, max_frames=args.frames)
+        else:
+            worker = DraftExportWorker(input_path, output_path, progress_queue, stop_event, config, max_frames=args.frames)
+        started = time.perf_counter()
+        worker.start()
+        worker.join(timeout=3600.0)
+        updates = []
+        while True:
+            try:
+                updates.append(progress_queue.get_nowait())
+            except queue.Empty:
+                break
+        terminal = updates[-1].__dict__ if updates else {}
+        result.update(
+            {
+                "input": input_path,
+                "output": output_path,
+                "worker_finished": not worker.is_alive(),
+                "terminal": terminal,
+                "exists": Path(output_path).exists(),
+                "elapsed_seconds": round(time.perf_counter() - started, 3),
+            }
+        )
+    payload = json.dumps(result, ensure_ascii=False, indent=2)
+    if args.report:
+        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.report).write_text(payload + "\n", encoding="utf-8")
+    print(payload)
+    if args.headless_preview:
+        return 0 if result.get("drag_followed") else 1
+    return 0 if result.get("worker_finished") and result.get("terminal", {}).get("done") and result.get("exists") else 1
+
+
 if __name__ == "__main__":
-    FaceMosaicStudio().mainloop()
+    headless_result = _run_headless_command()
+    if headless_result is None:
+        FaceMosaicStudio().mainloop()
+    else:
+        raise SystemExit(headless_result)
 

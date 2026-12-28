@@ -1,0 +1,136 @@
+{
+  "schema": "face-mosaic-exe-9-video-export-audit-v1",
+  "executable": "FaceMosaicStudio.exe",
+  "videos": [
+    {
+      "video": "busy_intersection",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "city_traffic_dense",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "crosswalk_red_car",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "double_arm_live",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "pedestrians_summer_street",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "street_dogs_bikes",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "street_person_in_red",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "stretching_from_above",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    },
+    {
+      "video": "yoga_warrior_pose",
+      "format": "mp4",
+      "worker_finished": true,
+      "done": true,
+      "exists": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true,
+      "error": ""
+    }
+  ],
+  "container_tests": [
+    {
+      "format": "mp4",
+      "exists": true,
+      "bytes": 2128782,
+      "opened": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true
+    },
+    {
+      "format": "avi",
+      "exists": true,
+      "bytes": 2135002,
+      "opened": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true
+    },
+    {
+      "format": "mkv",
+      "exists": true,
+      "bytes": 2128815,
+      "opened": true,
+      "frames": 60,
+      "first_frame": true,
+      "last_frame": true
+    }
+  ],
+  "all_mp4_pass": true,
+  "all_container_pass": true
+}

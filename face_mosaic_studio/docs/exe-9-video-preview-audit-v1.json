@@ -1,0 +1,170 @@
+{
+  "schema": "face-mosaic-exe-9-video-preview-audit-v1",
+  "executable": "FaceMosaicStudio.exe",
+  "videos": [
+    {
+      "video": "busy_intersection",
+      "requested_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "received_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "city_traffic_dense",
+      "requested_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "received_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "crosswalk_red_car",
+      "requested_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "received_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "double_arm_live",
+      "requested_frames": [
+        0,
+        200,
+        400,
+        800,
+        1184
+      ],
+      "received_frames": [
+        0,
+        200,
+        400,
+        800,
+        1184
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "pedestrians_summer_street",
+      "requested_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "received_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "street_dogs_bikes",
+      "requested_frames": [
+        0,
+        122,
+        244,
+        366,
+        488
+      ],
+      "received_frames": [
+        0,
+        122,
+        244,
+        366,
+        488
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "street_person_in_red",
+      "requested_frames": [
+        0,
+        118,
+        236,
+        354,
+        473
+      ],
+      "received_frames": [
+        0,
+        118,
+        236,
+        354,
+        473
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "stretching_from_above",
+      "requested_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "received_frames": [
+        0,
+        149,
+        299,
+        449,
+        599
+      ],
+      "drag_followed": true
+    },
+    {
+      "video": "yoga_warrior_pose",
+      "requested_frames": [
+        0,
+        93,
+        186,
+        279,
+        373
+      ],
+      "received_frames": [
+        0,
+        93,
+        186,
+        279,
+        373
+      ],
+      "drag_followed": true
+    }
+  ],
+  "all_drag_followed": true,
+  "notes": "Headless EXE smoke path used valid frame positions from each source video. No desktop window was shown."
+}
