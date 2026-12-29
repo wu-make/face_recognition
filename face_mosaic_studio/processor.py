@@ -122,8 +122,8 @@ def _eye_bar_polygon(face: Sequence[int], landmarks: np.ndarray) -> np.ndarray:
     distance = max(1.0, float(np.linalg.norm(direction)))
     angle = float(np.degrees(np.arctan2(direction[1], direction[0])))
     face_width = max(1.0, w)
-    bar_width = min(face_width * 0.92, max(distance * 1.75, face_width * 0.50))
-    bar_height = max(4.0, min(h * 0.22, face_width * 0.20))
+    bar_width = min(face_width * 0.88, max(distance * 1.35, face_width * 0.45))
+    bar_height = max(4.0, min(h * 0.16, face_width * 0.16))
     rectangle = ((float(centre[0]), float(centre[1])), (bar_width, bar_height), angle)
     return cv2.boxPoints(rectangle).astype(np.int32)
 
@@ -500,6 +500,126 @@ class MosaicProcessor:
                 return True
         return False
 
+    @staticmethod
+    def _merge_split_face_candidates(
+        boxes: Sequence[tuple[int, int, int, int]],
+        landmarks: Sequence[np.ndarray | None],
+        scores: Sequence[float],
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
+        """Merge two low-score boxes that are visibly halves of one close-up face.
+
+        Stylised eye videos can make YuNet return one box per eye.  Treating
+        those boxes independently either drops both at the confidence gate or
+        draws two unrelated eye bars.  A merge requires substantial horizontal
+        overlap, almost identical vertical extent, plausible five-point
+        geometry, and low-to-medium scores. Adjacent people with a real gap or
+        high-confidence independent detections remain separate.
+        """
+        if len(boxes) < 2:
+            return list(boxes), list(landmarks), list(scores)
+        used: set[int] = set()
+        merged: list[tuple[tuple[int, int, int, int], np.ndarray | None, float]] = []
+        for index, box in enumerate(boxes):
+            if index in used:
+                continue
+            match: int | None = None
+            best_overlap = 0.0
+            x, y, w, h = box
+            for other_index in range(index + 1, len(boxes)):
+                if other_index in used:
+                    continue
+                other = boxes[other_index]
+                ox, oy, ow, oh = other
+                if max(float(scores[index]), float(scores[other_index])) >= 0.78:
+                    continue
+                vertical_overlap = max(0, min(y + h, oy + oh) - max(y, oy))
+                vertical_ratio = vertical_overlap / max(1.0, min(h, oh))
+                horizontal_overlap = max(0, min(x + w, ox + ow) - max(x, ox))
+                horizontal_ratio = horizontal_overlap / max(1.0, min(w, ow))
+                height_ratio = min(h, oh) / max(1.0, max(h, oh))
+                if vertical_ratio < 0.70 or horizontal_ratio < 0.10 or height_ratio < 0.60:
+                    continue
+                first_points = landmarks[index]
+                second_points = landmarks[other_index]
+                if not MosaicProcessor._landmarks_are_plausible(box, first_points):
+                    continue
+                if not MosaicProcessor._landmarks_are_plausible(other, second_points):
+                    continue
+                union_left = min(x, ox)
+                union_top = min(y, oy)
+                union_right = max(x + w, ox + ow)
+                union_bottom = max(y + h, oy + oh)
+                union_width = union_right - union_left
+                union_height = union_bottom - union_top
+                if union_width < 1.45 * max(w, ow) or union_height > 1.30 * max(h, oh):
+                    continue
+                if horizontal_ratio > best_overlap:
+                    match = other_index
+                    best_overlap = horizontal_ratio
+            if match is None:
+                merged.append((box, landmarks[index] if index < len(landmarks) else None, float(scores[index])))
+                continue
+            used.add(index)
+            used.add(match)
+            other = boxes[match]
+            union_left = min(box[0], other[0])
+            union_top = min(box[1], other[1])
+            union_right = max(box[0] + box[2], other[0] + other[2])
+            union_bottom = max(box[1] + box[3], other[1] + other[3])
+            union = (union_left, union_top, union_right - union_left, union_bottom - union_top)
+            points = []
+            for item in (landmarks[index] if index < len(landmarks) else None, landmarks[match] if match < len(landmarks) else None):
+                if item is not None and len(item) >= 2:
+                    points.extend(np.asarray(item[:2], dtype=np.float32).tolist())
+            if len(points) >= 2:
+                left = min(points, key=lambda point: point[0])
+                right = max(points, key=lambda point: point[0])
+                middle = [(left[0] + right[0]) / 2.0, (left[1] + right[1]) / 2.0]
+                combined_landmarks = np.asarray(
+                    [left, right, middle, [left[0], union_top + union[3] * 0.56], [right[0], union_top + union[3] * 0.56]],
+                    dtype=np.float32,
+                )
+            else:
+                combined_landmarks = None
+            merged.append((union, combined_landmarks, max(float(scores[index]), float(scores[match]))))
+        for index, box in enumerate(boxes):
+            if index in used:
+                continue
+            merged.append((box, landmarks[index] if index < len(landmarks) else None, float(scores[index])))
+        return [item[0] for item in merged], [item[1] for item in merged], [item[2] for item in merged]
+
+    @staticmethod
+    def _deduplicate_face_candidates(
+        boxes: Sequence[tuple[int, int, int, int]],
+        landmarks: Sequence[np.ndarray | None],
+        scores: Sequence[float],
+    ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
+        """Remove overlapping duplicate detector outputs before tracking."""
+        order = sorted(range(len(boxes)), key=lambda index: float(scores[index]), reverse=True)
+        kept: list[int] = []
+        for index in order:
+            box = boxes[index]
+            duplicate = False
+            for other_index in kept:
+                other = boxes[other_index]
+                overlap = _iou(box, other)
+                cx = box[0] + box[2] / 2.0
+                cy = box[1] + box[3] / 2.0
+                ox = other[0] + other[2] / 2.0
+                oy = other[1] + other[3] / 2.0
+                scale = max(1.0, min(max(box[2], box[3]), max(other[2], other[3])))
+                if overlap >= 0.12 and float(np.hypot(cx - ox, cy - oy)) <= 0.80 * scale:
+                    duplicate = True
+                    break
+            if not duplicate:
+                kept.append(index)
+        kept.sort()
+        return (
+            [boxes[index] for index in kept],
+            [landmarks[index] if index < len(landmarks) else None for index in kept],
+            [float(scores[index]) for index in kept],
+        )
+
     def _detect_faces(
         self, frame: np.ndarray, high_recall: bool = True
     ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
@@ -686,13 +806,17 @@ class MosaicProcessor:
                     except cv2.error:
                         pass
             if boxes:
-                return boxes, landmarks, scores
+                return self._deduplicate_face_candidates(boxes, landmarks, scores)
         if self.yunet is not None:
             # The full-resolution pass handles ordinary faces. A second,
             # smaller pass catches distant faces that disappear after a video
             # resize. Only non-overlapping, reasonably confident boxes from
             # the second pass are added, which keeps false positives bounded.
-            boxes, landmarks, scores = self._run_yunet(frame, 1280, 0.45)
+            # Keep the low-score tail for the split-close-up merge below. The
+            # later geometry and eye-evidence gates still reject standalone
+            # reflections and equipment.
+            boxes, landmarks, scores = self._run_yunet(frame, 1280, 0.25)
+            boxes, landmarks, scores = self._merge_split_face_candidates(boxes, landmarks, scores)
             filtered = []
             allow_unconfirmed_low = os.environ.get(
                 "FACE_MOSAIC_ALLOW_UNCONFIRMED_LOW_FACES", "0"
@@ -710,6 +834,17 @@ class MosaicProcessor:
                 # available for tiny or profile faces.
                 body_context = self._low_face_has_person_context(frame, box) if score < 0.70 else False
                 has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
+                eye_distance = (
+                    float(np.linalg.norm(points[1] - points[0]))
+                    if points is not None and len(points) >= 2
+                    else 0.0
+                )
+                split_eye_geometry = eye_distance >= 0.55 * max(1, box[2])
+                landmark_eye_evidence = (
+                    split_eye_geometry
+                    and self._landmarks_are_plausible(box, points)
+                    and self._eye_landmark_evidence(frame, box, points)
+                )
                 # YuNet's low-score standalone detections are also a common
                 # source of false masks on distant traffic and architecture.
                 # Keep them only with a person verifier context by default.
@@ -733,6 +868,7 @@ class MosaicProcessor:
                     and not scene_person_context
                     and not edge_face_exception
                     and not has_eye_pair
+                    and not landmark_eye_evidence
                     and not allow_unconfirmed_low
                 ):
                     continue
@@ -741,6 +877,7 @@ class MosaicProcessor:
                     and not body_context
                     and not edge_face_exception
                     and not has_eye_pair
+                    and not landmark_eye_evidence
                     and score < 0.90
                     and not allow_unconfirmed_low
                 ):
@@ -757,6 +894,17 @@ class MosaicProcessor:
                         continue
                     body_context = self._low_face_has_person_context(frame, box) if score < 0.65 else False
                     has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
+                    eye_distance = (
+                        float(np.linalg.norm(points[1] - points[0]))
+                        if points is not None and len(points) >= 2
+                        else 0.0
+                    )
+                    split_eye_geometry = eye_distance >= 0.55 * max(1, box[2])
+                    landmark_eye_evidence = (
+                        split_eye_geometry
+                        and self._landmarks_are_plausible(box, points)
+                        and self._eye_landmark_evidence(frame, box, points)
+                    )
                     area = box[2] * box[3]
                     touches_edge = (
                         box[0] <= edge_margin_x or box[1] <= edge_margin_y
@@ -775,6 +923,7 @@ class MosaicProcessor:
                         and not scene_person_context
                         and not edge_face_exception
                         and not has_eye_pair
+                        and not landmark_eye_evidence
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -783,6 +932,7 @@ class MosaicProcessor:
                         and not body_context
                         and not edge_face_exception
                         and not has_eye_pair
+                        and not landmark_eye_evidence
                         and score < 0.90
                         and not allow_unconfirmed_low
                     ):
@@ -791,7 +941,7 @@ class MosaicProcessor:
                     landmarks.append(points)
                     scores.append(score)
             if boxes:
-                return boxes, landmarks, scores
+                return self._deduplicate_face_candidates(boxes, landmarks, scores)
 
         # When a bundled DNN detector is available, an empty DNN result is a
         # meaningful negative.  Falling through to Haar here creates a large
@@ -1242,7 +1392,7 @@ class MosaicProcessor:
                 continue
             dark_ratio = float((patch < 80).mean())
             variance = float(patch.var())
-            if dark_ratio >= 0.08 or (dark_ratio >= 0.02 and variance >= 180.0):
+            if (dark_ratio >= 0.08 and variance >= 90.0) or (dark_ratio >= 0.02 and variance >= 180.0):
                 return True
         return False
 

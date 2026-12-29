@@ -1,18 +1,17 @@
 {
   "date": "2026-12-29",
   "package": {
-    "exe_sha256": "87b98ea9922bee4def7af71a436de9e6073e95c76bcf9f4f7fe962790db88da0",
-    "zip_sha256": "c724161d9676ddb487c45fb503abbc317cd9269df5e05852d8012c1d9072911c",
-    "zip_size_bytes": 77182060,
+    "exe_sha256": "232a7d6bd9b9652a125e4fa796dddc5afe87371ea5b794a554aeb680e41c1330",
+    "zip_sha256": "462cd7d318feeed2eea25a918720182458d6cba146c64bae4a461463f0b95746",
+    "zip_size_bytes": 77186873,
     "download_source": "GitHub main raw release parts",
-    "remote_reassembled_sha256": "c724161d9676ddb487c45fb503abbc317cd9269df5e05852d8012c1d9072911c"
+    "remote_reassembled_sha256": "462cd7d318feeed2eea25a918720182458d6cba146c64bae4a461463f0b95746"
   },
   "preview": [
     {
-      "name": "pig_face",
+      "name": "pig",
       "mode": "face",
       "returncode": 0,
-      "elapsed_seconds": 14.5,
       "requested_frames": [
         0,
         30,
@@ -26,10 +25,9 @@
       "drag_followed": true
     },
     {
-      "name": "eyes_eyes",
+      "name": "eyes",
       "mode": "eyes",
       "returncode": 0,
-      "elapsed_seconds": 13.69,
       "requested_frames": [
         0,
         30,
@@ -43,10 +41,9 @@
       "drag_followed": true
     },
     {
-      "name": "dual_eyes",
+      "name": "dual",
       "mode": "eyes",
       "returncode": 0,
-      "elapsed_seconds": 12.94,
       "requested_frames": [
         0,
         30,
@@ -60,10 +57,9 @@
       "drag_followed": true
     },
     {
-      "name": "lap_face",
+      "name": "lap",
       "mode": "face",
       "returncode": 0,
-      "elapsed_seconds": 14.07,
       "requested_frames": [
         0,
         30,
@@ -77,10 +73,9 @@
       "drag_followed": true
     },
     {
-      "name": "system_person",
+      "name": "system",
       "mode": "person",
       "returncode": 0,
-      "elapsed_seconds": 14.15,
       "requested_frames": [
         0,
         30,
@@ -96,157 +91,64 @@
   ],
   "exports": [
     {
-      "name": "pig",
+      "name": "pig_export",
       "returncode": 0,
       "written": 60,
       "total": 60,
       "done": true,
-      "output_size": 324850,
-      "streams": [
-        {
-          "codec_name": "mpeg4",
-          "codec_type": "video",
-          "nb_frames": "60"
-        },
-        {
-          "codec_name": "aac",
-          "codec_type": "audio",
-          "nb_frames": "217"
-        }
-      ],
-      "duration": "4.636438"
+      "output_size": 324850
     },
     {
-      "name": "eyes",
+      "name": "eyes_export",
       "returncode": 0,
       "written": 60,
       "total": 60,
       "done": true,
-      "output_size": 1128259,
-      "streams": [
-        {
-          "codec_name": "mpeg4",
-          "codec_type": "video",
-          "nb_frames": "60"
-        },
-        {
-          "codec_name": "aac",
-          "codec_type": "audio",
-          "nb_frames": "88"
-        }
-      ],
-      "duration": "2.020000"
+      "output_size": 1051485
     },
     {
-      "name": "dual_user",
+      "name": "dual_export",
       "returncode": 0,
       "written": 60,
       "total": 60,
       "done": true,
-      "output_size": 907576,
-      "streams": [
-        {
-          "codec_name": "mpeg4",
-          "codec_type": "video",
-          "nb_frames": "60"
-        },
-        {
-          "codec_name": "aac",
-          "codec_type": "audio",
-          "nb_frames": "87"
-        }
-      ],
-      "duration": "2.020113"
-    },
-    {
-      "name": "lap",
-      "returncode": 0,
-      "written": 60,
-      "total": 60,
-      "done": true,
-      "output_size": 660470,
-      "streams": [
-        {
-          "codec_name": "mpeg4",
-          "codec_type": "video",
-          "nb_frames": "60"
-        },
-        {
-          "codec_name": "aac",
-          "codec_type": "audio",
-          "nb_frames": "110"
-        }
-      ],
-      "duration": "2.507007"
-    },
-    {
-      "name": "system",
-      "returncode": 0,
-      "written": 60,
-      "total": 60,
-      "done": true,
-      "output_size": 1304594,
-      "streams": [
-        {
-          "codec_name": "mpeg4",
-          "codec_type": "video",
-          "nb_frames": "60"
-        },
-        {
-          "codec_name": "aac",
-          "codec_type": "audio",
-          "nb_frames": "88"
-        }
-      ],
-      "duration": "2.020000"
+      "output_size": 912502
     }
   ],
   "decode_checks": [
     {
-      "file": "dual_user_60f.mp4",
+      "file": "dual_60f.mp4",
       "decoded_frames": 60,
       "black_frames": 0,
-      "min_mean": 114.68017867476851,
-      "max_mean": 117.57604094328704,
-      "has_audio": true
+      "audio_codec": "aac"
     },
     {
       "file": "eyes_60f.mp4",
       "decoded_frames": 60,
       "black_frames": 0,
-      "min_mean": 107.4761222029321,
-      "max_mean": 186.37234760802468,
-      "has_audio": true
-    },
-    {
-      "file": "lap_60f.mp4",
-      "decoded_frames": 60,
-      "black_frames": 0,
-      "min_mean": 60.62251902810304,
-      "max_mean": 73.91826453942232,
-      "has_audio": true
+      "audio_codec": "aac"
     },
     {
       "file": "pig_60f.mp4",
       "decoded_frames": 60,
       "black_frames": 0,
-      "min_mean": 119.47391557197592,
-      "max_mean": 120.58705870279147,
-      "has_audio": true
-    },
-    {
-      "file": "system_60f.mp4",
-      "decoded_frames": 60,
-      "black_frames": 0,
-      "min_mean": 114.75650028935185,
-      "max_mean": 117.5947561406893,
-      "has_audio": true
+      "audio_codec": "aac"
     }
   ],
   "notes": [
     "Preview used the EXE headless smoke path so the user desktop was not occupied.",
     "Every final preview case returned requested frames 0, 30 and 60 in order.",
     "Every MP4 export wrote 60 frames, decoded back to 60 frames, retained AAC audio and had zero all-black frames.",
-    "CPU processing time varies by video and is not a promise of real-time throughput on every machine. The UI keeps source-frame order at 1x and uses tracking between detector frames."
-  ]
+    "CPU processing time varies by video and is not a promise of real-time throughput on every machine. The UI keeps source-frame order at 1x and uses tracking between detector frames.",
+    "After the split-face fix, the eyes video kept one eye region on all 341 sequential frames. The pig video kept zero regions on 120 sampled frames."
+  ],
+  "tracking_audit": {
+    "eyes_video_frames": 341,
+    "eyes_video_missing_regions": 0,
+    "pig_video_sampled_frames": 120,
+    "pig_video_masked_frames": 0,
+    "one_x_unique_diffs": [
+      1
+    ]
+  }
 }

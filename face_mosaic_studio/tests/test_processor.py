@@ -221,6 +221,32 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [face])
         self.assertEqual(scores, [0.79])
 
+    def test_split_close_up_face_candidates_merge_into_one_eye_target(self):
+        processor = MosaicProcessor()
+        boxes = [(80, 100, 500, 570), (470, 85, 445, 535)]
+        landmarks = [
+            np.asarray([[215, 350], [500, 350], [360, 540], [230, 640], [475, 640]], dtype=np.float32),
+            np.asarray([[615, 370], [825, 370], [745, 530], [635, 595], [825, 595]], dtype=np.float32),
+        ]
+        merged, merged_landmarks, merged_scores = processor._merge_split_face_candidates(
+            boxes, landmarks, [0.48, 0.36]
+        )
+        self.assertEqual(len(merged), 1)
+        self.assertGreaterEqual(merged[0][2], 800)
+        self.assertEqual(len(merged_landmarks[0]), 5)
+        self.assertEqual(merged_scores, [0.48])
+
+    def test_duplicate_face_candidates_are_removed_before_tracking(self):
+        processor = MosaicProcessor()
+        boxes, landmarks, scores = processor._deduplicate_face_candidates(
+            [(100, 80, 200, 240), (105, 85, 198, 238)],
+            [None, None],
+            [0.60, 0.82],
+        )
+        self.assertEqual(boxes, [(105, 85, 198, 238)])
+        self.assertEqual(landmarks, [None])
+        self.assertEqual(scores, [0.82])
+
     def test_face_track_ids_survive_detector_reordering(self):
         # Exercise the dependency-free tracker through two synthetic track sets.
         try:
