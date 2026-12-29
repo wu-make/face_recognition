@@ -39,3 +39,5 @@ The AVI implementation fixes the frame rate during the ffmpeg pass. This avoids 
 ## Source and scope
 
 The source was `D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4`, a 39.54-second 1280x720 HEVC video with AAC mono audio. The sample files stay in `D:/Temp` because publication rights for the local source were not established.
+
+The follow-up playback, black-frame, decoder and audio/video sync checks are recorded in [windows-playback-validation-2026-12-29.md](windows-playback-validation-2026-12-29.md).

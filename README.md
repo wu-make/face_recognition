@@ -27,6 +27,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 2026-12-29 重新构建的 EXE、CPU 无窗口预览、导出和可编辑草稿检查见 [Windows release validation](face_mosaic_studio/docs/windows-release-validation-2026-12-29.md)。
 发布包内含 `ffmpeg.exe`，直接导出 MP4、AVI 和 MKV 时会保留源视频音频。
+三种格式的实际播放、音画同步、黑帧和完整解码检查见 [播放验证报告](face_mosaic_studio/docs/windows-playback-validation-2026-12-29.md)。
 
 默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 补检与大框二次确认，再配合短时光流跟踪，减少远处小脸漏检、汽车误检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 

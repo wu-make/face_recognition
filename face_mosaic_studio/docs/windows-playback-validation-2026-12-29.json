@@ -1,0 +1,109 @@
+{
+  "tested_at_utc": "2026-12-29T06:18:00Z",
+  "player": "ffplay -autoexit -nodisp",
+  "decoder_check": "ffmpeg -v error -map 0:v:0 -map 0:a:0? -f null -",
+  "source_report": "docs/windows-release-validation-2026-12-29.md",
+  "results": [
+    {
+      "format": "mp4",
+      "file": "D:/Temp/fms-final-audio-mp4-v2.mp4",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "video_frames": 30,
+      "video_duration_s": 1.0,
+      "audio_duration_s": 1.021655,
+      "sync_delta_ms": 21.655,
+      "decode_exit": 0,
+      "ffplay_exit": 0,
+      "samples": [
+        {
+          "frame": 0,
+          "mean_luma": 117.178,
+          "black_ratio": 0.000149
+        },
+        {
+          "frame": 15,
+          "mean_luma": 117.247,
+          "black_ratio": 9.5e-05
+        },
+        {
+          "frame": 29,
+          "mean_luma": 116.564,
+          "black_ratio": 0.000102
+        }
+      ]
+    },
+    {
+      "format": "avi",
+      "file": "D:/Temp/fms-final-audio-avi-v2.avi",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "video_frames": 30,
+      "video_duration_s": 1.0,
+      "audio_duration_s": 1.021678,
+      "sync_delta_ms": 21.678,
+      "decode_exit": 0,
+      "ffplay_exit": 0,
+      "samples": [
+        {
+          "frame": 0,
+          "mean_luma": 117.206,
+          "black_ratio": 0.000142
+        },
+        {
+          "frame": 15,
+          "mean_luma": 117.25,
+          "black_ratio": 9.7e-05
+        },
+        {
+          "frame": 29,
+          "mean_luma": 116.564,
+          "black_ratio": 0.000102
+        }
+      ]
+    },
+    {
+      "format": "mkv",
+      "file": "D:/Temp/fms-final-audio-mkv-v2.mkv",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "video_frames": 30,
+      "video_duration_s": 1.0,
+      "audio_duration_s": 1.021,
+      "sync_delta_ms": 21.0,
+      "decode_exit": 0,
+      "ffplay_exit": 0,
+      "samples": [
+        {
+          "frame": 0,
+          "mean_luma": 117.178,
+          "black_ratio": 0.000149
+        },
+        {
+          "frame": 15,
+          "mean_luma": 117.247,
+          "black_ratio": 9.5e-05
+        },
+        {
+          "frame": 29,
+          "mean_luma": 116.564,
+          "black_ratio": 0.000102
+        }
+      ],
+      "frame_count_method": "ffprobe -count_frames plus packet PTS because Matroska stream duration metadata is optional"
+    }
+  ],
+  "conclusion": {
+    "playback": "pass",
+    "decode": "pass",
+    "black_screen": "pass",
+    "stutter_observed": "none",
+    "sync_threshold_ms": 50,
+    "max_sync_delta_ms": 21.678,
+    "max_sample_black_ratio": 0.000149
+  },
+  "notes": [
+    "AAC encoder padding accounts for roughly 21 ms of audio beyond the 1.000 s video clock.",
+    "The three files were played with ffplay from the final Windows export sample set."
+  ]
+}
