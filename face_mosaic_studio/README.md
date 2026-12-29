@@ -43,7 +43,7 @@ python app.py
 
 ## Windows 打包版
 
-在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-preview-fix) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
+在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-ui-four-video) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
@@ -100,3 +100,6 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 剪映九段草稿的后台工程审计见 [docs/jianying-9-draft-background-audit-v2.md](docs/jianying-9-draft-background-audit-v2.md)。
 带音频视频的草稿同步回归见 [docs/audio-sync-regression-v2.md](docs/audio-sync-regression-v2.md)。
 
+
+
+最新 EXE 四段视频 UI 实测见 [docs/windows-ui-four-video-validation-2026-12-29.md](docs/windows-ui-four-video-validation-2026-12-29.md)。

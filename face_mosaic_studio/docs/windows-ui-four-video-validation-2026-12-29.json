@@ -1,0 +1,116 @@
+{
+  "test_date": "2026-12-29 UTC",
+  "exe": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\face_recognition_repo\\face_mosaic_studio\\dist\\FaceMosaicStudio.exe",
+  "videos": [
+    {
+      "video": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\yolo-stream\\videos\\crosswalk_red_car.mp4",
+      "canvas_deltas": [
+        67.028,
+        37.074,
+        38.43
+      ],
+      "drag_response_seconds": [
+        1.989,
+        1.996,
+        1.994
+      ],
+      "drag_canvas_changed": true,
+      "speed_1x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\01_speed_1x.png",
+      "speed_2x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\01_speed_2x.png",
+      "draft_button_visible": true,
+      "window_rect": [
+        0,
+        0,
+        1236,
+        819
+      ]
+    },
+    {
+      "video": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\yolo-stream\\videos\\pedestrians_summer_street.mp4",
+      "canvas_deltas": [
+        29.687,
+        24.711,
+        27.327
+      ],
+      "drag_response_seconds": [
+        1.994,
+        1.99,
+        1.992
+      ],
+      "drag_canvas_changed": true,
+      "speed_1x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\02_speed_1x.png",
+      "speed_2x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\02_speed_2x.png",
+      "draft_button_visible": true,
+      "window_rect": [
+        0,
+        0,
+        1236,
+        819
+      ]
+    },
+    {
+      "video": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\yolo-stream\\videos\\street_person_in_red.mp4",
+      "canvas_deltas": [
+        37.467,
+        52.189,
+        54.549
+      ],
+      "drag_response_seconds": [
+        1.993,
+        1.996,
+        1.998
+      ],
+      "drag_canvas_changed": true,
+      "speed_1x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\03_speed_1x.png",
+      "speed_2x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\03_speed_2x.png",
+      "draft_button_visible": true,
+      "window_rect": [
+        0,
+        0,
+        1236,
+        819
+      ]
+    },
+    {
+      "video": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\yolo-stream\\videos\\yoga_warrior_pose.mp4",
+      "canvas_deltas": [
+        32.653,
+        27.243,
+        17.154
+      ],
+      "drag_response_seconds": [
+        1.993,
+        1.997,
+        1.998
+      ],
+      "drag_canvas_changed": true,
+      "speed_1x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\04_speed_1x.png",
+      "speed_2x_screenshot": "D:\\Temp\\fms-ui-four-video-2026-12-29\\04_speed_2x.png",
+      "draft_button_visible": true,
+      "window_rect": [
+        0,
+        0,
+        1236,
+        819
+      ]
+    }
+  ],
+  "all_passed": true,
+  "package": {
+    "exe_sha256": "c5b0342262fad53a25bf25bc177983481c5bfdeeaa12af7038edef874348f2d0",
+    "zip_sha256": "5330c706b276c07e92826952cabbe125efac2dd3dcae0ef5d45b0d84a327b0c2",
+    "zip_size_bytes": 77173646,
+    "release_tag": "v2026.12.29-ui-four-video"
+  },
+  "speed_semantics": {
+    "source_fps": 30.0,
+    "1x_target_fps": 30.0,
+    "2x_target_fps": 60.0
+  },
+  "interpretation": {
+    "timeline_followed": "All four videos produced visible canvas changes at all three drag positions.",
+    "ui_responsive": "The window stayed responsive and the drag cycle completed without a frozen or stale canvas.",
+    "draft_button": "The fixed bottom action bar remained fully inside the window for all four videos.",
+    "cpu_note": "The measured drag sample cycle includes a deliberate 0.85 s settle wait and screenshot capture. CPU inference throughput can still be lower than the selected target on dense videos."
+  }
+}

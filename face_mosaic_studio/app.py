@@ -428,6 +428,11 @@ class FaceMosaicStudio(tk.Tk):
         self.high_recall_var = tk.BooleanVar(value=True)
         self.speed_var = tk.StringVar(value="1x")
         self.speed_hint_var = tk.StringVar(value="目标 25 fps")
+        # Native Tk combobox keyboard selection can update the bound variable
+        # without consistently emitting <<ComboboxSelected>>. Keep the
+        # playback speed and the visible target-fps hint synchronized for both
+        # mouse and keyboard selection paths.
+        self.speed_var.trace_add("write", lambda *_args: self._speed_changed())
         self.output_format_var = tk.StringVar(value="mp4")
         self.source_fps = 25.0
         self.timeline_var = tk.DoubleVar(value=0)
