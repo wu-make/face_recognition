@@ -32,4 +32,10 @@ The drag response numbers include a 0.65 second mouse drag, an intentional 0.85 
 - The `导出可编辑草稿` button stayed fully visible in the fixed bottom action bar on all four videos.
 - The CPU test is a responsiveness check. A CPU-only machine may still produce fewer processed frames per second than the selected target when detector inference is expensive.
 
-Screenshots used for this audit are stored in `D:/Temp/fms-ui-four-video-2026-12-29`. The repository report is the JSON file beside this document.
+Screenshots used for this audit are included below. The repository report is the JSON file beside this document.
+
+![四段视频拖动结果](ui-four-video-drag-montage-2026-12-29.png)
+
+![四段视频 1x 目标帧率](ui-four-video-speed1-montage-2026-12-29.png)
+
+![四段视频 2x 目标帧率](ui-four-video-speed2-montage-2026-12-29.png)
