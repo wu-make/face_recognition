@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-29",
+  "videos": [
+    {"file":"pig_test.mp4","frames":1293,"fps":13.0,"animal_false_positive_samples":0},
+    {"file":"pig2_test.mp4","frames":1588,"fps":25.0,"animal_false_positive_samples":0},
+    {"file":"pig3_test.mp4","frames":812,"fps":25.0,"animal_false_positive_samples":0},
+    {"file":"dual_test.mp4","frames":1185,"fps":30.0,"animal_false_positive_samples":0},
+    {"file":"robot_test.mp4","frames":794,"fps":29.962,"animal_false_positive_samples":0},
+    {"file":"eyes_test.mp4","frames":341,"fps":30.0,"occlusion_track_frames_checked":120,"tracked_checkpoints":[0,15,30,45,60,75,90,105,119]}
+  ],
+  "worker_tests": [
+    {"file":"dual_test.mp4","speed":1.0,"packets":196,"first":0,"last":195,"unique_diffs":[1],"approx_source_fps":48.75},
+    {"file":"dual_test.mp4","speed":2.0,"packets":120,"first":0,"last":233,"approx_source_fps":58.25},
+    {"file":"eyes_test.mp4","speed":1.0,"packets":150,"first":0,"last":149,"unique_diffs":[1],"approx_source_fps":37.25},
+    {"file":"eyes_test.mp4","speed":2.0,"packets":107,"first":0,"last":235,"approx_source_fps":58.75},
+    {"file":"pig_test.mp4","speed":1.0,"packets":26,"first":0,"last":25,"unique_diffs":[1],"approx_source_fps":6.25},
+    {"file":"pig_test.mp4","speed":2.0,"packets":26,"first":0,"last":99,"approx_source_fps":24.75}
+  ],
+  "unit_tests": {"passed":35,"failed":0}
+}

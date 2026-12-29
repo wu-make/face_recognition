@@ -485,9 +485,18 @@ class MosaicProcessor:
             self._person_verifier_frame = self._frame_index
         x, y, w, h = (int(value) for value in face)
         centre_x, centre_y = x + w / 2.0, y + h / 2.0
+        face_area = max(1, w * h)
         for px, py, pw, ph in self._person_verifier_boxes:
-            # Allow a small head margin above the returned body box.
-            if px - 0.10 * pw <= centre_x <= px + 1.10 * pw and py - 0.15 * ph <= centre_y <= py + ph:
+            # A face should sit in the upper half of its body box.  The old
+            # full-height test let the verifier's square false positives on
+            # pig tissue and surgical equipment validate a face-shaped patch
+            # near the middle or bottom of the image.
+            if pw * ph < 1.5 * face_area or ph < 1.5 * h:
+                continue
+            if (
+                px - 0.10 * pw <= centre_x <= px + 1.10 * pw
+                and py - 0.15 * ph <= centre_y <= py + 0.50 * ph
+            ):
                 return True
         return False
 
@@ -495,6 +504,8 @@ class MosaicProcessor:
         self, frame: np.ndarray, high_recall: bool = True
     ) -> tuple[list[tuple[int, int, int, int]], list[np.ndarray | None], list[float]]:
         height, width = frame.shape[:2]
+        edge_margin_x = max(2, round(width * 0.03))
+        edge_margin_y = max(2, round(height * 0.03))
         if self.scrfd is not None:
             try:
                 boxes, landmarks, scores = self.scrfd.detect(frame, score_threshold=0.25)
@@ -531,7 +542,8 @@ class MosaicProcessor:
                 scene_strong_face = any(candidate_score >= 0.60 for candidate_score in scores) or any(
                     candidate_score >= 0.70 for candidate_score in verify_scores
                 )
-                for box, points, score in zip(boxes, landmarks, scores):
+                eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
+                for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
                     matching_scores = [
                         verify_score
@@ -555,15 +567,16 @@ class MosaicProcessor:
                         continue
                     area = box[2] * box[3]
                     touches_edge = (
-                        box[0] <= 1 or box[1] <= 1
-                        or box[0] + box[2] >= width - 1
-                        or box[1] + box[3] >= height - 1
+                        box[0] <= edge_margin_x or box[1] <= edge_margin_y
+                        or box[0] + box[2] >= width - edge_margin_x
+                        or box[1] + box[3] >= height - edge_margin_y
                     )
                     body_context = (
                         self._low_face_has_person_context(frame, box)
-                        if score < 0.45 and not confirmed and not touches_edge
+                        if score < 0.90 and not touches_edge
                         else False
                     )
+                    has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                     # SCRFD's low-confidence tail is particularly prone to
                     # hallucinating faces on cars, windows and billboards.
                     # A candidate below this threshold must be confirmed by a
@@ -601,7 +614,27 @@ class MosaicProcessor:
                         and not tiny_face_exception
                         and not allow_unconfirmed_low
                     )
-                    if medium_weak_without_body:
+                    edge_face_exception = (
+                        touches_edge
+                        and area <= 0.25 * width * height
+                        and score >= 0.60
+                        and (score < 0.75 or has_eye_pair)
+                        and confirmed
+                    )
+                    if medium_weak_without_body and not edge_face_exception and not has_eye_pair:
+                        continue
+                    # Large or medium candidates without body context must
+                    # show a genuine pair of eyes. This rejects stable SCRFD
+                    # and YuNet hallucinations on pig bodies and endoscopic
+                    # tissue while preserving close-up faces.
+                    if (
+                        area > 900
+                        and not body_context
+                        and not edge_face_exception
+                        and not has_eye_pair
+                        and score < 0.90
+                        and not allow_unconfirmed_low
+                    ):
                         continue
                     if weak_without_confirmation and not scene_person_context and not scene_strong_face and not allow_unconfirmed_low:
                         continue
@@ -668,19 +701,49 @@ class MosaicProcessor:
                 score < 0.70 and self._low_face_has_person_context(frame, box)
                 for box, score in zip(boxes, scores)
             )
-            for box, points, score in zip(boxes, landmarks, scores):
+            eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
+            for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                 # YuNet's low-score tail can fire on distant signs and
                 # building texture when SCRFD has no supporting candidate.
                 # Keep a low-score standalone box only when the eye-region
                 # patch has plausible face texture. High-score boxes remain
                 # available for tiny or profile faces.
                 body_context = self._low_face_has_person_context(frame, box) if score < 0.70 else False
+                has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                 # YuNet's low-score standalone detections are also a common
                 # source of false masks on distant traffic and architecture.
                 # Keep them only with a person verifier context by default.
                 # The previous eye-texture fallback is available through the
                 # explicit opt-in for high-recall experiments.
-                if score < 0.70 and not body_context and not scene_person_context and not allow_unconfirmed_low:
+                area = box[2] * box[3]
+                touches_edge = (
+                    box[0] <= edge_margin_x or box[1] <= edge_margin_y
+                    or box[0] + box[2] >= width - edge_margin_x
+                    or box[1] + box[3] >= height - edge_margin_y
+                )
+                edge_face_exception = (
+                    touches_edge
+                    and area <= 0.25 * width * height
+                    and score >= 0.60
+                    and (score < 0.75 or has_eye_pair)
+                )
+                if (
+                    score < 0.70
+                    and not body_context
+                    and not scene_person_context
+                    and not edge_face_exception
+                    and not has_eye_pair
+                    and not allow_unconfirmed_low
+                ):
+                    continue
+                if (
+                    area > 900
+                    and not body_context
+                    and not edge_face_exception
+                    and not has_eye_pair
+                    and score < 0.90
+                    and not allow_unconfirmed_low
+                ):
                     continue
                 filtered.append((box, points, score))
             boxes = [item[0] for item in filtered]
@@ -688,11 +751,41 @@ class MosaicProcessor:
             scores = [item[2] for item in filtered]
             if high_recall:
                 extra_boxes, extra_landmarks, extra_scores = self._run_yunet(frame, 640, 0.45)
-                for box, points, score in zip(extra_boxes, extra_landmarks, extra_scores):
+                extra_eye_pairs = self._detect_eyes(frame, extra_boxes) if extra_boxes else {}
+                for box_index, (box, points, score) in enumerate(zip(extra_boxes, extra_landmarks, extra_scores)):
                     if any(_iou(box, existing) >= 0.15 for existing in boxes):
                         continue
                     body_context = self._low_face_has_person_context(frame, box) if score < 0.65 else False
-                    if score < 0.65 and not body_context and not scene_person_context and not allow_unconfirmed_low:
+                    has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
+                    area = box[2] * box[3]
+                    touches_edge = (
+                        box[0] <= edge_margin_x or box[1] <= edge_margin_y
+                        or box[0] + box[2] >= width - edge_margin_x
+                        or box[1] + box[3] >= height - edge_margin_y
+                    )
+                    edge_face_exception = (
+                        touches_edge
+                        and area <= 0.25 * width * height
+                        and score >= 0.60
+                        and (score < 0.75 or has_eye_pair)
+                    )
+                    if (
+                        score < 0.65
+                        and not body_context
+                        and not scene_person_context
+                        and not edge_face_exception
+                        and not has_eye_pair
+                        and not allow_unconfirmed_low
+                    ):
+                        continue
+                    if (
+                        area > 900
+                        and not body_context
+                        and not edge_face_exception
+                        and not has_eye_pair
+                        and score < 0.90
+                        and not allow_unconfirmed_low
+                    ):
                         continue
                     boxes.append(box)
                     landmarks.append(points)
@@ -834,20 +927,41 @@ class MosaicProcessor:
                  [x + w * 0.25, y + h * 0.75], [x + w * 0.75, y + h * 0.75]],
                 dtype=np.float32,
             ).reshape(-1, 1, 2)
-            try:
-                next_points, status, _error = cv2.calcOpticalFlowPyrLK(
-                    self._previous_gray, gray, points, None, winSize=(21, 21), maxLevel=2
-                )
-            except cv2.error:
-                continue
-            if next_points is None or status is None:
-                continue
-            tracking_error = _error.reshape(-1) if _error is not None else np.zeros(len(status), dtype=np.float32)
-            valid = status.reshape(-1).astype(bool) & (tracking_error < 30.0)
-            # Four points are sampled inside the face box. Requiring three
-            # low-error points rejects a box whose face was replaced by an
-            # occluder or background texture while tolerating one lost point.
-            if valid.sum() < 3 or float(np.mean(tracking_error[valid])) > 18.0:
+            def estimate_flow(flow_points: np.ndarray):
+                try:
+                    return cv2.calcOpticalFlowPyrLK(
+                        self._previous_gray, gray, flow_points, None, winSize=(21, 21), maxLevel=2
+                    )
+                except cv2.error:
+                    return None, None, None
+
+            next_points, status, _error = estimate_flow(points)
+            tracking_error = _error.reshape(-1) if _error is not None else np.zeros(0, dtype=np.float32)
+            valid = (
+                status.reshape(-1).astype(bool) & (tracking_error < 30.0)
+                if status is not None and len(tracking_error) == len(status)
+                else np.zeros(0, dtype=bool)
+            )
+            # Four fixed points can fail during a blink or a strong lighting
+            # change. Retry with Shi-Tomasi corners from the face patch. The
+            # fallback keeps a tracked face covered without accepting a box
+            # whose entire region was replaced by an occluder.
+            needs_feature_fallback = not valid.any()
+            if valid.any():
+                needs_feature_fallback = valid.sum() < 3 or float(np.mean(tracking_error[valid])) > 18.0
+            if needs_feature_fallback:
+                roi = self._previous_gray[max(0, y):max(0, y) + h, max(0, x):max(0, x) + w]
+                corners = cv2.goodFeaturesToTrack(roi, maxCorners=20, qualityLevel=0.01, minDistance=max(3, min(w, h) // 12)) if roi.size else None
+                if corners is not None and len(corners) >= 4:
+                    points = corners.astype(np.float32) + np.asarray([[[max(0, x), max(0, y)]]], dtype=np.float32)
+                    next_points, status, _error = estimate_flow(points)
+                    tracking_error = _error.reshape(-1) if _error is not None else np.zeros(0, dtype=np.float32)
+                    valid = (
+                        status.reshape(-1).astype(bool) & (tracking_error < 30.0)
+                        if status is not None and len(tracking_error) == len(status)
+                        else np.zeros(0, dtype=bool)
+                    )
+            if next_points is None or status is None or valid.sum() < 3 or float(np.mean(tracking_error[valid])) > 18.0:
                 continue
             deltas = next_points.reshape(-1, 2)[valid] - points.reshape(-1, 2)[valid]
             dx, dy = np.median(deltas, axis=0)

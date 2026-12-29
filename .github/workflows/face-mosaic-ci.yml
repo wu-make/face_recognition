@@ -7,6 +7,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # Tests are launched from face_mosaic_studio so relative data paths stay
+      # stable.  The package itself lives one level above that working folder.
+      PYTHONPATH: ${{ github.workspace }}
     defaults:
       run:
         working-directory: face_mosaic_studio

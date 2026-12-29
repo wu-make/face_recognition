@@ -170,6 +170,57 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [])
         self.assertEqual(scores, [])
 
+    def test_body_context_only_accepts_face_in_upper_half_of_person_box(self):
+        processor = MosaicProcessor()
+        processor._person_verifier_boxes = [(100, 40, 120, 240)]
+        processor._person_verifier_frame = processor._frame_index
+        frame = np.zeros((360, 360, 3), dtype=np.uint8)
+        self.assertTrue(processor._low_face_has_person_context(frame, (130, 70, 35, 45)))
+        self.assertFalse(processor._low_face_has_person_context(frame, (130, 245, 35, 45)))
+
+    def test_medium_yunet_patch_without_body_or_eye_pair_is_filtered(self):
+        class EmptyScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [], [], []
+
+        processor = MosaicProcessor()
+        processor.scrfd = EmptyScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [(180, 120, 140, 160)],
+            [np.asarray([[210, 150], [270, 150], [240, 190], [215, 235], [265, 235]], dtype=np.float32)],
+            [0.82],
+        )
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        processor._detect_eyes = lambda *_args, **_kwargs: {0: ()}
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((360, 480, 3), dtype=np.uint8), high_recall=False
+        )
+        self.assertEqual(boxes, [])
+        self.assertEqual(scores, [])
+
+    def test_close_up_face_with_two_eye_pair_is_kept_without_body(self):
+        class EmptyScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [], [], []
+
+        processor = MosaicProcessor()
+        processor.scrfd = EmptyScrfd()
+        processor.yunet = object()
+        face = (120, 80, 240, 280)
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [face],
+            [np.asarray([[180, 170], [300, 170], [240, 220], [185, 290], [295, 290]], dtype=np.float32)],
+            [0.79],
+        )
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        processor._detect_eyes = lambda *_args, **_kwargs: {0: ((170, 160, 30, 20), (285, 160, 30, 20))}
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((480, 640, 3), dtype=np.uint8), high_recall=False
+        )
+        self.assertEqual(boxes, [face])
+        self.assertEqual(scores, [0.79])
+
     def test_face_track_ids_survive_detector_reordering(self):
         # Exercise the dependency-free tracker through two synthetic track sets.
         try:

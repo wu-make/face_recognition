@@ -106,3 +106,5 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 
 
 最新 EXE 四段视频 UI 实测见 [docs/windows-ui-four-video-validation-2026-12-29.md](docs/windows-ui-four-video-validation-2026-12-29.md)。
+
+更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。
