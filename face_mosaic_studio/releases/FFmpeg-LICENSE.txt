@@ -1,0 +1,13 @@
+Face Mosaic Studio bundles FFmpeg 6.0.1 for local audio muxing during MP4, AVI
+and MKV export.
+
+The bundled Windows binary is an FFmpeg build with GPL-enabled components.
+FFmpeg licensing information is available at:
+https://ffmpeg.org/legal.html
+
+FFmpeg source and build information:
+https://github.com/FFmpeg/FFmpeg
+https://github.com/conda-forge/ffmpeg-feedstock
+
+This notice applies only to the bundled FFmpeg binary. Face Mosaic Studio
+source code remains under the MIT License in the repository LICENSE file.

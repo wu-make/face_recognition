@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-29T05:54:00Z",
+  "tested_at_utc": "2026-12-29T05:59:00Z",
   "platform": "Windows 11 10.0.26300",
   "python_build": "Python 3.13.5 (conda)",
   "pyinstaller": "6.22.3",
@@ -7,13 +7,14 @@
   "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File build_windows.ps1",
   "package": {
     "zip": "releases/FaceMosaicStudio-windows-x64.zip",
-    "zip_sha256": "0f674ea00d2683fb4aafcdacc43419fe6534589589acff80e6660bf5a34b59ff",
-    "zip_size_bytes": 77169677,
-    "exe_sha256": "bdb9ea722ca55d6d35b76cb0f14f4f55031dff8eca054e3ef46bac6772480489",
+    "zip_sha256": "5e5cf15eb38bf981e1e5f329182c82a45bad5a7eea20208f17998357a1da3eff",
+    "zip_size_bytes": 77171025,
+    "exe_sha256": "68812cd1e3341c628a9b076e9109320bb5f4345067f870f015f91d0c2ff76539",
     "ffmpeg_sha256": "8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e",
     "contents": [
       "FaceMosaicStudio.exe",
       "ffmpeg.exe",
+      "FFmpeg-LICENSE.txt",
       "使用说明.txt"
     ]
   },
@@ -49,7 +50,7 @@
       "result": "pass",
       "mode": "eyes",
       "frames": 30,
-      "file": "D:/Temp/fms-final-audio-mp4.mp4",
+      "file": "D:/Temp/fms-final-audio-mp4-v2.mp4",
       "sha256": "bc978cd522882b14b56ad8af078390605f6d7ac56446e179d2c90a375adfd307",
       "size_bytes": 511987,
       "video": {
@@ -70,7 +71,7 @@
       "result": "pass",
       "mode": "eyes",
       "frames": 30,
-      "file": "D:/Temp/fms-final-audio-avi.avi",
+      "file": "D:/Temp/fms-final-audio-avi-v2.avi",
       "sha256": "e625632e76e50982149d23aca10e49a9a05b81e7ddba5426b87fc6ef23834d92",
       "size_bytes": 551918,
       "video": {
@@ -91,8 +92,8 @@
       "result": "pass",
       "mode": "eyes",
       "frames": 30,
-      "file": "D:/Temp/fms-final-audio-mkv.mkv",
-      "sha256": "bda71e75d05113d8798b9786139cad63c79513a2a00395fd6852377ee3cc6060",
+      "file": "D:/Temp/fms-final-audio-mkv-v2.mkv",
+      "sha256": "75617288909011a636f1d467bad83417489077a67c7610085f8c1e2857d29013",
       "size_bytes": 511034,
       "video": {
         "codec": "mpeg4",

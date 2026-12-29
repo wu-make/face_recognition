@@ -4,13 +4,13 @@ Test date 2026-12-29 UTC
 
 ## Package
 
-The Windows package was rebuilt from commit `2b3c75ad2b861261120f436d7e884e557298d7de` with PyInstaller 6.22.3. The ZIP now contains the application, usage guide and a bundled `ffmpeg.exe`, so audio muxing does not depend on a separate system installation.
+The Windows package was rebuilt from the current source after commit `2b3c75ad2b861261120f436d7e884e557298d7de` with PyInstaller 6.22.3. The ZIP now contains the application, usage guide, the bundled `ffmpeg.exe` and its `FFmpeg-LICENSE.txt` notice, so audio muxing does not depend on a separate system installation.
 
 - Package: `releases/FaceMosaicStudio-windows-x64.zip`
-- ZIP SHA-256: `0f674ea00d2683fb4aafcdacc43419fe6534589589acff80e6660bf5a34b59ff`
-- Embedded EXE SHA-256: `bdb9ea722ca55d6d35b76cb0f14f4f55031dff8eca054e3ef46bac6772480489`
+- ZIP SHA-256: `5e5cf15eb38bf981e1e5f329182c82a45bad5a7eea20208f17998357a1da3eff`
+- Embedded EXE SHA-256: `68812cd1e3341c628a9b076e9109320bb5f4345067f870f015f91d0c2ff76539`
 - Bundled ffmpeg SHA-256: `8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e`
-- ZIP size: 77,169,677 bytes
+- ZIP size: 77,171,025 bytes
 
 ## Automated checks
 
@@ -30,9 +30,9 @@ All three files were produced by the rebuilt EXE in eye mode from 30 frames of t
 
 | Format | File | Video | Audio | Duration | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| MP4 | `D:/Temp/fms-final-audio-mp4.mp4` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021655 s | `bc978cd522882b14b56ad8af078390605f6d7ac56446e179d2c90a375adfd307` |
-| AVI | `D:/Temp/fms-final-audio-avi.avi` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021678 s | `e625632e76e50982149d23aca10e49a9a05b81e7ddba5426b87fc6ef23834d92` |
-| MKV | `D:/Temp/fms-final-audio-mkv.mkv` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021000 s | `bda71e75d05113d8798b9786139cad63c79513a2a00395fd6852377ee3cc6060` |
+| MP4 | `D:/Temp/fms-final-audio-mp4-v2.mp4` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021655 s | `bc978cd522882b14b56ad8af078390605f6d7ac56446e179d2c90a375adfd307` |
+| AVI | `D:/Temp/fms-final-audio-avi-v2.avi` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021678 s | `e625632e76e50982149d23aca10e49a9a05b81e7ddba5426b87fc6ef23834d92` |
+| MKV | `D:/Temp/fms-final-audio-mkv-v2.mkv` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021000 s | `75617288909011a636f1d467bad83417489077a67c7610085f8c1e2857d29013` |
 
 The AVI implementation fixes the frame rate during the ffmpeg pass. This avoids an AVI timestamp issue that could otherwise collapse an OpenCV MP4V stream to one visible frame.
 
