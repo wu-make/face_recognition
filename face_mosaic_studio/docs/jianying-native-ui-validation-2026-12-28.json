@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-29T04:54:00Z",
+  "tested_at_utc": "2026-12-29T05:04:00Z",
   "app": "Jianying Pro 12.1.0.15067",
   "project_root": "C:\\Users\\86130\\AppData\\Local\\JianyingPro\\User Data\\Projects\\com.lveditor.draft",
   "full_interactive": [
@@ -87,12 +87,33 @@
       "undo": "not_applicable",
       "export": "pass",
       "note": "The project contains only original.mp4 and no generated overlay tracks, so there was no mosaic block to manipulate."
+    },
+    {
+      "project": "FMS_street_dogs_bikes_20261228",
+      "patches_tested": [
+        "face-9"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass",
+      "note": "Representative first overlay was selected after locking original.mp4. Drag, scale, delete and Ctrl+Z were confirmed independently before direct MP4 export."
+    },
+    {
+      "project": "FMS_pedestrians_summer_street_20261228",
+      "patches_tested": [
+        "face-9"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass",
+      "note": "Representative first overlay was selected after locking original.mp4. Drag, scale, delete and Ctrl+Z were confirmed independently before direct MP4 export."
     }
   ],
-  "import_smoke": [
-    "FMS_street_dogs_bikes_20261228",
-    "FMS_pedestrians_summer_street_20261228"
-  ],
+  "import_smoke": [],
   "known_issue": "Canvas corner handles can select the unlocked original track. Lock original.mp4 before editing and select the overlay clip from the timeline.",
   "exports": [
     {
@@ -304,6 +325,66 @@
           "duration": "1.020998"
         }
       ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_street_dogs_bikes_20261228\\FMS_street_dogs_bikes_20261228.mp4",
+      "sha256": "6cb7235be5d6cbd6cc40c9a5d4dfb179bc85601853a0c412886250a8eb1d51ce",
+      "size_bytes": 1281183,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_pedestrians_summer_street_20261228\\FMS_pedestrians_summer_street_20261228.mp4",
+      "sha256": "8009ae25401c7cc4d1b7ca4f53977b6c9566c6605ad221879f2e5401d307c971",
+      "size_bytes": 1320686,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
     }
   ],
   "audio_note": "Jianying AAC export includes about 21 ms encoder padding. Video is 1.000 s and AAC is about 1.021 s in the 1 s UI preview.",
@@ -314,5 +395,5 @@
     "FMS_city_traffic_dense_20261228": 0
   },
   "pending_native": [],
-  "audit_note": "2026-12-29 native pass completed for the remaining projects. Crosswalk tested two visible overlays, busy_intersection tested one representative overlay from a 33-overlay timeline, city_traffic_dense had no overlay tracks, and street_person received a direct export pass. Every direct export was opened with ffprobe and contains H.264 video plus AAC audio."
+  "audit_note": "2026-12-29 native pass completed for all nine generated projects. Dogs and pedestrians received representative overlay drag, scale, delete, undo, and direct MP4 export checks. Crosswalk and stretching tested two visible overlays. Busy_intersection tested one representative overlay from a 33-overlay timeline. City_traffic_dense had no overlay tracks. Every direct export was opened with ffprobe and contains H.264 video plus AAC audio."
 }

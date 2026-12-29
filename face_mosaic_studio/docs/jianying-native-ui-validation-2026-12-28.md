@@ -15,10 +15,10 @@ The test used Jianying Pro 12.1.0.15067 and the generated drafts in the local Ji
 | FMS_stretching_from_above_20261228 | face-9, face-8 | pass | pass | pass | pass | MP4 pass |
 | FMS_busy_intersection_20261228 | face-9 representative overlay | pass | pass | pass | pass | MP4 pass |
 | FMS_city_traffic_dense_20261228 | no overlay tracks | n/a | n/a | n/a | n/a | MP4 pass |
-| FMS_street_dogs_bikes_20261228 | imported and previewed | smoke pass | pending | pending | pending | not run |
-| FMS_pedestrians_summer_street_20261228 | imported and previewed | smoke pass | pending | pending | pending | not run |
+| FMS_street_dogs_bikes_20261228 | face-9 representative overlay | pass | pass | pass | pass | MP4 pass |
+| FMS_pedestrians_summer_street_20261228 | face-9 representative overlay | pass | pass | pass | pass | MP4 pass |
 
-The remaining native audit is complete for the four projects that were pending. `FMS_busy_intersection_20261228` contains 33 generated overlays. The UI pass exercised a representative overlay while the structural count was retained in the report. `FMS_city_traffic_dense_20261228` contains only the locked original video, so there was no mosaic block to manipulate.
+The native audit is complete for all nine generated projects. The dogs and pedestrians projects each received a representative overlay interaction pass and direct MP4 export check. `FMS_busy_intersection_20261228` contains 33 generated overlays. The UI pass exercised a representative overlay while the structural count was retained in the report. `FMS_city_traffic_dense_20261228` contains only the locked original video, so there was no mosaic block to manipulate.
 
 ## Editing procedure that passed
 
@@ -36,6 +36,8 @@ The tested overlays stayed independent. Other overlays and the locked original t
 Direct Jianying MP4 exports are stored in `D:\Temp\jianying-solid-patch-ui-export-direct`. The newly verified files are
 
 - `FMS_street_person_in_red_20261228\FMS_street_person_in_red_20261228.mp4`
+- `FMS_street_dogs_bikes_20261228\FMS_street_dogs_bikes_20261228.mp4`
+- `FMS_pedestrians_summer_street_20261228\FMS_pedestrians_summer_street_20261228.mp4`
 - `FMS_crosswalk_red_car_20261228\FMS_crosswalk_red_car_20261228.mp4`
 - `FMS_stretching_from_above_20261228\FMS_stretching_from_above_20261228.mp4`
 - `FMS_busy_intersection_20261228\FMS_busy_intersection_20261228.mp4`
