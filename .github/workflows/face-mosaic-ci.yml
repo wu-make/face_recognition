@@ -83,3 +83,45 @@ jobs:
               raise SystemExit(f"repository ZIP mismatch: {mirror.stat().st_size}, {mirror_hash}")
           print(f"package ok: {expected_count} parts, {total} bytes, sha256={actual_hash}")
           PY
+
+  release:
+    name: Verify GitHub release record
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [test, package]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify published release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          manifest = json.loads(Path("face_mosaic_studio/releases/FaceMosaicStudio-windows-x64-latest.json").read_text(encoding="utf-8"))
+          repository = os.environ["GH_REPOSITORY"]
+          tag = manifest["release_tag"]
+          payload = subprocess.check_output(
+              ["gh", "api", f"repos/{repository}/releases/tags/{tag}"],
+              text=True,
+          )
+          release = json.loads(payload)
+          if release.get("tag_name") != tag:
+              raise SystemExit(f"release tag mismatch: {release.get('tag_name')} != {tag}")
+          if release.get("draft") or release.get("prerelease"):
+              raise SystemExit("published release is still draft or prerelease")
+          body = release.get("body") or ""
+          expected_hash = manifest["sha256"].lower()
+          expected_size = str(manifest["size_bytes"])
+          expected_parts = str(manifest["parts"])
+          for marker in (expected_hash, expected_size, expected_parts):
+              if marker not in body:
+                  raise SystemExit(f"release notes do not contain expected marker: {marker}")
+          print(f"release ok: {tag}, {expected_parts} parts, sha256={expected_hash}")
+          PY
