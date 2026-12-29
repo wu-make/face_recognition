@@ -100,7 +100,10 @@
     "exe_sha256": "c5b0342262fad53a25bf25bc177983481c5bfdeeaa12af7038edef874348f2d0",
     "zip_sha256": "5330c706b276c07e92826952cabbe125efac2dd3dcae0ef5d45b0d84a327b0c2",
     "zip_size_bytes": 77173646,
-    "release_tag": "v2026.12.29-ui-four-video"
+    "release_tag": "v2026.12.29-ui-four-video",
+    "repository_parts": 78,
+    "part_size_bytes": 1000000,
+    "reassembly_script": "face_mosaic_studio/reassemble_latest_package.ps1"
   },
   "speed_semantics": {
     "source_fps": 30.0,

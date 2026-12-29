@@ -10,6 +10,8 @@ The EXE was rebuilt after fixing a Tk combobox edge case. Keyboard selection now
 - ZIP SHA-256 `5330c706b276c07e92826952cabbe125efac2dd3dcae0ef5d45b0d84a327b0c2`
 - ZIP size 77,173,646 bytes
 - Release tag `v2026.12.29-ui-four-video`
+- Repository package mirror: 78 parts in `releases/FaceMosaicStudio-windows-x64.zip.001` through `.078`
+- Reassembly script: `reassemble_latest_package.ps1`
 
 ## Test method
 
