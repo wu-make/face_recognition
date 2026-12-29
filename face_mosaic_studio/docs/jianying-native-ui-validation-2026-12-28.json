@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-28T15:51:30Z",
+  "tested_at_utc": "2026-12-29T04:54:00Z",
   "app": "Jianying Pro 12.1.0.15067",
   "project_root": "C:\\Users\\86130\\AppData\\Local\\JianyingPro\\User Data\\Projects\\com.lveditor.draft",
   "full_interactive": [
@@ -38,7 +38,7 @@
       "scale": "pass",
       "delete": "pass",
       "undo": "pass",
-      "export": "not_run"
+      "export": "pass"
     },
     {
       "project": "FMS_stretching_from_above_20261228",
@@ -48,10 +48,45 @@
       ],
       "drag": "pass",
       "scale": "pass",
-      "delete": "partial",
+      "delete": "pass",
       "undo": "pass",
-      "export": "not_run",
-      "note": "face-9 drag/scale/delete/undo passed. face-8 drag/scale/undo passed; delete was blocked by Windows lock screen."
+      "export": "pass",
+      "note": "face-9 and face-8 were each selected from separate timeline rows. Drag, scale, delete and Ctrl+Z were confirmed after locking original.mp4."
+    },
+    {
+      "project": "FMS_crosswalk_red_car_20261228",
+      "patches_tested": [
+        "face-9",
+        "face-8"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass",
+      "note": "Both visible overlay rows were tested independently after locking original.mp4."
+    },
+    {
+      "project": "FMS_busy_intersection_20261228",
+      "patches_tested": [
+        "face-9"
+      ],
+      "drag": "pass",
+      "scale": "pass",
+      "delete": "pass",
+      "undo": "pass",
+      "export": "pass",
+      "note": "Representative first overlay was tested independently after locking original.mp4. The project contains 33 generated overlays."
+    },
+    {
+      "project": "FMS_city_traffic_dense_20261228",
+      "patches_tested": [],
+      "drag": "not_applicable",
+      "scale": "not_applicable",
+      "delete": "not_applicable",
+      "undo": "not_applicable",
+      "export": "pass",
+      "note": "The project contains only original.mp4 and no generated overlay tracks, so there was no mosaic block to manipulate."
     }
   ],
   "import_smoke": [
@@ -119,18 +154,165 @@
           "duration": "1.020998"
         }
       ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_stretching_from_above_20261228\\FMS_stretching_from_above_20261228.mp4",
+      "sha256": "9a5f04169c071046419edb2f115e5e066a79c8bf5efe6b8af52213e964fd4527",
+      "size_bytes": 513412,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 2044,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_crosswalk_red_car_20261228\\FMS_crosswalk_red_car_20261228.mp4",
+      "sha256": "7713433bf584902362ab8fda8ff0a6f13ac957b586e616d54c5c158b06e1ab90",
+      "size_bytes": 481225,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_busy_intersection_20261228\\FMS_busy_intersection_20261228.mp4",
+      "sha256": "09889d115fa8a1902440c62f1429c894cb39171d0197b3dfb74f0a76981a66dd",
+      "size_bytes": 1648758,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_city_traffic_dense_20261228\\FMS_city_traffic_dense_20261228.mp4",
+      "sha256": "0c919417e2ca51e6f963d43cd9ff06525770ef8a8366eec2effdc68830188123",
+      "size_bytes": 2142956,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
+    },
+    {
+      "file": "D:\\Temp\\jianying-solid-patch-ui-export-direct\\FMS_street_person_in_red_20261228\\FMS_street_person_in_red_20261228.mp4",
+      "sha256": "fb791f9c9db67e51ee1b8c413f007530382726fec6609bf44f2c5a4d89002c34",
+      "size_bytes": 1479727,
+      "format_duration": "1.020998",
+      "streams": [
+        {
+          "index": 0,
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "nb_frames": "30",
+          "sample_rate": null,
+          "channels": null,
+          "duration": "1.000000"
+        },
+        {
+          "index": 1,
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "nb_frames": "45",
+          "sample_rate": "44100",
+          "channels": 2,
+          "duration": "1.020998"
+        }
+      ]
     }
   ],
   "audio_note": "Jianying AAC export includes about 21 ms encoder padding. Video is 1.000 s and AAC is about 1.021 s in the 1 s UI preview.",
   "structural_counts": {
     "FMS_busy_intersection_20261228": 33,
     "FMS_crosswalk_red_car_20261228": 23,
-    "FMS_stretching_from_above_20261228": 10
+    "FMS_stretching_from_above_20261228": 10,
+    "FMS_city_traffic_dense_20261228": 0
   },
-  "pending_native": [
-    "FMS_busy_intersection_20261228",
-    "FMS_city_traffic_dense_20261228",
-    "FMS_crosswalk_red_car_20261228",
-    "FMS_stretching_from_above_20261228 face-8 delete"
-  ]
+  "pending_native": [],
+  "audit_note": "2026-12-29 native pass completed for the remaining projects. Crosswalk tested two visible overlays, busy_intersection tested one representative overlay from a 33-overlay timeline, city_traffic_dense had no overlay tracks, and street_person received a direct export pass. Every direct export was opened with ffprobe and contains H.264 video plus AAC audio."
 }
