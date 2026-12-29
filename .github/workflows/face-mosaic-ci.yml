@@ -125,3 +125,4 @@ jobs:
                   raise SystemExit(f"release notes do not contain expected marker: {marker}")
           print(f"release ok: {tag}, {expected_parts} parts, sha256={expected_hash}")
           PY
+
