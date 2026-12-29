@@ -45,7 +45,7 @@ python app.py
 
 在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-ui-four-video) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
 
-2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
+2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。最新 EXE、ZIP 下载、连续预览和 MP4 端到端验收见 [exe-final-acceptance-2026-12-29.md](docs/exe-final-acceptance-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
 如果下载完整 ZIP 不稳定，仓库的 `releases/FaceMosaicStudio-windows-x64-latest.json` 记录了分片数量和 SHA-256。把分片放在同一目录后运行 `reassemble_latest_package.ps1` 可重新生成完整 ZIP。
 三种格式的实际播放、音画同步、黑帧和完整解码检查见 [windows-playback-validation-2026-12-29.md](docs/windows-playback-validation-2026-12-29.md)。
@@ -55,6 +55,8 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。
 
 默认后端是 CPU。若本地 OpenCV 编译了 CUDA 或 OpenVINO，可以通过 `FACE_MOSAIC_BACKEND=cuda` 或 `FACE_MOSAIC_BACKEND=openvino` 选择后端。没有 GPU 时保持默认即可。GPU 后端是加速选项，不是运行前提。时间线拖动会使用有限 LRU 帧缓存，缓存按数量限制，不会把整段视频载入内存。
+
+如果 Windows OpenCV 无法直接解码某些 HEVC 或特殊编码，程序会优先调用压缩包内的 `ffmpeg.exe` 生成临时 H.264 解码代理。原始视频路径仍用于音频复用和可编辑草稿，代理只用于帧读取，不会覆盖原文件。
 
 播放连续性和猪体误检的本轮修复记录见 [playback-smoothness-false-positive-fix-2026-12-29.md](docs/playback-smoothness-false-positive-fix-2026-12-29.md)。
 

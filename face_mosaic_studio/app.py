@@ -36,9 +36,11 @@ except (AttributeError, cv2.error):
 try:  # Supports both ``python app.py`` and ``python -m face_mosaic_studio.app``.
     from .processor import EffectMode, MosaicProcessor, ProcessingConfig
     from .draft import DraftExportWorker, DraftProgress
+    from .media import prepare_video_for_opencv
 except ImportError:
     from processor import EffectMode, MosaicProcessor, ProcessingConfig
     from draft import DraftExportWorker, DraftProgress
+    from media import prepare_video_for_opencv
 
 
 @dataclass
@@ -281,9 +283,11 @@ class ExportWorker(threading.Thread):
         stop_event: threading.Event,
         config: ProcessingConfig,
         max_frames: int = 0,
+        audio_source_path: str | None = None,
     ):
         super().__init__(daemon=True)
         self.source_path = source_path
+        self.audio_source_path = audio_source_path or source_path
         self.output_path = output_path
         self.output_queue = output_queue
         self.stop_event = stop_event
@@ -430,7 +434,7 @@ class ExportWorker(threading.Thread):
             if self.stop_event.is_set():
                 self._progress(ExportProgress(written, total, error="导出已取消"))
             elif written and written == total:
-                mux_error = self._mux_audio(str(temporary_video), self.source_path, self.output_path, fps, written)
+                mux_error = self._mux_audio(str(temporary_video), self.audio_source_path, self.output_path, fps, written)
                 if mux_error:
                     self._progress(ExportProgress(written, total, error=mux_error))
                 else:
@@ -463,6 +467,7 @@ class FaceMosaicStudio(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self._close)
 
         self.source_path = ""
+        self.decode_path = ""
         self.video_size = (0, 0)
         self.total_frames = 0
         self.current_index = 0
@@ -761,11 +766,13 @@ class FaceMosaicStudio(tk.Tk):
         if not path:
             return
         self._stop_preview()
-        capture = cv2.VideoCapture(path)
+        decode_path, _used_proxy = prepare_video_for_opencv(path)
+        capture = cv2.VideoCapture(decode_path)
         if not capture.isOpened():
             messagebox.showerror("导入失败", "无法读取该视频。请确认文件没有损坏，并安装了对应的系统编解码器。")
             return
         self.source_path = path
+        self.decode_path = decode_path
         self.source_fps = max(1.0, float(capture.get(cv2.CAP_PROP_FPS) or 25.0))
         self.total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
         self.video_size = (int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)))
@@ -791,7 +798,7 @@ class FaceMosaicStudio(tk.Tk):
         self.play_button.configure(text="Ⅱ  暂停预览")
         self._sync_config()
         self.preview_worker = PreviewWorker(
-            self.source_path,
+            self.decode_path or self.source_path,
             self.preview_queue,
             self.preview_stop,
             self.preview_pause,
@@ -914,7 +921,14 @@ class FaceMosaicStudio(tk.Tk):
         self._sync_config()
         with self.config_lock:
             export_config = self.config_cache
-        self.export_worker = ExportWorker(self.source_path, output, self.export_queue, self.export_stop, export_config)
+        self.export_worker = ExportWorker(
+            self.decode_path or self.source_path,
+            output,
+            self.export_queue,
+            self.export_stop,
+            export_config,
+            audio_source_path=self.source_path,
+        )
         self.export_worker.start()
 
     def _drain_export(self) -> None:
@@ -966,7 +980,14 @@ class FaceMosaicStudio(tk.Tk):
         self._sync_config()
         with self.config_lock:
             draft_config = self.config_cache
-        self.draft_worker = DraftExportWorker(self.source_path, output, self.draft_queue, self.draft_stop, draft_config)
+        self.draft_worker = DraftExportWorker(
+            self.decode_path or self.source_path,
+            output,
+            self.draft_queue,
+            self.draft_stop,
+            draft_config,
+            source_media_path=self.source_path,
+        )
         self.draft_worker.start()
 
     def _drain_draft(self) -> None:
@@ -1039,12 +1060,13 @@ def _run_headless_command() -> int | None:
     config = ProcessingConfig(mode=EffectMode(args.mode), detection_interval=1, high_recall=True)
     result: dict[str, object] = {"mode": args.mode}
     if args.headless_preview:
+        decode_path, _used_proxy = prepare_video_for_opencv(args.headless_preview)
         packets: queue.Queue[PreviewPacket] = queue.Queue(maxsize=64)
         stop_event = threading.Event()
         pause_event = threading.Event()
         pause_event.set()
         worker = PreviewWorker(
-            args.headless_preview,
+            decode_path,
             packets,
             stop_event,
             pause_event,
@@ -1075,12 +1097,29 @@ def _run_headless_command() -> int | None:
             worker.join(timeout=5.0)
     else:
         input_path, output_path = args.headless_export or args.headless_draft
+        decode_path, _used_proxy = prepare_video_for_opencv(input_path)
         progress_queue: queue.Queue = queue.Queue(maxsize=128)
         stop_event = threading.Event()
         if args.headless_export:
-            worker = ExportWorker(input_path, output_path, progress_queue, stop_event, config, max_frames=args.frames)
+            worker = ExportWorker(
+                decode_path,
+                output_path,
+                progress_queue,
+                stop_event,
+                config,
+                max_frames=args.frames,
+                audio_source_path=input_path,
+            )
         else:
-            worker = DraftExportWorker(input_path, output_path, progress_queue, stop_event, config, max_frames=args.frames)
+            worker = DraftExportWorker(
+                decode_path,
+                output_path,
+                progress_queue,
+                stop_event,
+                config,
+                max_frames=args.frames,
+                source_media_path=input_path,
+            )
         started = time.perf_counter()
         worker.start()
         worker.join(timeout=3600.0)

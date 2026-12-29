@@ -26,8 +26,10 @@ import numpy as np
 
 try:
     from .processor import EffectMode, MosaicProcessor, ProcessingConfig, _clip_box
+    from .media import prepare_video_for_opencv
 except ImportError:
     from processor import EffectMode, MosaicProcessor, ProcessingConfig, _clip_box
+    from media import prepare_video_for_opencv
 
 
 @dataclass
@@ -626,9 +628,11 @@ class DraftExportWorker(threading.Thread):
         stop_event: threading.Event,
         config: ProcessingConfig,
         max_frames: int = 0,
+        source_media_path: str | None = None,
     ) -> None:
         super().__init__(daemon=True)
         self.source_path = str(source_path)
+        self.source_media_path = str(source_media_path or source_path)
         self.output_path = str(output_path)
         self.output_queue = output_queue
         self.stop_event = stop_event
@@ -668,9 +672,9 @@ class DraftExportWorker(threading.Thread):
         try:
             media = temp_root / "media"
             media.mkdir(parents=True, exist_ok=True)
-            suffix = Path(self.source_path).suffix.lower() or ".mp4"
+            suffix = Path(self.source_media_path).suffix.lower() or ".mp4"
             original_name = f"original{suffix}"
-            shutil.copy2(self.source_path, media / original_name)
+            shutil.copy2(self.source_media_path, media / original_name)
             preview_video_only = media / "mosaic_preview_video_only.mp4"
             writer = _open_writer(str(preview_video_only), fps, (width, height))
             mask_writer = _open_writer(str(media / "privacy_mask.mp4"), fps, (width, height))
@@ -705,7 +709,7 @@ class DraftExportWorker(threading.Thread):
                 self._progress(DraftProgress(written, total, error="草稿导出已取消"))
                 return
             preview_path = media / "mosaic_preview.mp4"
-            audio_preserved = _mux_source_audio(self.source_path, preview_video_only, preview_path)
+            audio_preserved = _mux_source_audio(self.source_media_path, preview_video_only, preview_path)
             duration = written / fps if fps else 0.0
             editable_overlay_manifest = _write_editable_overlays(
                 self.source_path,
@@ -723,7 +727,7 @@ class DraftExportWorker(threading.Thread):
             metadata = {
                 "schema_version": 1,
                 "kind": "face_mosaic_editable_draft",
-                "source": {"filename": Path(self.source_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
+                "source": {"filename": Path(self.source_media_path).name, "fps": fps, "width": width, "height": height, "frames": written, "duration": duration},
                 "config": _config_payload(self.config),
                 "assets": {"original": f"media/{original_name}", "mosaic_preview": "media/mosaic_preview.mp4", "privacy_mask": "media/privacy_mask.mp4", "editable_overlays": "media/editable_overlays", "overlay_manifest": "editable_overlays.json", "tracks": "tracks.jsonl", "fcpxml": "timeline.fcpxml"},
                 "editing": {"region_coordinates": "source pixels, origin at top-left", "white_bar_kind": "white_bar", "pixelate_kind": "pixelate", "rerender_command": "python render_from_draft.py --draft draft.json --output corrected.mp4", "preview_audio_preserved": audio_preserved, "editable_overlay_format": "mov/h264/yuv420p_patch", "editable_overlay_mode": "opaque_source_patch", "editable_overlay_count": len(editable_overlay_manifest)},
@@ -769,7 +773,8 @@ def render_from_draft(source_path: str, tracks_path: str, output_path: str, bloc
     fd, temp_name = tempfile.mkstemp(prefix=".face_mosaic_render_", suffix=output.suffix or ".mp4", dir=str(output.parent))
     os.close(fd)
     video_only = Path(temp_name)
-    capture = cv2.VideoCapture(str(source_path))
+    decode_path, _used_proxy = prepare_video_for_opencv(source_path)
+    capture = cv2.VideoCapture(str(decode_path))
     if not capture.isOpened():
         video_only.unlink(missing_ok=True)
         raise RuntimeError(f"无法打开源视频: {source_path}")
