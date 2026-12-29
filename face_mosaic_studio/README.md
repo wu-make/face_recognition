@@ -14,7 +14,7 @@
 - 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
 - 播放位置滑块就是预览进度条。拖动时会把连续位置放入短队列，处理画面按拖动路径逐个刷新，松开后清理旧请求并优先显示最终位置。
-- 播放速度支持 0.25x 到 3x，并按源视频帧率计算目标速度，例如 30 fps 视频选择 2x 时显示目标 60 fps。CPU 检测较慢时会以可达到的实时速度运行，不会人为重复等待。导出对话框支持 MP4、AVI 和 MKV。
+- 播放速度支持 0.25x 到 3x，并按源视频帧率计算目标速度，例如 30 fps 视频选择 2x 时显示目标 60 fps。1x 会按源帧顺序连续显示，检测间隔之间使用光流补帧。CPU 检测较慢时，2x 以上会按源时钟跳过无法及时处理的帧，不会把检测耗时误算成慢速播放。导出对话框支持 MP4、AVI 和 MKV。
 - 默认使用 SCRFD 2.5G，并用 YuNet 做补检和大框二次确认，过滤汽车外观、背景纹理等明显误检。
 
 ## 使用
@@ -22,7 +22,7 @@
 1. 点击“选择视频”。
 2. 选择只遮眼睛、整脸或整个人。
 3. 想保留某个人时，在预览中的脸上单击。黄色圆点是跳过锚点。
-4. 拖动播放位置滑块查看任意位置，拖动过程中画面会持续刷新。人多或移动快时建议保持检测间隔为 1。
+4. 拖动播放位置滑块查看任意位置，拖动过程中画面会持续刷新。普通 CPU 建议保留默认的 15 帧检测间隔，移动很快或需要更密集检测时再调低。
 5. 需要直接成片时，点击“导出处理后视频”。
 6. 需要人工检查或二次创作时，点击“导出可编辑草稿”。草稿包说明见 [docs/editable-draft.md](docs/editable-draft.md)。三个导出按钮固定在左侧底部，侧栏内容较长时可以独立滚动，不会遮住按钮。
 
@@ -47,7 +47,7 @@ python app.py
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
-如果下载完整 ZIP 不稳定，仓库的 `releases/FaceMosaicStudio-windows-x64-latest.json` 记录了 16 个分片和 SHA-256。把分片放在同一目录后运行 `reassemble_latest_package.ps1` 可重新生成完整 ZIP。
+如果下载完整 ZIP 不稳定，仓库的 `releases/FaceMosaicStudio-windows-x64-latest.json` 记录了分片数量和 SHA-256。把分片放在同一目录后运行 `reassemble_latest_package.ps1` 可重新生成完整 ZIP。
 三种格式的实际播放、音画同步、黑帧和完整解码检查见 [windows-playback-validation-2026-12-29.md](docs/windows-playback-validation-2026-12-29.md)。
 
 ## 稳定遮挡说明
@@ -55,6 +55,8 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。
 
 默认后端是 CPU。若本地 OpenCV 编译了 CUDA 或 OpenVINO，可以通过 `FACE_MOSAIC_BACKEND=cuda` 或 `FACE_MOSAIC_BACKEND=openvino` 选择后端。没有 GPU 时保持默认即可。GPU 后端是加速选项，不是运行前提。时间线拖动会使用有限 LRU 帧缓存，缓存按数量限制，不会把整段视频载入内存。
+
+播放连续性和猪体误检的本轮修复记录见 [playback-smoothness-false-positive-fix-2026-12-29.md](docs/playback-smoothness-false-positive-fix-2026-12-29.md)。
 
 ## 测试与评估
 

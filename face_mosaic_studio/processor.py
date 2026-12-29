@@ -550,6 +550,7 @@ class MosaicProcessor:
                     except ValueError:
                         confirm_score = 0.45
                     confirmed = any(value >= confirm_score for value in matching_scores)
+                    strong_confirmed = any(value >= max(confirm_score, 0.70) for value in matching_scores)
                     if large_box and not confirmed:
                         continue
                     area = box[2] * box[3]
@@ -574,6 +575,34 @@ class MosaicProcessor:
                         "FACE_MOSAIC_ALLOW_UNCONFIRMED_LOW_FACES", "0"
                     ).lower() in {"1", "true", "yes"}
                     weak_without_confirmation = score < 0.60 and not confirmed and not body_context
+                    # The low-score tail contains a recurring failure mode in
+                    # operating-room footage.  Rounded pig/mannequin parts,
+                    # equipment and reflections can produce a plausible
+                    # five-point landmark layout while still scoring far
+                    # below a real face.  Scene-level person context alone is
+                    # too permissive because the false patch is often in the
+                    # same frame as genuine people.  Keep only a confirmed or
+                    # body-supported candidate below the conservative floor,
+                    # with a small-face exception for genuinely distant
+                    # people.
+                    tiny_face_exception = area <= 900 and score >= 0.30
+                    if (
+                        score < 0.35
+                        and not strong_confirmed
+                        and not tiny_face_exception
+                        and not allow_unconfirmed_low
+                    ):
+                        continue
+                    medium_weak_without_body = (
+                        score < 0.65
+                        and not strong_confirmed
+                        and not body_context
+                        and area > 900
+                        and not tiny_face_exception
+                        and not allow_unconfirmed_low
+                    )
+                    if medium_weak_without_body:
+                        continue
                     if weak_without_confirmation and not scene_person_context and not scene_strong_face and not allow_unconfirmed_low:
                         continue
                     ambiguous = score < 0.45 and area >= 500 and not confirmed and not touches_edge and not body_context
@@ -737,6 +766,13 @@ class MosaicProcessor:
                 merged_landmarks.append(current_landmarks[new_index])
                 merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
                 merged_misses.append(0)
+            # A weak, one-frame candidate is never allowed to become a stale
+            # privacy patch.  This matters for the pig/mannequin false face
+            # seen in the operating-room clip.  Stronger tracks still receive
+            # the short miss bridge and optical-flow validation.
+            prior_score = previous_scores[old_index] if old_index < len(previous_scores) else 0.0
+            if prior_score < 0.45:
+                continue
             elif previous_misses[old_index] < allowed_misses and (not previous_flow_ok or previous_flow_ok[old_index]):
                 merged_boxes.append(old_box)
                 merged_landmarks.append(previous_landmarks[old_index] if old_index < len(previous_landmarks) else None)
@@ -1107,6 +1143,84 @@ class MosaicProcessor:
         area = max(0, int(face[2])) * max(0, int(face[3]))
         return area < 1800 or evidence
 
+    def _render_current_regions(self, output: np.ndarray, config: ProcessingConfig) -> np.ndarray:
+        """Apply the already-tracked regions without invoking a detector.
+
+        Preview playback uses this lightweight path between detector updates.
+        It keeps the decoded source frames flowing while sparse optical flow
+        updates the current boxes.  Export continues to use :meth:`process`,
+        so the quality and detection policy of the final file are unchanged.
+        """
+        if config.mode is EffectMode.PERSON:
+            for box in self._person_boxes:
+                if not self._is_excluded(box, output.shape, config.excluded_points):
+                    self._pixelate(output, box, config.block_size)
+                if config.draw_boxes:
+                    self._draw_box(output, box, (72, 196, 255))
+            return output
+        if config.mode is EffectMode.EYES:
+            for index, face in enumerate(self._face_boxes):
+                if self._is_excluded(face, output.shape, config.excluded_points):
+                    continue
+                landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
+                score = self._face_scores[index] if index < len(self._face_scores) else 0.0
+                track_score = self._eye_track_score(index, score)
+                evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
+                candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
+                if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
+                    polygon = _eye_bar_polygon(face, landmarks)
+                    cv2.fillConvexPoly(output, polygon, (255, 255, 255))
+                    cv2.polylines(output, [polygon], True, (220, 220, 220), 1, cv2.LINE_AA)
+                else:
+                    eyes = self._eye_boxes.get(index, ())
+                    if len(eyes) >= 2:
+                        left = min(eye[0] for eye in eyes)
+                        top = min(eye[1] for eye in eyes)
+                        right = max(eye[0] + eye[2] for eye in eyes)
+                        bottom = max(eye[1] + eye[3] for eye in eyes)
+                        pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.55)
+                        x, y, w, h = left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2
+                    elif candidate_allowed:
+                        x, y, w, h = face
+                        x, y, w, h = x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19)
+                    else:
+                        continue
+                    clipped = _clip_box((x, y, w, h), output.shape[1], output.shape[0])
+                    if clipped is not None:
+                        bx, by, bw, bh = clipped
+                        cv2.rectangle(output, (bx, by), (bx + bw, by + bh), (255, 255, 255), -1)
+                        cv2.rectangle(output, (bx, by), (bx + bw, by + bh), (220, 220, 220), 1)
+                if config.draw_boxes:
+                    self._draw_box(output, face, (72, 196, 255))
+            return output
+        for face in self._face_boxes:
+            if not self._is_excluded(face, output.shape, config.excluded_points):
+                mask_box = _expand_box(face, output.shape[1], output.shape[0], margin=0.20)
+                if mask_box is not None:
+                    self._pixelate(output, mask_box, config.block_size)
+            if config.draw_boxes:
+                self._draw_box(output, face, (72, 196, 255))
+        return output
+
+    def render_tracked(self, frame: np.ndarray, config: ProcessingConfig) -> np.ndarray:
+        """Render a frame using tracked regions and no DNN/Haar inference.
+
+        This is deliberately a preview-only fast path.  Optical flow keeps
+        the boxes moving on every decoded frame, while the next detector pass
+        refreshes them and rejects stale tracks.  It avoids the visible jumps
+        caused by waiting for a full detector inference before displaying the
+        next source frame.
+        """
+        if frame is None or frame.size == 0:
+            return frame
+        output = frame.copy()
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        if self._face_boxes:
+            self._face_flow_ok = self._track_boxes_with_optical_flow(gray)
+        self._frame_index += 1
+        self._previous_gray = gray
+        return self._render_current_regions(output, config)
+
     def privacy_regions(self, frame_shape: Sequence[int], config: ProcessingConfig) -> list[dict]:
         """Return the regions used by the current frame's privacy effect.
 
@@ -1243,62 +1357,7 @@ class MosaicProcessor:
         self._frame_index += 1
         self._previous_gray = gray
 
-        if config.mode is EffectMode.PERSON:
-            for box in self._person_boxes:
-                if not self._is_excluded(box, frame.shape, config.excluded_points):
-                    self._pixelate(output, box, config.block_size)
-                if config.draw_boxes:
-                    self._draw_box(output, box, (72, 196, 255))
-        elif config.mode is EffectMode.EYES:
-            for index, face in enumerate(self._face_boxes):
-                if self._is_excluded(face, frame.shape, config.excluded_points):
-                    continue
-                landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
-                score = self._face_scores[index] if index < len(self._face_scores) else 0.0
-                track_score = self._eye_track_score(index, score)
-                evidence = self._eye_evidence[index] if index < len(self._eye_evidence) else False
-                candidate_allowed = self._eye_candidate_allowed(face, track_score, evidence)
-                if candidate_allowed and self._landmarks_are_plausible(face, landmarks):
-                    # YuNet returns eye landmarks. A compact rotated polygon
-                    # follows head tilt while staying inside the face box.
-                    polygon = _eye_bar_polygon(face, landmarks)
-                    cv2.fillConvexPoly(output, polygon, (255, 255, 255))
-                    cv2.polylines(output, [polygon], True, (220, 220, 220), 1, cv2.LINE_AA)
-                else:
-                    eyes = self._eye_boxes.get(index, ())
-                    if len(eyes) >= 2:
-                        # Extend the two eye boxes into one clean privacy bar.
-                        left = min(eye[0] for eye in eyes)
-                        top = min(eye[1] for eye in eyes)
-                        right = max(eye[0] + eye[2] for eye in eyes)
-                        bottom = max(eye[1] + eye[3] for eye in eyes)
-                        pad_x, pad_y = round((right - left) * 0.12), round((bottom - top) * 0.55)
-                        x, y, w, h = left - pad_x, top - pad_y, right - left + pad_x * 2, bottom - top + pad_y * 2
-                    elif candidate_allowed:
-                        x, y, w, h = face
-                        x, y, w, h = x + round(w * 0.12), y + round(h * 0.30), round(w * 0.76), round(h * 0.19)
-                    else:
-                        continue
-                    clipped = _clip_box((x, y, w, h), output.shape[1], output.shape[0])
-                    if clipped is not None:
-                        bx, by, bw, bh = clipped
-                        cv2.rectangle(output, (bx, by), (bx + bw, by + bh), (255, 255, 255), -1)
-                        cv2.rectangle(output, (bx, by), (bx + bw, by + bh), (220, 220, 220), 1)
-                if config.draw_boxes:
-                    self._draw_box(output, face, (72, 196, 255))
-        else:
-            for face in self._face_boxes:
-                if not self._is_excluded(face, frame.shape, config.excluded_points):
-                    # Keep a measured margin around the detector box. It
-                    # covers jitter while avoiding a block that dominates a
-                    # small face or nearby person.
-                    mask_box = _expand_box(face, frame.shape[1], frame.shape[0], margin=0.20)
-                    if mask_box is not None:
-                        self._pixelate(output, mask_box, config.block_size)
-                if config.draw_boxes:
-                    self._draw_box(output, face, (72, 196, 255))
-
-        return output
+        return self._render_current_regions(output, config)
 
 
 

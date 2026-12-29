@@ -1,5 +1,5 @@
 param(
-    [string]$PartsDirectory = $PSScriptRoot,
+    [string]$PartsDirectory = (Join-Path $PSScriptRoot 'releases'),
     [string]$Output = (Join-Path $PSScriptRoot 'FaceMosaicStudio-windows-x64.zip')
 )
 $ErrorActionPreference = 'Stop'
@@ -16,7 +16,7 @@ try {
     }
 } finally { $outStream.Dispose() }
 $hash = (Get-FileHash -LiteralPath $Output -Algorithm SHA256).Hash.ToLowerInvariant()
-$expected = '5330c706b276c07e92826952cabbe125efac2dd3dcae0ef5d45b0d84a327b0c2'
+$expected = 'fa618ad810dc09d5de56c2c96937c1f991370dc53628e3584b03771fc9c87dfa'
 if ($hash -ne $expected) { throw "SHA-256 mismatch. Expected $expected, got $hash" }
 Write-Host "Reassembled $Output"
 Write-Host "SHA-256 $hash"

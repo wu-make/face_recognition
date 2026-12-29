@@ -128,6 +128,48 @@ class ProcessorTests(unittest.TestCase):
         # explicit high-recall opt-in before they can create a privacy mask.
         self.assertEqual(boxes, [])
 
+    def test_low_score_large_patch_is_filtered_with_real_people_in_scene(self):
+        class FakeScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [(451, 285, 46, 57)], [np.asarray(
+                    [[466.8, 304.3], [474.8, 310.0], [461.0, 313.0],
+                     [458.3, 323.5], [464.3, 327.9]], dtype=np.float32
+                )], [0.257]
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((720, 1280, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(boxes, [])
+        self.assertEqual(scores, [])
+
+    def test_medium_face_candidate_needs_body_context_when_second_model_is_weak(self):
+        class FakeScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [(458, 273, 32, 37)], [np.asarray(
+                    [[463.6, 286.0], [474.3, 286.9], [465.5, 294.7],
+                     [464.8, 301.2], [472.1, 301.8]], dtype=np.float32
+                )], [0.508]
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [(460, 275, 29, 36)],
+            [np.asarray([[468, 288], [476, 288], [470, 296], [470, 303], [476, 304]], dtype=np.float32)],
+            [0.627],
+        )
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((720, 1280, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(boxes, [])
+        self.assertEqual(scores, [])
+
     def test_face_track_ids_survive_detector_reordering(self):
         # Exercise the dependency-free tracker through two synthetic track sets.
         try:

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-29",
+  "source_video": {"name": "双臂活体视频.mp4", "width": 1280, "height": 720, "fps": 30.0, "frames": 1185},
+  "unit_tests": {"passed": 32, "failed": 0},
+  "false_positive_fix": {
+    "frame_500_removed": true,
+    "frame_640_removed": true,
+    "policy": "weak large candidates require strong second-model confirmation or body context"
+  },
+  "worker_clock": {
+    "1x": {"seconds": 4, "packets": 166, "first": 0, "last": 165, "unique_diffs": [1], "approx_source_fps": 41.25},
+    "2x": {"seconds": 4, "packets": 121, "first": 0, "last": 231, "approx_source_fps": 57.75}
+  },
+  "ui_screenshots": [
+    "assets/ui-speed-1x-latest.png",
+    "assets/ui-speed-2x-latest.png",
+    "assets/ui-speed-2x-after-latest.png"
+  ],
+  "cpu_note": "At 1x source frames remain consecutive. At speeds above 1x the clock is source-fps based and may skip frames when CPU inference cannot keep up."
+}

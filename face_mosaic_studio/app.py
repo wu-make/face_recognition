@@ -56,6 +56,19 @@ class ExportProgress:
     error: str = ""
 
 
+def playback_frame_index(anchor_frame: int, elapsed_seconds: float, fps: float, speed: float) -> int:
+    """Map wall-clock playback time to a source frame index.
+
+    The detector may take longer than one source frame interval on a CPU-only
+    machine. Playback still follows the video's clock by skipping intermediate
+    source frames instead of letting inference time silently turn 2x into 1x.
+    """
+    safe_fps = max(1.0, float(fps))
+    safe_speed = max(0.25, min(3.0, float(speed)))
+    elapsed = max(0.0, float(elapsed_seconds))
+    return max(int(anchor_frame), int(anchor_frame) + int(elapsed * safe_fps * safe_speed))
+
+
 class PreviewFrameCache:
     """Small LRU cache for decoded and processed seek frames.
 
@@ -152,56 +165,109 @@ class PreviewWorker(threading.Thread):
         if not capture.isOpened():
             self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -1))
             return
-        fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
-        frame_interval = 1.0 / max(1.0, fps)
-        index = 0
-        next_deadline = time.monotonic()
+        fps = max(1.0, float(capture.get(cv2.CAP_PROP_FPS) or 25.0))
+        total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
+        next_frame = 0
+        anchor_frame = 0
+        anchor_time = time.monotonic()
+        last_speed: float | None = None
+        was_paused = False
         try:
             while not self.stop_event.is_set():
                 seek_target = self._take_seek()
                 did_seek = seek_target is not None
                 if seek_target is not None:
-                    capture.set(cv2.CAP_PROP_POS_FRAMES, seek_target)
-                    index = seek_target
+                    next_frame = max(0, int(seek_target))
+                    capture.set(cv2.CAP_PROP_POS_FRAMES, next_frame)
                     self.processor.reset()
-                # Scrubbing must still render the requested frame while the
-                # normal playback loop is paused during a drag operation.
+                    anchor_frame = next_frame
+                    anchor_time = time.monotonic()
+                    last_speed = None
+
+                # A pause must stop the playback clock. Resetting the anchor on
+                # resume prevents a long pause from turning into a large jump.
                 if self.pause_event.is_set() and not did_seek:
-                    self.stop_event.wait(0.08)
+                    was_paused = True
+                    self.stop_event.wait(0.05)
                     continue
+                if was_paused and not did_seek:
+                    anchor_frame = next_frame
+                    anchor_time = time.monotonic()
+                    last_speed = None
+                    was_paused = False
+
+                if total_frames and next_frame >= total_frames:
+                    self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
+                    break
+
+                speed = max(0.25, min(3.0, float(self.speed_getter())))
+                now = time.monotonic()
+                if not did_seek:
+                    if last_speed is None or abs(speed - last_speed) > 1e-6:
+                        # Changing speed re-anchors at the next source frame so
+                        # the first frame after a speed change is immediate.
+                        anchor_frame = next_frame
+                        anchor_time = now
+                        last_speed = speed
+                    # At normal speed, never discard source frames.  A CPU
+                    # detector can make the preview run below real time, but
+                    # the displayed sequence remains consecutive and therefore
+                    # visually stable.  Speeds above 1x retain wall-clock
+                    # semantics and skip only when the requested rate cannot
+                    # be met by the available CPU.
+                    if speed <= 1.0:
+                        target_frame = next_frame
+                    else:
+                        target_frame = playback_frame_index(
+                            anchor_frame, now - anchor_time, fps, speed
+                        )
+                    if target_frame < next_frame:
+                        due = (next_frame - anchor_frame) / (fps * speed)
+                        wait_time = anchor_time + due - now
+                        if wait_time > 0:
+                            self.stop_event.wait(min(wait_time, 0.05))
+                            continue
+                    if target_frame > next_frame:
+                        skip_count = target_frame - next_frame
+                        # Small skips are cheaper and more accurate as grabs.
+                        # Larger skips use the decoder's random seek path.
+                        if skip_count <= 8:
+                            for _ in range(skip_count):
+                                if not capture.grab():
+                                    break
+                        else:
+                            capture.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
+                        next_frame = target_frame
+
                 ok, frame = capture.read()
                 if not ok:
                     self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
                     break
+                output_index = next_frame
                 config = self.config_getter()
                 cache_key = (
-                    int(index), config.mode.value, int(config.block_size),
+                    int(output_index), config.mode.value, int(config.block_size),
                     int(config.detection_interval), bool(config.high_recall),
                 )
                 output = self.frame_cache.get(cache_key) if did_seek else None
                 if output is None:
-                    output = self.processor.process(frame, config)
+                    interval = max(1, int(config.detection_interval))
+                    needs_detector = (
+                        did_seek
+                        or self.processor._frame_index % interval == 0
+                        or not self.processor._face_boxes
+                        or (config.mode is EffectMode.EYES and not self.processor._eye_boxes)
+                        or (config.mode is EffectMode.PERSON and not self.processor._person_boxes)
+                    )
+                    output = (
+                        self.processor.process(frame, config)
+                        if needs_detector
+                        else self.processor.render_tracked(frame, config)
+                    )
                     if did_seek:
                         self.frame_cache.put(cache_key, output)
-                # Do not discard a completed seek while dragging.  Each
-                # queued position is intentionally visible in the canvas so
-                # the image follows the slider instead of jumping to its end.
-                self._put_latest(PreviewPacket(output, index, is_seek=did_seek))
-                index += 1
-                if did_seek:
-                    # Seek frames should appear as soon as they are ready.
-                    next_deadline = time.monotonic()
-                    continue
-                # Pace against the source video's wall clock. Adding a full
-                # sleep after inference made processing time count twice, so
-                # 2x playback was slower than two source frames per second.
-                speed = max(0.25, min(3.0, float(self.speed_getter())))
-                next_deadline += frame_interval / speed
-                wait_time = next_deadline - time.monotonic()
-                if wait_time < 0:
-                    next_deadline = time.monotonic()
-                    wait_time = 0.0
-                self.stop_event.wait(wait_time)
+                self._put_latest(PreviewPacket(output, output_index, is_seek=did_seek))
+                next_frame = output_index + 1
         finally:
             capture.release()
 
@@ -423,7 +489,12 @@ class FaceMosaicStudio(tk.Tk):
 
         self.mode_var = tk.StringVar(value=EffectMode.FACE.value)
         self.block_var = tk.IntVar(value=16)
-        self.interval_var = tk.IntVar(value=1)
+        # Detector inference is considerably slower than source decoding on a
+        # CPU-only machine.  Fifteen-frame refreshes plus optical-flow
+        # rendering keep a 30 fps preview close to real time while refreshing
+        # boxes twice per second.  Users can lower this to 1 for a stricter
+        # detector cadence when throughput is sufficient.
+        self.interval_var = tk.IntVar(value=15)
         self.box_var = tk.BooleanVar(value=False)
         self.high_recall_var = tk.BooleanVar(value=True)
         self.speed_var = tk.StringVar(value="1x")
@@ -525,8 +596,8 @@ class FaceMosaicStudio(tk.Tk):
         self.block_value_label = ttk.Label(row, text="16 px", style="Panel.TLabel")
         self.block_value_label.pack(side="right")
         ttk.Scale(controls, from_=6, to=40, variable=self.block_var, command=self._block_changed).pack(fill="x", padx=18, pady=(4, 11))
-        ttk.Label(controls, text="检测间隔（帧）", style="Panel.TLabel").pack(anchor="w", padx=18)
-        interval = ttk.Spinbox(controls, from_=1, to=8, textvariable=self.interval_var, width=7)
+        ttk.Label(controls, text="检测间隔（帧，跟踪补帧）", style="Panel.TLabel").pack(anchor="w", padx=18)
+        interval = ttk.Spinbox(controls, from_=1, to=16, textvariable=self.interval_var, width=7)
         interval.pack(anchor="w", padx=18, pady=(4, 12))
         ttk.Checkbutton(controls, text="显示检测框（调试）", variable=self.box_var).pack(anchor="w", padx=18, pady=(0, 18))
         ttk.Checkbutton(
@@ -607,7 +678,7 @@ class FaceMosaicStudio(tk.Tk):
 
     def _read_config_from_ui(self) -> ProcessingConfig:
         try:
-            interval = max(1, min(8, int(self.interval_var.get())))
+            interval = max(1, min(16, int(self.interval_var.get())))
         except (TypeError, ValueError, tk.TclError):
             interval = 2
         return ProcessingConfig(
