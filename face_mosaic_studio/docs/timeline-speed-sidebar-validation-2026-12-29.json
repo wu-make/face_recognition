@@ -1,0 +1,28 @@
+{
+  "test_date": "2026-12-29 UTC",
+  "automated_unit_tests": {"passed": 28, "failed": 0},
+  "headless_preview": {
+    "source": "D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4",
+    "requested_frames": [0, 30, 60],
+    "received_frames": [0, 30, 60],
+    "drag_followed": true
+  },
+  "ui_smoke_test": {
+    "source_fps": 30.0,
+    "total_frames": 1185,
+    "action_bar": "visible and fixed at sidebar bottom",
+    "speed_targets": {"1x": 30.0, "1.5x": 45.0, "2x": 60.0},
+    "timeline": "single slider updated the processed canvas while dragging",
+    "notes": [
+      "The UI rendered the seek packets in order instead of replacing them with only the final packet.",
+      "The preview queue regression test keeps seek packets ordered under a bounded queue.",
+      "On CPU, the achievable processing throughput can be below the requested target fps when detection is expensive."
+    ]
+  },
+  "package": {
+    "exe_sha256": "37fab7fa42a8bac2d326f55a7ae34b1c6e1077645ad0902dc7dcedb825a1af50",
+    "zip_sha256": "0c91ef5d60c38b734b129ba52b4a003e52d9080709477c09461ecad5e017a525",
+    "zip_size_bytes": 77173265,
+    "bundled_ffmpeg_sha256": "8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e"
+  }
+}

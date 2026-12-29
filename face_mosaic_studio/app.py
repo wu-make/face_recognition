@@ -45,6 +45,7 @@ except ImportError:
 class PreviewPacket:
     frame: np.ndarray
     index: int
+    is_seek: bool = False
 
 
 @dataclass
@@ -101,7 +102,7 @@ class PreviewWorker(threading.Thread):
         # the last one.  A short FIFO lets the preview visibly follow the
         # pointer while bounding work after a very fast drag.
         self.seek_targets: deque[int] = deque()
-        self.max_seek_backlog = 32
+        self.max_seek_backlog = 512
         self.processor = MosaicProcessor()
         self.frame_cache = PreviewFrameCache(capacity=24)
 
@@ -124,6 +125,16 @@ class PreviewWorker(threading.Thread):
             return bool(self.seek_targets)
 
     def _put_latest(self, packet: PreviewPacket) -> None:
+        # Keep slider frames in order. Replacing them with the newest packet
+        # makes a fast drag appear to jump straight to its final frame.
+        if packet.is_seek:
+            while not self.stop_event.is_set():
+                try:
+                    self.output_queue.put(packet, timeout=0.05)
+                    return
+                except queue.Full:
+                    continue
+            return
         try:
             self.output_queue.put_nowait(packet)
         except queue.Full:
@@ -142,8 +153,9 @@ class PreviewWorker(threading.Thread):
             self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -1))
             return
         fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
-        delay = max(0.005, 1.0 / min(fps, 60.0))
+        frame_interval = 1.0 / max(1.0, fps)
         index = 0
+        next_deadline = time.monotonic()
         try:
             while not self.stop_event.is_set():
                 seek_target = self._take_seek()
@@ -174,12 +186,22 @@ class PreviewWorker(threading.Thread):
                 # Do not discard a completed seek while dragging.  Each
                 # queued position is intentionally visible in the canvas so
                 # the image follows the slider instead of jumping to its end.
-                self._put_latest(PreviewPacket(output, index))
+                self._put_latest(PreviewPacket(output, index, is_seek=did_seek))
                 index += 1
-                # The queue is bounded, so the UI receives the newest frame
-                # without building a large memory backlog on slower machines.
+                if did_seek:
+                    # Seek frames should appear as soon as they are ready.
+                    next_deadline = time.monotonic()
+                    continue
+                # Pace against the source video's wall clock. Adding a full
+                # sleep after inference made processing time count twice, so
+                # 2x playback was slower than two source frames per second.
                 speed = max(0.25, min(3.0, float(self.speed_getter())))
-                self.stop_event.wait(max(0.005, delay / speed))
+                next_deadline += frame_interval / speed
+                wait_time = next_deadline - time.monotonic()
+                if wait_time < 0:
+                    next_deadline = time.monotonic()
+                    wait_time = 0.0
+                self.stop_event.wait(wait_time)
         finally:
             capture.release()
 
@@ -382,7 +404,7 @@ class FaceMosaicStudio(tk.Tk):
         self.frame_transform = (0.0, 0.0, 1.0)
         self.excluded_points: list[tuple[float, float]] = []
         self.image_ref: ImageTk.PhotoImage | None = None
-        self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=2)
+        self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=64)
         self.export_queue: queue.Queue[ExportProgress] = queue.Queue(maxsize=4)
         self.draft_queue: queue.Queue[DraftProgress] = queue.Queue(maxsize=4)
         self.preview_stop = threading.Event()
@@ -405,7 +427,9 @@ class FaceMosaicStudio(tk.Tk):
         self.box_var = tk.BooleanVar(value=False)
         self.high_recall_var = tk.BooleanVar(value=True)
         self.speed_var = tk.StringVar(value="1x")
+        self.speed_hint_var = tk.StringVar(value="目标 25 fps")
         self.output_format_var = tk.StringVar(value="mp4")
+        self.source_fps = 25.0
         self.timeline_var = tk.DoubleVar(value=0)
         self.timeline_dragging = False
         self.timeline_resume_after = False
@@ -417,7 +441,7 @@ class FaceMosaicStudio(tk.Tk):
         self._configure_styles()
         self._build_ui()
         self._sync_config()
-        self.preview_after_id = self.after(30, self._drain_preview)
+        self.preview_after_id = self.after(15, self._drain_preview)
         self.export_after_id = self.after(100, self._drain_export)
         self.draft_after_id = self.after(100, self._drain_draft)
 
@@ -449,9 +473,32 @@ class FaceMosaicStudio(tk.Tk):
         root = ttk.Frame(self)
         root.pack(fill="both", expand=True, padx=18, pady=18)
 
-        controls = ttk.Frame(root, style="Panel.TFrame", width=300)
-        controls.pack(side="left", fill="y", padx=(0, 14))
-        controls.pack_propagate(False)
+        controls_shell = ttk.Frame(root, style="Panel.TFrame", width=320)
+        controls_shell.pack(side="left", fill="y", padx=(0, 14))
+        controls_shell.pack_propagate(False)
+        sidebar_canvas = tk.Canvas(controls_shell, background=self.PANEL, highlightthickness=0, borderwidth=0)
+        sidebar_scroll = ttk.Scrollbar(controls_shell, orient="vertical", command=sidebar_canvas.yview)
+        sidebar_canvas.configure(yscrollcommand=sidebar_scroll.set)
+        sidebar_scroll.pack(side="right", fill="y")
+        actions = ttk.Frame(controls_shell, style="Panel.TFrame")
+        actions.pack(side="bottom", fill="x", padx=8, pady=(4, 8))
+        sidebar_canvas.pack(side="left", fill="both", expand=True)
+        controls = ttk.Frame(sidebar_canvas, style="Panel.TFrame")
+        sidebar_window = sidebar_canvas.create_window((0, 0), window=controls, anchor="nw")
+
+        def update_sidebar_region(_event=None):
+            sidebar_canvas.configure(scrollregion=sidebar_canvas.bbox("all"))
+
+        def resize_sidebar_content(event):
+            sidebar_canvas.itemconfigure(sidebar_window, width=event.width)
+
+        def scroll_sidebar(event):
+            sidebar_canvas.yview_scroll(int(-event.delta / 120), "units")
+
+        controls.bind("<Configure>", update_sidebar_region)
+        sidebar_canvas.bind("<Configure>", resize_sidebar_content)
+        sidebar_canvas.bind("<Enter>", lambda _event: sidebar_canvas.bind_all("<MouseWheel>", scroll_sidebar))
+        sidebar_canvas.bind("<Leave>", lambda _event: sidebar_canvas.unbind_all("<MouseWheel>"))
         preview_side = ttk.Frame(root)
         preview_side.pack(side="right", fill="both", expand=True)
 
@@ -496,12 +543,6 @@ class FaceMosaicStudio(tk.Tk):
         ).pack(side="right")
 
         ttk.Separator(controls).pack(fill="x", padx=18, pady=(0, 18))
-        self.play_button = ttk.Button(controls, text="▶  播放预览", command=self._toggle_play, style="Secondary.TButton")
-        self.play_button.pack(fill="x", padx=18, pady=4)
-        self.export_button = ttk.Button(controls, text="⇩  导出处理后视频", command=self._export_video, style="Accent.TButton")
-        self.export_button.pack(fill="x", padx=18, pady=4)
-        self.draft_button = ttk.Button(controls, text="▣  导出可编辑草稿", command=self._export_draft, style="Secondary.TButton")
-        self.draft_button.pack(fill="x", padx=18, pady=4)
         ttk.Label(
             controls,
             text="草稿包包含独立遮挡块、原视频、处理预览、黑白遮罩和逐帧标注。导入剪辑软件后可单独删除、移动或缩放每个遮挡块。",
@@ -509,6 +550,13 @@ class FaceMosaicStudio(tk.Tk):
             wraplength=250,
         ).pack(anchor="w", padx=18, pady=(4, 0))
         ttk.Label(controls, text="处理完全在本机进行，视频不会上传。", style="Muted.Panel.TLabel", wraplength=250).pack(anchor="w", padx=18, pady=(20, 0))
+
+        self.play_button = ttk.Button(actions, text="▶  播放预览", command=self._toggle_play, style="Secondary.TButton")
+        self.play_button.pack(fill="x", pady=2)
+        self.export_button = ttk.Button(actions, text="⇩  导出处理后视频", command=self._export_video, style="Accent.TButton")
+        self.export_button.pack(fill="x", pady=2)
+        self.draft_button = ttk.Button(actions, text="▣  导出可编辑草稿", command=self._export_draft, style="Secondary.TButton")
+        self.draft_button.pack(fill="x", pady=2)
 
         header = ttk.Frame(preview_side)
         header.pack(fill="x", pady=(0, 10))
@@ -536,6 +584,7 @@ class FaceMosaicStudio(tk.Tk):
         speed_box = ttk.Combobox(playback, textvariable=self.speed_var, values=("0.25x", "0.5x", "1x", "1.5x", "2x", "3x"), state="readonly", width=7)
         speed_box.pack(side="left", padx=(8, 0))
         speed_box.bind("<<ComboboxSelected>>", self._speed_changed)
+        ttk.Label(playback, textvariable=self.speed_hint_var, foreground=self.MUTED).pack(side="left", padx=(8, 0))
         ttk.Label(playback, textvariable=self.progress_text, anchor="e").pack(side="right")
 
     def _block_changed(self, value: str) -> None:
@@ -587,6 +636,7 @@ class FaceMosaicStudio(tk.Tk):
             value = 1.0
         with self.config_lock:
             self.playback_speed = max(0.25, min(3.0, value))
+        self.speed_hint_var.set(f"目标 {self.source_fps * self.playback_speed:.1f} fps")
 
     def _timeline_press(self, _event=None) -> None:
         self.timeline_dragging = True
@@ -640,9 +690,11 @@ class FaceMosaicStudio(tk.Tk):
             messagebox.showerror("导入失败", "无法读取该视频。请确认文件没有损坏，并安装了对应的系统编解码器。")
             return
         self.source_path = path
+        self.source_fps = max(1.0, float(capture.get(cv2.CAP_PROP_FPS) or 25.0))
         self.total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT)))
         self.video_size = (int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)))
         capture.release()
+        self.speed_hint_var.set(f"目标 {self.source_fps * self.playback_speed:.1f} fps")
         self.current_index = 0
         self.current_frame = None
         self.excluded_points.clear()
@@ -695,21 +747,13 @@ class FaceMosaicStudio(tk.Tk):
 
     def _drain_preview(self) -> None:
         self._sync_config()
-        packet = None
-        if self.timeline_dragging:
-            # Keep one completed scrub frame on screen long enough to be
-            # observable.  Draining the whole queue in one callback would
-            # collapse a fast drag back to its last packet.
-            try:
-                packet = self.preview_queue.get_nowait()
-            except queue.Empty:
-                packet = None
-        else:
-            while True:
-                try:
-                    packet = self.preview_queue.get_nowait()
-                except queue.Empty:
-                    break
+        # Render at most one packet per UI tick. Draining the queue in one
+        # callback collapsed a drag sequence into its final frame and also
+        # made the apparent playback speed depend on queue depth.
+        try:
+            packet = self.preview_queue.get_nowait()
+        except queue.Empty:
+            packet = None
         if packet is not None:
             if packet.index == -1:
                 self.status_var.set("视频打开失败")
@@ -728,7 +772,7 @@ class FaceMosaicStudio(tk.Tk):
                     self.progress_var.set(100 * (packet.index + 1) / self.total_frames)
                     self.progress_text.set(f"{packet.index + 1} / {self.total_frames} 帧")
                 self.status_var.set("正在预览")
-        self.preview_after_id = self.after(30, self._drain_preview)
+        self.preview_after_id = self.after(15, self._drain_preview)
 
     def _draw_preview(self, frame: np.ndarray) -> None:
         if frame is None or frame.size == 0:

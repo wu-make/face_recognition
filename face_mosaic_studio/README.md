@@ -14,7 +14,7 @@
 - 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
 - 播放位置滑块就是预览进度条。拖动时会把连续位置放入短队列，处理画面按拖动路径逐个刷新，松开后清理旧请求并优先显示最终位置。
-- 播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
+- 播放速度支持 0.25x 到 3x，并按源视频帧率计算目标速度，例如 30 fps 视频选择 2x 时显示目标 60 fps。CPU 检测较慢时会以可达到的实时速度运行，不会人为重复等待。导出对话框支持 MP4、AVI 和 MKV。
 - 默认使用 SCRFD 2.5G，并用 YuNet 做补检和大框二次确认，过滤汽车外观、背景纹理等明显误检。
 
 ## 使用
@@ -24,7 +24,7 @@
 3. 想保留某个人时，在预览中的脸上单击。黄色圆点是跳过锚点。
 4. 拖动播放位置滑块查看任意位置，拖动过程中画面会持续刷新。人多或移动快时建议保持检测间隔为 1。
 5. 需要直接成片时，点击“导出处理后视频”。
-6. 需要人工检查或二次创作时，点击“导出可编辑草稿”。草稿包说明见 [docs/editable-draft.md](docs/editable-draft.md)。
+6. 需要人工检查或二次创作时，点击“导出可编辑草稿”。草稿包说明见 [docs/editable-draft.md](docs/editable-draft.md)。三个导出按钮固定在左侧底部，侧栏内容较长时可以独立滚动，不会遮住按钮。
 
 ## 可编辑草稿
 
@@ -43,7 +43,7 @@ python app.py
 
 ## Windows 打包版
 
-在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。仓库也附带已经验证过的压缩包 [FaceMosaicStudio-windows-x64.zip](releases/FaceMosaicStudio-windows-x64.zip)，校验值在同目录的 `.sha256` 文件中。
+在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-preview-fix) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。

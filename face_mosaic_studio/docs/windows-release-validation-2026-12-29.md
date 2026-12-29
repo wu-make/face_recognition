@@ -4,19 +4,19 @@ Test date 2026-12-29 UTC
 
 ## Package
 
-The Windows package was rebuilt from the current source after commit `2b3c75ad2b861261120f436d7e884e557298d7de` with PyInstaller 6.22.3. The ZIP now contains the application, usage guide, the bundled `ffmpeg.exe` and its `FFmpeg-LICENSE.txt` notice, so audio muxing does not depend on a separate system installation.
+The Windows package was rebuilt from the current source with PyInstaller 6.22.3. The large ZIP is attached to the GitHub release so the source commit can be pushed without a large binary upload timeout. The ZIP now contains the application, usage guide, the bundled `ffmpeg.exe` and its `FFmpeg-LICENSE.txt` notice, so audio muxing does not depend on a separate system installation.
 
-- Package: `releases/FaceMosaicStudio-windows-x64.zip`
-- ZIP SHA-256: `5e5cf15eb38bf981e1e5f329182c82a45bad5a7eea20208f17998357a1da3eff`
-- Embedded EXE SHA-256: `68812cd1e3341c628a9b076e9109320bb5f4345067f870f015f91d0c2ff76539`
+- Package: GitHub release asset `FaceMosaicStudio-windows-x64.zip` in `v2026.12.29-preview-fix`
+- ZIP SHA-256: `0c91ef5d60c38b734b129ba52b4a003e52d9080709477c09461ecad5e017a525`
+- Embedded EXE SHA-256: `37fab7fa42a8bac2d326f55a7ae34b1c6e1077645ad0902dc7dcedb825a1af50`
 - Bundled ffmpeg SHA-256: `8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e`
-- ZIP size: 77,171,025 bytes
+- ZIP size: 77,173,265 bytes
 
 ## Automated checks
 
 | Check | Result | Details |
 | --- | --- | --- |
-| Python unit tests | pass | 27 passed, 0 failed |
+| Python unit tests | pass | 28 passed, 0 failed |
 | EXE headless preview | pass | Requested 0, 30, 60 and received all three in order |
 | Bundled ffmpeg resolution | pass | EXE ran from an unpacked release folder and found adjacent ffmpeg.exe |
 | MP4 export with audio | pass | 30 video frames plus AAC audio |
@@ -41,3 +41,6 @@ The AVI implementation fixes the frame rate during the ffmpeg pass. This avoids 
 The source was `D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4`, a 39.54-second 1280x720 HEVC video with AAC mono audio. The sample files stay in `D:/Temp` because publication rights for the local source were not established.
 
 The follow-up playback, black-frame, decoder and audio/video sync checks are recorded in [windows-playback-validation-2026-12-29.md](windows-playback-validation-2026-12-29.md).
+
+
+Timeline dragging, source-FPS playback pacing and the fixed sidebar action bar are recorded in [timeline-speed-sidebar-validation-2026-12-29.md](timeline-speed-sidebar-validation-2026-12-29.md).

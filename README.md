@@ -23,7 +23,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 如果希望完全不安装 Python，可以在 `face_mosaic_studio` 目录运行 `build_windows.bat`，得到 `dist/FaceMosaicStudio-windows-x64.zip`。解压后直接双击 `FaceMosaicStudio.exe`。
 
-也可以直接下载仓库里的 [Windows 压缩包](face_mosaic_studio/releases/FaceMosaicStudio-windows-x64.zip)，校验值见同目录的 `.sha256` 文件。
+也可以下载最新的 [Windows 修正版发布包](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-preview-fix)，校验值见发布说明。仓库内仍保留历史压缩包。
 
 2026-12-29 重新构建的 EXE、CPU 无窗口预览、导出和可编辑草稿检查见 [Windows release validation](face_mosaic_studio/docs/windows-release-validation-2026-12-29.md)。
 发布包内含 `ffmpeg.exe`，直接导出 MP4、AVI 和 MKV 时会保留源视频音频。
@@ -31,7 +31,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 补检与大框二次确认，再配合短时光流跟踪，减少远处小脸漏检、汽车误检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 
-播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。
+播放位置滑块和预览进度合并为一个控件，拖动过程中会逐个刷新对应的处理画面。播放速度按源视频帧率计算目标速度，例如 30 fps 视频选择 2x 时显示目标 60 fps。CPU 检测较慢时会以可达到的实时速度运行，不会人为重复等待。左侧三个导出按钮固定在底部，侧栏内容可以独立滚动。导出对话框支持 MP4、AVI 和 MKV。
 
 公开样例抽帧结果是 `crosswalk_red_car` 最多 31 张脸，`pedestrians_summer_street` 最多 30 张脸，`street_person_in_red` 最多 20 张脸，`yoga_warrior_pose` 最多 12 张脸。带真值的合成回归结果是整脸召回率 100%、整脸隐私区域覆盖率 100%、眼部白条覆盖率 100%。这些是对应测试素材的结果，不代表所有真实视频都能达到同样数值。
 
