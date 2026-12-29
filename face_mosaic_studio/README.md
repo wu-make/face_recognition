@@ -47,6 +47,7 @@ python app.py
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
+如果下载完整 ZIP 不稳定，仓库的 `releases/FaceMosaicStudio-windows-x64-latest.json` 记录了 16 个分片和 SHA-256。把分片放在同一目录后运行 `reassemble_latest_package.ps1` 可重新生成完整 ZIP。
 三种格式的实际播放、音画同步、黑帧和完整解码检查见 [windows-playback-validation-2026-12-29.md](docs/windows-playback-validation-2026-12-29.md)。
 
 ## 稳定遮挡说明
