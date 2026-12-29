@@ -117,11 +117,12 @@ jobs:
           if release.get("draft") or release.get("prerelease"):
               raise SystemExit("published release is still draft or prerelease")
           body = release.get("body") or ""
+          body_without_separators = body.replace(",", "").replace("_", "")
           expected_hash = manifest["sha256"].lower()
           expected_size = str(manifest["size_bytes"])
           expected_parts = str(manifest["parts"])
           for marker in (expected_hash, expected_size, expected_parts):
-              if marker not in body:
+              if marker not in body and marker not in body_without_separators:
                   raise SystemExit(f"release notes do not contain expected marker: {marker}")
           print(f"release ok: {tag}, {expected_parts} parts, sha256={expected_hash}")
           PY
