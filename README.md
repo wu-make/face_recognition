@@ -25,6 +25,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 也可以直接下载仓库里的 [Windows 压缩包](face_mosaic_studio/releases/FaceMosaicStudio-windows-x64.zip)，校验值见同目录的 `.sha256` 文件。
 
+2026-12-29 重新构建的 EXE、CPU 无窗口预览、导出和可编辑草稿检查见 [Windows release validation](face_mosaic_studio/docs/windows-release-validation-2026-12-29.md)。
+
 默认开启高覆盖检测。它会用 SCRFD 2.5G 主检测、YuNet 补检与大框二次确认，再配合短时光流跟踪，减少远处小脸漏检、汽车误检与框抖动。整脸模式还会扩大隐私边界，眼部模式优先使用五点关键点生成白条。
 
 播放位置滑块和预览进度合并为一个控件，拖动过程中会持续刷新对应的处理画面。播放速度支持 0.25x 到 3x，导出对话框支持 MP4、AVI 和 MKV。

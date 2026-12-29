@@ -850,7 +850,10 @@ def _run_headless_command() -> int | None:
             for frame_index in requested:
                 worker.request_seek(frame_index)
             received: list[int] = []
-            deadline = time.monotonic() + max(10.0, 2.0 * len(requested))
+            # CPU-only SCRFD/YuNet inference can take several seconds on a
+            # cold frame.  A short fixed timeout made the release smoke check
+            # report a false seek failure on machines without a GPU.
+            deadline = time.monotonic() + max(30.0, 10.0 * len(requested))
             while time.monotonic() < deadline and len(received) < len(requested):
                 try:
                     packet = packets.get(timeout=0.25)

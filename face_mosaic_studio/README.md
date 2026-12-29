@@ -45,6 +45,8 @@ python app.py
 
 在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。仓库也附带已经验证过的压缩包 [FaceMosaicStudio-windows-x64.zip](releases/FaceMosaicStudio-windows-x64.zip)，校验值在同目录的 `.sha256` 文件中。
 
+2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
+
 ## 稳定遮挡说明
 
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。

@@ -1,0 +1,101 @@
+{
+  "tested_at_utc": "2026-12-29T05:34:00Z",
+  "platform": "Windows 11 10.0.26300",
+  "python_build": "Python 3.13.5 (conda)",
+  "pyinstaller": "6.22.3",
+  "source_commit_before_release": "b223b98d51a2d0010db333105e35a8c6d433aa6e",
+  "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File build_windows.ps1",
+  "package": {
+    "exe": "releases/FaceMosaicStudio-windows-x64.zip::FaceMosaicStudio.exe",
+    "exe_sha256": "7c1a12cd1617c208ae58bc690a576436ae9003af2e330ece555eb32f721057be",
+    "zip": "releases/FaceMosaicStudio-windows-x64.zip",
+    "zip_sha256": "caafe4286d7f7256bf2ef1625ee9d52b31fe98e2771e8f8c4bb67bf4e6e11fae",
+    "zip_size_bytes": 77049790
+  },
+  "tests": [
+    {
+      "name": "python_unit_tests",
+      "command": "python -m unittest discover -s tests -v",
+      "result": "pass",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "name": "exe_headless_preview",
+      "mode": "face",
+      "requested_frames": [
+        0,
+        30,
+        60
+      ],
+      "received_frames": [
+        0,
+        30,
+        60
+      ],
+      "drag_followed": true,
+      "result": "pass"
+    },
+    {
+      "name": "exe_headless_export",
+      "mode": "eyes",
+      "frames": 30,
+      "result": "pass",
+      "written": 30,
+      "output": "D:/Temp/fms-exe-eye-sample-v2.mp4",
+      "sha256": "2676efe8a14cba8b0bda9563a40e6ed430a8202c2a74c66b83aaf784324dbac7",
+      "size_bytes": 504301,
+      "streams": {
+        "video_codec": "mpeg4",
+        "resolution": "1280x720",
+        "fps": "30",
+        "duration": "1.000000",
+        "audio": "none"
+      }
+    },
+    {
+      "name": "exe_headless_draft",
+      "mode": "eyes",
+      "frames": 30,
+      "result": "pass",
+      "written": 30,
+      "output": "D:/Temp/fms-exe-eye-draft-v2.zip",
+      "sha256": "a7f6a68049c6c0346c53ae23cbbeb92e56cc659c0366758120fdfa90f36a01f7",
+      "size_bytes": 3703627,
+      "contents_checked": [
+        "draft.json",
+        "timeline.fcpxml",
+        "tracks.jsonl",
+        "media/original.mp4",
+        "media/preview.mp4",
+        "media/editable_overlays/"
+      ]
+    },
+    {
+      "name": "jianying_native_audit",
+      "result": "pass",
+      "projects": 9,
+      "report": "docs/jianying-native-ui-validation-2026-12-28.md"
+    },
+    {
+      "name": "export_media_check",
+      "result": "pass",
+      "detail": "All nine Jianying direct exports were checked with ffprobe. They contain H.264 video and AAC audio."
+    }
+  ],
+  "source_video": {
+    "path": "D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4",
+    "video_codec": "hevc",
+    "resolution": "1280x720",
+    "fps": "30",
+    "duration": "39.543673",
+    "audio_codec": "aac",
+    "audio_sample_rate": "44100",
+    "audio_channels": 1
+  },
+  "notes": [
+    "The headless OpenCV export sample is video-only because ExportWorker writes video frames directly. The source audio remains available in the editable draft package and in Jianying direct exports.",
+    "The sample video is kept in D:/Temp rather than committed to GitHub because the local source video rights were not established.",
+    "The preview smoke timeout was increased for CPU-only SCRFD/YuNet inference so three requested seek frames are not reported as a false failure."
+  ]
+}
