@@ -7,6 +7,11 @@ fresh Python installation can run it without a large GUI framework.
 from __future__ import annotations
 
 import queue
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
@@ -230,6 +235,72 @@ class ExportWorker(threading.Thread):
             writer.release()
         return None, ""
 
+    @staticmethod
+    def _ffmpeg_path() -> str | None:
+        """Find the bundled ffmpeg first, then a system installation."""
+        candidates: list[Path] = []
+        if getattr(sys, "frozen", False):
+            candidates.append(Path(sys.executable).with_name("ffmpeg.exe"))
+        candidates.append(Path(__file__).with_name("ffmpeg.exe"))
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(candidate)
+        return shutil.which("ffmpeg")
+
+    @classmethod
+    def _mux_audio(cls, video_path: str, source_path: str, output_path: str, fps: float, frame_count: int) -> str:
+        """Mux the source audio into the processed video.
+
+        The OpenCV writer intentionally handles only video frames.  ffmpeg is
+        used after the frame pass so the original audio clock is retained. AVI
+        video is re-encoded at a fixed frame rate because some AVI muxers
+        duplicate frames when an OpenCV MP4V stream is copied directly. MP4
+        and MKV keep the processed video stream. If a source audio codec cannot
+        be copied, the retry below transcodes to AAC.
+        """
+        ffmpeg = cls._ffmpeg_path()
+        if not ffmpeg:
+            return "未找到 ffmpeg，无法保留原音频。请安装 ffmpeg 后重试。"
+        output = Path(output_path)
+        muxed = output.with_name(f"{output.stem}.muxing{output.suffix}")
+        muxed.unlink(missing_ok=True)
+        suffix = output.suffix.lower()
+        # AAC is accepted by the Windows ffmpeg AVI muxer and keeps the
+        # original samples intact.  If a source codec cannot be copied, the
+        # retry below transcodes to AAC for all three containers.
+        audio_args = ["-c:a", "copy"]
+        video_args = ["-c:v", "mpeg4", "-q:v", "3", "-r", f"{fps:.6f}"] if suffix == ".avi" else ["-c:v", "copy"]
+        duration = max(0.001, float(frame_count) / max(1.0, float(fps)))
+        command = [
+            ffmpeg, "-y", "-loglevel", "error",
+            "-i", video_path, "-i", source_path,
+            "-map", "0:v:0", "-map", "1:a:0?", "-t", f"{duration:.6f}",
+            *video_args, *audio_args,
+        ]
+        if suffix == ".mp4":
+            command.extend(["-movflags", "+faststart"])
+        command.append(str(muxed))
+
+        def run_mux(args: list[str]) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(args, capture_output=True, text=True, timeout=3600, check=False)
+
+        try:
+            result = run_mux(command)
+            if result.returncode != 0:
+                fallback = command.copy()
+                audio_index = fallback.index("-c:a")
+                fallback[audio_index:audio_index + 2] = ["-c:a", "aac", "-b:a", "192k"]
+                result = run_mux(fallback)
+            if result.returncode != 0:
+                detail = (result.stderr or "ffmpeg 导出失败").strip().splitlines()[-1]
+                return f"音频复用失败：{detail}"
+            muxed.replace(output)
+            return ""
+        except (OSError, subprocess.SubprocessError) as exc:
+            return f"音频复用失败：{exc}"
+        finally:
+            muxed.unlink(missing_ok=True)
+
     def run(self) -> None:
         capture = cv2.VideoCapture(self.source_path)
         if not capture.isOpened():
@@ -243,9 +314,17 @@ class ExportWorker(threading.Thread):
         # Prefer broadly supported OpenCV codecs and fall back when a local
         # build lacks the first choice. The container is selected from the
         # user-chosen extension, so MP4, AVI and MKV remain predictable.
-        writer, codec = self._open_writer(self.output_path, fps, (width, height))
+        output = Path(self.output_path)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        file_descriptor, temporary_video_name = tempfile.mkstemp(
+            prefix=f".{output.stem}.", suffix=output.suffix, dir=str(output.parent)
+        )
+        os.close(file_descriptor)
+        temporary_video = Path(temporary_video_name)
+        writer, codec = self._open_writer(str(temporary_video), fps, (width, height))
         if writer is None:
             capture.release()
+            temporary_video.unlink(missing_ok=True)
             self._progress(ExportProgress(0, total, error="无法创建输出视频，请更换保存路径或扩展名"))
             return
         written = 0
@@ -258,15 +337,24 @@ class ExportWorker(threading.Thread):
                 written += 1
                 if written == 1 or written % 5 == 0:
                     self._progress(ExportProgress(written, total))
+            # Finalize the container before ffmpeg reads the temporary video.
+            writer.release()
             if self.stop_event.is_set():
                 self._progress(ExportProgress(written, total, error="导出已取消"))
+            elif written and written == total:
+                mux_error = self._mux_audio(str(temporary_video), self.source_path, self.output_path, fps, written)
+                if mux_error:
+                    self._progress(ExportProgress(written, total, error=mux_error))
+                else:
+                    self._progress(ExportProgress(written, total, done=True))
             else:
-                self._progress(ExportProgress(written, total, done=True))
+                self._progress(ExportProgress(written, total, error="源视频读取未完成，未生成带音频的导出文件"))
         except Exception as exc:  # surfaced in the UI instead of killing the thread silently
             self._progress(ExportProgress(written, total, error=str(exc)))
         finally:
             writer.release()
             capture.release()
+            temporary_video.unlink(missing_ok=True)
 
 
 class FaceMosaicStudio(tk.Tk):

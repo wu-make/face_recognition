@@ -46,6 +46,7 @@ python app.py
 在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。仓库也附带已经验证过的压缩包 [FaceMosaicStudio-windows-x64.zip](releases/FaceMosaicStudio-windows-x64.zip)，校验值在同目录的 `.sha256` 文件中。
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。
+Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
 
 ## 稳定遮挡说明
 

@@ -14,6 +14,12 @@ if (-not (Test-Path $executable)) {
     throw "PyInstaller did not create FaceMosaicStudio.exe"
 }
 
+$ffmpegCommand = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if (-not $ffmpegCommand -or -not (Test-Path $ffmpegCommand.Source)) {
+    throw "ffmpeg.exe is required so exported MP4, AVI and MKV files can retain source audio"
+}
+Copy-Item -LiteralPath $ffmpegCommand.Source -Destination (Join-Path $bundle "ffmpeg.exe") -Force
+
 $readme = @(
     "Face Mosaic Studio",
     "",
@@ -24,6 +30,7 @@ $readme = @(
     "Low-confidence face candidates use CPU body-context verification by default.",
     "Set FACE_MOSAIC_VERIFY_LOW_FACES=0 on very slow CPUs to disable it.",
     "The preview uses a bounded frame cache for responsive timeline dragging.",
+    "ffmpeg.exe is included so MP4, AVI and MKV exports retain the source audio.",
     "For background smoke tests: FaceMosaicStudio.exe --headless-preview INPUT --seek-frames 0,30,60.",
     "Headless export: FaceMosaicStudio.exe --headless-export INPUT OUTPUT --frames 60."
 ) -join [Environment]::NewLine
@@ -31,6 +38,6 @@ Set-Content -LiteralPath (Join-Path $bundle "使用说明.txt") -Value $readme -
 
 $zip = Join-Path $PSScriptRoot "dist\FaceMosaicStudio-windows-x64.zip"
 Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
-Compress-Archive -Path $executable, (Join-Path $bundle "使用说明.txt") -DestinationPath $zip -CompressionLevel Optimal
+Compress-Archive -Path $executable, (Join-Path $bundle "ffmpeg.exe"), (Join-Path $bundle "使用说明.txt") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Created $zip"
 

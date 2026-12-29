@@ -1,28 +1,32 @@
 {
-  "tested_at_utc": "2026-12-29T05:34:00Z",
+  "tested_at_utc": "2026-12-29T05:54:00Z",
   "platform": "Windows 11 10.0.26300",
   "python_build": "Python 3.13.5 (conda)",
   "pyinstaller": "6.22.3",
-  "source_commit_before_release": "b223b98d51a2d0010db333105e35a8c6d433aa6e",
+  "source_commit_before_release": "2b3c75ad2b861261120f436d7e884e557298d7de",
   "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File build_windows.ps1",
   "package": {
-    "exe": "releases/FaceMosaicStudio-windows-x64.zip::FaceMosaicStudio.exe",
-    "exe_sha256": "7c1a12cd1617c208ae58bc690a576436ae9003af2e330ece555eb32f721057be",
     "zip": "releases/FaceMosaicStudio-windows-x64.zip",
-    "zip_sha256": "caafe4286d7f7256bf2ef1625ee9d52b31fe98e2771e8f8c4bb67bf4e6e11fae",
-    "zip_size_bytes": 77049790
+    "zip_sha256": "0f674ea00d2683fb4aafcdacc43419fe6534589589acff80e6660bf5a34b59ff",
+    "zip_size_bytes": 77169677,
+    "exe_sha256": "bdb9ea722ca55d6d35b76cb0f14f4f55031dff8eca054e3ef46bac6772480489",
+    "ffmpeg_sha256": "8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e",
+    "contents": [
+      "FaceMosaicStudio.exe",
+      "ffmpeg.exe",
+      "使用说明.txt"
+    ]
   },
   "tests": [
     {
       "name": "python_unit_tests",
-      "command": "python -m unittest discover -s tests -v",
       "result": "pass",
-      "passed": 25,
+      "passed": 27,
       "failed": 0
     },
     {
       "name": "exe_headless_preview",
-      "mode": "face",
+      "result": "pass",
       "requested_frames": [
         0,
         30,
@@ -33,69 +37,101 @@
         30,
         60
       ],
-      "drag_followed": true,
-      "result": "pass"
+      "drag_followed": true
     },
     {
-      "name": "exe_headless_export",
+      "name": "exe_bundle_ffmpeg_resolution",
+      "result": "pass",
+      "detail": "Ran from an unpacked release directory. The adjacent bundled ffmpeg.exe muxed audio without relying on system PATH."
+    },
+    {
+      "name": "exe_audio_export_mp4",
+      "result": "pass",
       "mode": "eyes",
       "frames": 30,
-      "result": "pass",
-      "written": 30,
-      "output": "D:/Temp/fms-exe-eye-sample-v2.mp4",
-      "sha256": "2676efe8a14cba8b0bda9563a40e6ed430a8202c2a74c66b83aaf784324dbac7",
-      "size_bytes": 504301,
-      "streams": {
-        "video_codec": "mpeg4",
+      "file": "D:/Temp/fms-final-audio-mp4.mp4",
+      "sha256": "bc978cd522882b14b56ad8af078390605f6d7ac56446e179d2c90a375adfd307",
+      "size_bytes": 511987,
+      "video": {
+        "codec": "mpeg4",
         "resolution": "1280x720",
-        "fps": "30",
-        "duration": "1.000000",
-        "audio": "none"
-      }
+        "fps": 30,
+        "frames": 30
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 1
+      },
+      "duration": "1.021655"
     },
     {
-      "name": "exe_headless_draft",
+      "name": "exe_audio_export_avi",
+      "result": "pass",
       "mode": "eyes",
       "frames": 30,
+      "file": "D:/Temp/fms-final-audio-avi.avi",
+      "sha256": "e625632e76e50982149d23aca10e49a9a05b81e7ddba5426b87fc6ef23834d92",
+      "size_bytes": 551918,
+      "video": {
+        "codec": "mpeg4",
+        "resolution": "1280x720",
+        "fps": 30,
+        "frames": 30
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 1
+      },
+      "duration": "1.021678"
+    },
+    {
+      "name": "exe_audio_export_mkv",
       "result": "pass",
-      "written": 30,
-      "output": "D:/Temp/fms-exe-eye-draft-v2.zip",
-      "sha256": "a7f6a68049c6c0346c53ae23cbbeb92e56cc659c0366758120fdfa90f36a01f7",
-      "size_bytes": 3703627,
-      "contents_checked": [
-        "draft.json",
-        "timeline.fcpxml",
-        "tracks.jsonl",
-        "media/original.mp4",
-        "media/preview.mp4",
-        "media/editable_overlays/"
-      ]
+      "mode": "eyes",
+      "frames": 30,
+      "file": "D:/Temp/fms-final-audio-mkv.mkv",
+      "sha256": "bda71e75d05113d8798b9786139cad63c79513a2a00395fd6852377ee3cc6060",
+      "size_bytes": 511034,
+      "video": {
+        "codec": "mpeg4",
+        "resolution": "1280x720",
+        "fps": 30,
+        "frames": 30
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 1
+      },
+      "duration": "1.021000"
     },
     {
       "name": "jianying_native_audit",
       "result": "pass",
       "projects": 9,
       "report": "docs/jianying-native-ui-validation-2026-12-28.md"
-    },
-    {
-      "name": "export_media_check",
-      "result": "pass",
-      "detail": "All nine Jianying direct exports were checked with ffprobe. They contain H.264 video and AAC audio."
     }
   ],
   "source_video": {
     "path": "D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4",
     "video_codec": "hevc",
     "resolution": "1280x720",
-    "fps": "30",
+    "fps": 30,
     "duration": "39.543673",
     "audio_codec": "aac",
-    "audio_sample_rate": "44100",
+    "audio_sample_rate": 44100,
     "audio_channels": 1
   },
+  "implementation": {
+    "temporary_video_pass": true,
+    "audio_mapping": "ffmpeg maps 1:a:0? from the source and limits output to the processed frame duration",
+    "mp4_mkv": "copy source audio when compatible, retry AAC when needed",
+    "avi": "re-encode video at a fixed 30 fps to avoid AVI timestamp duplication, copy source AAC audio when compatible"
+  },
   "notes": [
-    "The headless OpenCV export sample is video-only because ExportWorker writes video frames directly. The source audio remains available in the editable draft package and in Jianying direct exports.",
-    "The sample video is kept in D:/Temp rather than committed to GitHub because the local source video rights were not established.",
-    "The preview smoke timeout was increased for CPU-only SCRFD/YuNet inference so three requested seek frames are not reported as a false failure."
+    "The packaged EXE now includes ffmpeg.exe, so audio muxing works on a clean Windows directory.",
+    "The sample exports remain in D:/Temp because publication rights for the local source video were not established."
   ]
 }

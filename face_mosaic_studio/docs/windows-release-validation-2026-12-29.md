@@ -4,32 +4,38 @@ Test date 2026-12-29 UTC
 
 ## Package
 
-The Windows package was rebuilt from commit `b223b98d51a2d0010db333105e35a8c6d433aa6e` with PyInstaller 6.22.3 on Windows 11.
+The Windows package was rebuilt from commit `2b3c75ad2b861261120f436d7e884e557298d7de` with PyInstaller 6.22.3. The ZIP now contains the application, usage guide and a bundled `ffmpeg.exe`, so audio muxing does not depend on a separate system installation.
 
 - Package: `releases/FaceMosaicStudio-windows-x64.zip`
-- ZIP SHA-256: `caafe4286d7f7256bf2ef1625ee9d52b31fe98e2771e8f8c4bb67bf4e6e11fae`
-- Embedded EXE SHA-256: `7c1a12cd1617c208ae58bc690a576436ae9003af2e330ece555eb32f721057be`
-- ZIP size: 77,049,790 bytes
+- ZIP SHA-256: `0f674ea00d2683fb4aafcdacc43419fe6534589589acff80e6660bf5a34b59ff`
+- Embedded EXE SHA-256: `bdb9ea722ca55d6d35b76cb0f14f4f55031dff8eca054e3ef46bac6772480489`
+- Bundled ffmpeg SHA-256: `8fd767f92a627b88349b10c80b2f0e0d0f26028f2d01bfe0401c8e3518f4354e`
+- ZIP size: 77,169,677 bytes
 
 ## Automated checks
 
 | Check | Result | Details |
 | --- | --- | --- |
-| Python unit tests | pass | 25 passed, 0 failed |
-| EXE headless preview | pass | Requested frames 0, 30, 60 and received all three in order |
-| EXE headless eye export | pass | 30 frames written to MP4 |
-| EXE editable draft export | pass | 30 frames written, draft ZIP contents opened and listed |
+| Python unit tests | pass | 27 passed, 0 failed |
+| EXE headless preview | pass | Requested 0, 30, 60 and received all three in order |
+| Bundled ffmpeg resolution | pass | EXE ran from an unpacked release folder and found adjacent ffmpeg.exe |
+| MP4 export with audio | pass | 30 video frames plus AAC audio |
+| AVI export with audio | pass | 30 video frames plus AAC audio |
+| MKV export with audio | pass | 30 video frames plus AAC audio |
 | Jianying native audit | pass | 9 projects recorded in `docs/jianying-native-ui-validation-2026-12-28.md` |
-| Jianying direct export media check | pass | 9 MP4 files contain H.264 video and AAC audio |
 
-## Export samples
+## Three-format export results
 
-The newest EXE-generated eye-mode sample is available locally at [fms-exe-eye-sample-v2.mp4](D:/Temp/fms-exe-eye-sample-v2.mp4). It is 1 second, 1280x720, 30 fps, MPEG-4 video, 504,301 bytes, SHA-256 `2676efe8a14cba8b0bda9563a40e6ed430a8202c2a74c66b83aaf784324dbac7`. The source clip has no requirement for the OpenCV writer to carry audio, so this headless sample is video-only.
+All three files were produced by the rebuilt EXE in eye mode from 30 frames of the same source video and checked with `ffprobe`.
 
-The editable eye-mode sample is [fms-exe-eye-draft-v2.zip](D:/Temp/fms-exe-eye-draft-v2.zip), 3,703,627 bytes, SHA-256 `a7f6a68049c6c0346c53ae23cbbeb92e56cc659c0366758120fdfa90f36a01f7`. Its archive was unpacked and checked for `draft.json`, `timeline.fcpxml`, `tracks.jsonl`, the original and preview videos, and editable overlay assets.
+| Format | File | Video | Audio | Duration | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| MP4 | `D:/Temp/fms-final-audio-mp4.mp4` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021655 s | `bc978cd522882b14b56ad8af078390605f6d7ac56446e179d2c90a375adfd307` |
+| AVI | `D:/Temp/fms-final-audio-avi.avi` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021678 s | `e625632e76e50982149d23aca10e49a9a05b81e7ddba5426b87fc6ef23834d92` |
+| MKV | `D:/Temp/fms-final-audio-mkv.mkv` | MPEG-4, 1280x720, 30 frames | AAC, 44.1 kHz, mono | 1.021000 s | `bda71e75d05113d8798b9786139cad63c79513a2a00395fd6852377ee3cc6060` |
 
-The source used for this smoke run was `D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4`, 39.54 seconds, 1280x720 HEVC video with AAC mono audio. The sample video and draft stay in `D:/Temp` because the publication rights for the local source were not established.
+The AVI implementation fixes the frame rate during the ffmpeg pass. This avoids an AVI timestamp issue that could otherwise collapse an OpenCV MP4V stream to one visible frame.
 
-## CPU-only preview adjustment
+## Source and scope
 
-The release smoke command now allows up to 30 seconds for a three-frame seek sequence. This accommodates cold CPU-only SCRFD/YuNet inference and prevents a false failure on machines without a GPU.
+The source was `D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4`, a 39.54-second 1280x720 HEVC video with AAC mono audio. The sample files stay in `D:/Temp` because publication rights for the local source were not established.
