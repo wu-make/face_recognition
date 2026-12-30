@@ -66,5 +66,12 @@
     "completed_remaining_foreground_actions": false,
     "reason": "用户在复核期间操作了其他窗口，停止继续注入鼠标以避免干扰"
   },
+  "latest_exe_remaining_headless_recheck": {
+    "videos": ["腔镜展示视频.mp4", "腔镜投稿新视频.mp4", "双臂系统+内窥镜清洗视频.mp4"],
+    "requested_frames": [0, 30, 60],
+    "received_frames": [0, 30, 60],
+    "all_return_codes": [0, 0, 0],
+    "drag_followed": true
+  },
   "result": "passed"
 }
