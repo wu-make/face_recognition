@@ -52,6 +52,8 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 
 四段真实视频的 1x/2x/3x 连续播放、拖动目标跟随和 CPU 压力结果见 [real-four-playback-stress-2026-12-30.md](docs/real-four-playback-stress-2026-12-30.md)。
 
+剩余三段视频的前台 UI 实测见 [ui-foreground-three-video-test-2026-12-30.md](docs/ui-foreground-three-video-test-2026-12-30.md)，记录了中间帧拖动、反向拖动、速度目标和暂停保持。
+
 ## 稳定遮挡说明
 
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。
@@ -119,3 +121,4 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 双臂视频 1185 帧连续处理结果见 [docs/dual-arm-eye-sequential-2026-12-30.json](docs/dual-arm-eye-sequential-2026-12-30.json)。
 
 更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。
+

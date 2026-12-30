@@ -43,6 +43,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 最新的眼部和整脸实时拖动回归见 [docs/multi-video-effect-regression.md](face_mosaic_studio/docs/multi-video-effect-regression.md)。
 
+剩余三段视频的最新前台 UI 回归见 [docs/ui-foreground-three-video-test-2026-12-30.md](face_mosaic_studio/docs/ui-foreground-three-video-test-2026-12-30.md)，包含中间帧拖动、反向拖动、1x/2x/3x 速度和空格暂停。
+
 重新构建的 Windows EXE 已在四段样例视频上做过实际窗口测试，记录见 [docs/windows-ui-test-2026-12-26.md](face_mosaic_studio/docs/windows-ui-test-2026-12-26.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动路径是否按序到达。预览拖动时使用有限队列逐个显示中间位置，松开滑块后优先处理最终请求。仓库内的压缩包对应这份回归后的源码。
 MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证报告](face_mosaic_studio/docs/export-validation.md)。
 
@@ -64,3 +66,4 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 
 
 最新 EXE 四段视频的时间线、倍速和草稿按钮实测见 [windows-ui-four-video-validation-2026-12-29.md](face_mosaic_studio/docs/windows-ui-four-video-validation-2026-12-29.md)。
+
