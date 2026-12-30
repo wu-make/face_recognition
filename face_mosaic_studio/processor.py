@@ -1578,23 +1578,36 @@ class MosaicProcessor:
                 self._draw_box(output, face, (72, 196, 255))
         return output
 
-    def render_tracked(self, frame: np.ndarray, config: ProcessingConfig) -> np.ndarray:
+    def render_tracked(
+        self,
+        frame: np.ndarray,
+        config: ProcessingConfig,
+        *,
+        update_flow: bool = True,
+    ) -> np.ndarray:
         """Render a frame using tracked regions and no DNN/Haar inference.
 
         This is deliberately a preview-only fast path.  Optical flow keeps
         the boxes moving on every decoded frame, while the next detector pass
         refreshes them and rejects stale tracks.  It avoids the visible jumps
         caused by waiting for a full detector inference before displaying the
-        next source frame.
+        next source frame.  At 2x and 3x playback the caller may skip one flow
+        calculation between frames.  The last confirmed region is still drawn
+        on that frame, and the last flow gray image is kept until the next
+        flow step so the displacement remains local and stable.
         """
         if frame is None or frame.size == 0:
             return frame
         output = frame.copy()
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        if self._face_boxes:
+        # Grayscale conversion is only needed on a flow step.  Fast playback
+        # deliberately leaves a few intermediate frames on the last confirmed
+        # region, so avoiding that conversion keeps those frames inexpensive.
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if update_flow else None
+        if self._face_boxes and update_flow and gray is not None:
             self._face_flow_ok = self._track_boxes_with_optical_flow(gray)
         self._frame_index += 1
-        self._previous_gray = gray
+        if gray is not None:
+            self._previous_gray = gray
         return self._render_current_regions(output, config)
 
     def privacy_regions(self, frame_shape: Sequence[int], config: ProcessingConfig) -> list[dict]:
@@ -1668,8 +1681,6 @@ class MosaicProcessor:
         should_detect = (
             self._frame_index % interval == 0
             or not self._face_boxes
-            or (config.mode is EffectMode.EYES and not self._eye_boxes)
-            or (config.mode is EffectMode.PERSON and not self._person_boxes)
         )
         if should_detect:
             current_faces, current_landmarks, current_scores = self._detect_faces(frame, config.high_recall)

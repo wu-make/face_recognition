@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-30",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+  "fps": 30.0,
+  "size": [1280, 720],
+  "duration_seconds": 8,
+  "mode": "eyes",
+  "high_recall": true,
+  "results": [
+    {"speed": 1.0, "packets": 300, "first_wait_seconds": 0.275, "last_frame": 299, "max_gap": 1},
+    {"speed": 2.0, "packets": 399, "first_wait_seconds": 0.252, "last_frame": 466, "max_gap": 2},
+    {"speed": 3.0, "packets": 475, "first_wait_seconds": 0.249, "last_frame": 699, "max_gap": 3}
+  ],
+  "drag": {
+    "requested_frames": "0..120 step 5, then release at 120",
+    "received_frames": [0, 5, 10, 15, 120],
+    "final_latency_seconds": 0.97,
+    "max_seek_backlog": 16
+  },
+  "tests": "43 passed",
+  "notes": [
+    "1x source frames are consecutive in the measurement.",
+    "Fast playback uses sparse optical-flow updates and keeps the source clock at fps*speed.",
+    "CPU-only machines can skip a small number of source frames when the renderer cannot meet 60 or 90 fps physically."
+  ]
+}

@@ -71,6 +71,26 @@ def playback_frame_index(anchor_frame: int, elapsed_seconds: float, fps: float, 
     return max(int(anchor_frame), int(anchor_frame) + int(elapsed * safe_fps * safe_speed))
 
 
+def preview_needs_detector(
+    frame_index: int,
+    interval: int,
+    speed: float,
+    has_face_tracks: bool,
+    did_seek: bool = False,
+) -> bool:
+    """Decide when the preview may afford a full detector refresh.
+
+    At normal speed the configured cadence is preserved.  Fast playback uses
+    optical-flow rendering between refreshes so a CPU-only machine can keep
+    the source clock instead of blocking on SCRFD/YuNet for every frame.
+    Seeking and an empty track set always force a detector pass.
+    """
+    if did_seek or not has_face_tracks:
+        return True
+    safe_interval = max(1, int(interval))
+    return float(speed) <= 1.0 and int(frame_index) % safe_interval == 0
+
+
 class PreviewFrameCache:
     """Small LRU cache for decoded and processed seek frames.
 
@@ -117,7 +137,11 @@ class PreviewWorker(threading.Thread):
         # the last one.  A short FIFO lets the preview visibly follow the
         # pointer while bounding work after a very fast drag.
         self.seek_targets: deque[int] = deque()
-        self.max_seek_backlog = 512
+        # A long FIFO turns a quick drag into seconds of stale work.  Keep a
+        # short, ordered window so the pointer remains responsive while the
+        # worker still presents intermediate positions instead of jumping to
+        # the final release frame.
+        self.max_seek_backlog = 16
         self.processor = MosaicProcessor()
         self.frame_cache = PreviewFrameCache(capacity=24)
 
@@ -143,12 +167,20 @@ class PreviewWorker(threading.Thread):
         # Keep slider frames in order. Replacing them with the newest packet
         # makes a fast drag appear to jump straight to its final frame.
         if packet.is_seek:
+            # Seek packets are ordered, but they must not block the decoder
+            # behind a stale UI queue.  Drop the oldest displayed packet when
+            # the queue is full and retry immediately.  The seek request FIFO
+            # above remains bounded, so this preserves a short visible path
+            # without accumulating an unbounded lag.
             while not self.stop_event.is_set():
                 try:
-                    self.output_queue.put(packet, timeout=0.05)
+                    self.output_queue.put_nowait(packet)
                     return
                 except queue.Full:
-                    continue
+                    try:
+                        self.output_queue.get_nowait()
+                    except queue.Empty:
+                        pass
             return
         try:
             self.output_queue.put_nowait(packet)
@@ -173,18 +205,43 @@ class PreviewWorker(threading.Thread):
         anchor_frame = 0
         anchor_time = time.monotonic()
         last_speed: float | None = None
+        clock_needs_reanchor = True
         was_paused = False
         try:
             while not self.stop_event.is_set():
                 seek_target = self._take_seek()
                 did_seek = seek_target is not None
+                seek_forced_detector = False
                 if seek_target is not None:
-                    next_frame = max(0, int(seek_target))
-                    capture.set(cv2.CAP_PROP_POS_FRAMES, next_frame)
-                    self.processor.reset()
+                    target = max(0, int(seek_target))
+                    # During a drag, neighbouring forward positions can be
+                    # reached by advancing the existing optical-flow tracks.
+                    # This avoids a cold SCRFD/YuNet pass for every slider
+                    # callback while retaining a detector refresh for large or
+                    # backward jumps.
+                    forward_delta = target - next_frame
+                    can_track_seek = (
+                        forward_delta >= 0
+                        and forward_delta <= 45
+                        and bool(self.processor._face_boxes)
+                    )
+                    if can_track_seek:
+                        track_config = self.config_getter()
+                        for _ in range(forward_delta):
+                            ok, bridge_frame = capture.read()
+                            if not ok:
+                                break
+                            self.processor.render_tracked(bridge_frame, track_config)
+                        next_frame = target
+                    else:
+                        next_frame = target
+                        capture.set(cv2.CAP_PROP_POS_FRAMES, next_frame)
+                        self.processor.reset()
+                        seek_forced_detector = True
                     anchor_frame = next_frame
                     anchor_time = time.monotonic()
                     last_speed = None
+                    clock_needs_reanchor = True
 
                 # A pause must stop the playback clock. Resetting the anchor on
                 # resume prevents a long pause from turning into a large jump.
@@ -196,6 +253,7 @@ class PreviewWorker(threading.Thread):
                     anchor_frame = next_frame
                     anchor_time = time.monotonic()
                     last_speed = None
+                    clock_needs_reanchor = True
                     was_paused = False
 
                 if total_frames and next_frame >= total_frames:
@@ -211,6 +269,7 @@ class PreviewWorker(threading.Thread):
                         anchor_frame = next_frame
                         anchor_time = now
                         last_speed = speed
+                        clock_needs_reanchor = True
                     # At normal speed, never discard source frames.  A CPU
                     # detector can make the preview run below real time, but
                     # the displayed sequence remains consecutive and therefore
@@ -254,22 +313,42 @@ class PreviewWorker(threading.Thread):
                 output = self.frame_cache.get(cache_key) if did_seek else None
                 if output is None:
                     interval = max(1, int(config.detection_interval))
-                    needs_detector = (
-                        did_seek
-                        or self.processor._frame_index % interval == 0
-                        or not self.processor._face_boxes
-                        or (config.mode is EffectMode.EYES and not self.processor._eye_boxes)
-                        or (config.mode is EffectMode.PERSON and not self.processor._person_boxes)
+                    needs_detector = preview_needs_detector(
+                        self.processor._frame_index,
+                        interval,
+                        speed,
+                        bool(self.processor._face_boxes),
+                        seek_forced_detector,
                     )
-                    output = (
-                        self.processor.process(frame, config)
-                        if needs_detector
-                        else self.processor.render_tracked(frame, config)
-                    )
+                    if needs_detector:
+                        output = self.processor.process(frame, config)
+                    else:
+                        # Sparse flow is enough at fast playback.  The last
+                        # confirmed privacy region remains visible between
+                        # flow steps, which keeps a CPU-only worker close to
+                        # the requested source clock without making masks
+                        # disappear between refreshes.
+                        flow_stride = 1 if speed <= 1.0 else (4 if speed <= 2.0 else 6)
+                        update_flow = self.processor._frame_index % flow_stride == 0
+                        output = self.processor.render_tracked(
+                            frame,
+                            config,
+                            update_flow=update_flow,
+                        )
                     if did_seek:
                         self.frame_cache.put(cache_key, output)
                 self._put_latest(PreviewPacket(output, output_index, is_seek=did_seek))
                 next_frame = output_index + 1
+                if clock_needs_reanchor:
+                    # Detector inference and random decoder seeks can take
+                    # longer than one source frame interval on CPU.  Start the
+                    # wall-clock measurement after the frame is actually
+                    # available, otherwise the next iteration immediately
+                    # skips a large block of frames at 2x or 3x.
+                    anchor_frame = next_frame
+                    anchor_time = time.monotonic()
+                    last_speed = speed
+                    clock_needs_reanchor = False
         finally:
             capture.release()
 

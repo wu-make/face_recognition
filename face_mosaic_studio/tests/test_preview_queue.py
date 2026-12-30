@@ -5,9 +5,14 @@ import unittest
 import numpy as np
 
 try:
-    from face_mosaic_studio.app import PreviewPacket, PreviewWorker, playback_frame_index
+    from face_mosaic_studio.app import (
+        PreviewPacket,
+        PreviewWorker,
+        playback_frame_index,
+        preview_needs_detector,
+    )
 except ModuleNotFoundError:
-    from app import PreviewPacket, PreviewWorker, playback_frame_index
+    from app import PreviewPacket, PreviewWorker, playback_frame_index, preview_needs_detector
 
 
 class PreviewQueueTests(unittest.TestCase):
@@ -32,6 +37,13 @@ class PlaybackClockTests(unittest.TestCase):
     def test_wall_clock_clamps_speed_and_never_moves_backwards(self):
         self.assertEqual(playback_frame_index(10, -1.0, 30.0, 3.0), 10)
         self.assertEqual(playback_frame_index(10, 1.0, 30.0, 9.0), 100)
+
+    def test_detector_cadence_does_not_force_dnn_for_every_fast_frame(self):
+        self.assertFalse(preview_needs_detector(1, 15, 1.0, True, False))
+        self.assertFalse(preview_needs_detector(1, 15, 2.0, True, False))
+        self.assertTrue(preview_needs_detector(15, 15, 1.0, True, False))
+        self.assertTrue(preview_needs_detector(1, 15, 1.0, False, False))
+        self.assertTrue(preview_needs_detector(100, 15, 2.0, True, True))
 
 
 if __name__ == "__main__":

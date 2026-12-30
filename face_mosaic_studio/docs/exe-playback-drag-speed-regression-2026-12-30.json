@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-30",
+  "exe": {
+    "path": "dist/FaceMosaicStudio.exe",
+    "sha256": "763e8629a2b23ea539f8230bdd73f463907782e69958f91ea89bdd4cbd263eaf"
+  },
+  "zip": {
+    "path": "dist/FaceMosaicStudio-windows-x64.zip",
+    "sha256": "0d4f7a45a70870ec44ed30ae20da1cf6bef296639d3223466e73b3eb7ab2e378"
+  },
+  "headless_preview": {
+    "exit_code": 0,
+    "requested_frames": [0, 120],
+    "received_frames": [0, 120],
+    "drag_followed": true
+  },
+  "headless_export": {
+    "exit_code": 0,
+    "file": "docs/exe-drag-speed-smoke-2026-12-30.mp4",
+    "size_bytes": 925751,
+    "video": {"codec": "mpeg4", "frames": 60, "duration_seconds": 2.0},
+    "audio": {"codec": "aac", "duration_seconds": 2.020113}
+  }
+}
