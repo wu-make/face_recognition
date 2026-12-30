@@ -48,6 +48,8 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 重新构建的 Windows EXE 已在四段样例视频上做过实际窗口测试，记录见 [docs/windows-ui-test-2026-12-26.md](face_mosaic_studio/docs/windows-ui-test-2026-12-26.md)。报告同时记录误检、漏检、覆盖率、处理延迟和拖动路径是否按序到达。预览拖动时使用有限队列逐个显示中间位置，松开滑块后优先处理最终请求。仓库内的压缩包对应这份回归后的源码。
 MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证报告](face_mosaic_studio/docs/export-validation.md)。
 
+最新 EXE 四段真实视频的 MP4 音频、黑帧、连续解码复测见 [四段导出复测报告](face_mosaic_studio/docs/ui-export-four-video-audio-rerun-2026-12-30.md)。
+
 检测短暂漏掉一帧时，程序会沿用上一帧位置继续遮挡。完整检测帧短时失效时，光流跟踪接管，连续失联后自动清除，避免人物离开后残留马赛克。汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](face_mosaic_studio/docs/false-positive-filter-audit.jpg)。
 
 ## 旧实验
@@ -66,4 +68,5 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 
 
 最新 EXE 四段视频的时间线、倍速和草稿按钮实测见 [windows-ui-four-video-validation-2026-12-29.md](face_mosaic_studio/docs/windows-ui-four-video-validation-2026-12-29.md)。
+
 

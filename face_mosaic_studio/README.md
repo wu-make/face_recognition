@@ -70,7 +70,9 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 
 ## 测试与评估
 
-样例视频包含 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4`、`yoga_warrior_pose.mp4`、`busy_intersection.mp4`、`city_traffic_dense.mp4`、`street_dogs_bikes.mp4` 和 `stretching_from_above.mp4`，另有一段不入库的双臂活体视频。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。复现命令是
+样例视频包含 `crosswalk_red_car.mp4`、`pedestrians_summer_street.mp4`、`street_person_in_red.mp4`、`yoga_warrior_pose.mp4`、`busy_intersection.mp4`、`city_traffic_dense.mp4`、`street_dogs_bikes.mp4` 和 `stretching_from_above.mp4`，另有一段不入库的双臂活体视频。连续 60 帧的检测、覆盖和拖动回归见 [docs/multi-video-effect-regression.md](docs/multi-video-effect-regression.md)，重新构建的 Windows EXE 实际窗口测试见 [docs/windows-ui-test-2026-12-26.md](docs/windows-ui-test-2026-12-26.md)。导出格式验证见 [docs/export-validation.md](docs/export-validation.md)。
+
+最新 EXE 四段 MP4 音频、黑帧、连续解码复测见 [ui-export-four-video-audio-rerun-2026-12-30.md](docs/ui-export-four-video-audio-rerun-2026-12-30.md)。复现命令是
 
 ```powershell
 python evaluation/run_effect_regression.py
@@ -121,4 +123,5 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 双臂视频 1185 帧连续处理结果见 [docs/dual-arm-eye-sequential-2026-12-30.json](docs/dual-arm-eye-sequential-2026-12-30.json)。
 
 更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。
+
 
