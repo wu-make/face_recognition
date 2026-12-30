@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-30",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+  "mode": "eyes",
+  "input_fps": 30.0,
+  "input_frames": 1185,
+  "input_duration_seconds": 39.520,
+  "exe": "face_mosaic_studio/dist/FaceMosaicStudio.exe",
+  "exe_sha256": "232a7d6bd9b9652a125e4fa796dddc5afe87371ea5b794a554aeb680e41c1330",
+  "ui": {
+    "eye_mask_visible": true,
+    "false_mask_seen_on_pig_or_equipment": false,
+    "one_x_target_fps": 30.0,
+    "one_x_observed_sequence": [961, 1037],
+    "two_x_target_fps": 60.0,
+    "two_x_observed_sequence": [286, 500, 1091],
+    "timeline_drag": {"before_frame": 612, "after_frame": 663, "followed": true}
+  },
+  "export": {
+    "path": "D:\\Temp\\fms_ui_foreground_dual_eyes.mp4",
+    "sha256": "B0D9986641CA212E9CCF2F2CDF399877B20F89A31064E16C5C1866C5228710AF",
+    "size_bytes": 20189964,
+    "video_codec": "mpeg4",
+    "audio_codec": "aac",
+    "decoded_frames": 1185,
+    "black_frames": 0
+  },
+  "screenshot": "ui-foreground-dual-eyes-final.png"
+}
