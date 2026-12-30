@@ -1,18 +1,63 @@
 {
   "date": "2026-12-30",
-  "video": "D:\\护士+内窥镜系统论文和ppt\\双臂系统+内窥镜清洗视频.mp4",
-  "frames": 1875,
-  "fps": 30.0,
+  "executable": "dist/FaceMosaicStudio.exe",
   "foreground_ui": true,
-  "target_fps": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
-  "drag_frame": 757,
-  "headless_export": {
-    "file": "docs/exe-fourth-ui-export-smoke-2026-12-30.mp4",
-    "video_codec": "mpeg4",
-    "video_frames": 120,
-    "video_duration_seconds": 4.0,
-    "audio_codec": "aac",
-    "audio_duration_seconds": 4.017007
+  "videos": [
+    {
+      "name": "双臂活体视频.mp4",
+      "frames": 1185,
+      "fps": 30.0,
+      "target_fps": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
+      "forward_seek_frame": 691,
+      "reverse_seek_frame": 270,
+      "pause_frame": 440,
+      "pause_stable": true,
+      "export": "docs/exe-new-four-video-export-1.mp4"
+    },
+    {
+      "name": "腔镜展示视频.mp4",
+      "frames": 7501,
+      "fps": 24.0,
+      "target_fps": {"1x": 24.0, "2x": 48.0, "3x": 72.0},
+      "forward_seek_frame": 3765,
+      "reverse_seek_frame": 1712,
+      "pause_frame": 3455,
+      "pause_stable": true,
+      "export": "docs/exe-new-four-video-export-2.mp4"
+    },
+    {
+      "name": "腔镜投稿新视频.mp4",
+      "frames": 9995,
+      "fps": 30.0,
+      "target_fps": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
+      "forward_seek_frame": 6741,
+      "reverse_seek_frame": 1397,
+      "pause_frame": 4389,
+      "pause_stable": true,
+      "export": "docs/exe-new-four-video-export-3.mp4"
+    },
+    {
+      "name": "双臂系统+内窥镜清洗视频.mp4",
+      "frames": 1875,
+      "fps": 30.0,
+      "target_fps": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
+      "forward_seek_frame": 1317,
+      "reverse_seek_frame": 428,
+      "pause_frame": 1301,
+      "pause_stable": true,
+      "export": "docs/exe-new-four-video-export-4.mp4"
+    }
+  ],
+  "headless_preview": {
+    "requested_frames": [0, 30, 60],
+    "received_frames": [0, 30, 60],
+    "all_four_passed": true
+  },
+  "continuous_worker": {
+    "observed_packets": 88,
+    "frame_gaps": [1],
+    "observed_fps": 30.17,
+    "drag_response_ms": [139.3, 108.4, 109.9]
   },
   "result": "passed"
 }

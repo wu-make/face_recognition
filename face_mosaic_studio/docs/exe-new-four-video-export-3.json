@@ -1,0 +1,14 @@
+{
+  "mode": "face",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\腔镜投稿新视频.mp4",
+  "output": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\face_recognition_repo\\face_mosaic_studio\\docs\\exe-new-four-video-export-3.mp4",
+  "worker_finished": true,
+  "terminal": {
+    "written": 60,
+    "total": 60,
+    "done": true,
+    "error": ""
+  },
+  "exists": true,
+  "elapsed_seconds": 25.182
+}

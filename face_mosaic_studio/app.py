@@ -894,6 +894,12 @@ class FaceMosaicStudio(tk.Tk):
         self.timeline_scale = ttk.Scale(timeline, from_=0, to=1, variable=self.timeline_var, command=self._timeline_changed)
         self.timeline_scale.pack(side="left", fill="x", expand=True, padx=(8, 8))
         self.timeline_scale.bind("<ButtonPress-1>", self._timeline_press)
+        # Some Windows ttk themes emit the Scale ``command`` callback only
+        # intermittently while the thumb is moving.  Feed the pointer motion
+        # directly as well so the processed preview follows intermediate
+        # positions instead of waiting for button release.  The seek worker
+        # still coalesces requests and drops obsolete generations.
+        self.timeline_scale.bind("<B1-Motion>", self._timeline_motion)
         self.timeline_scale.bind("<ButtonRelease-1>", self._timeline_release)
         self.timeline_text = ttk.Label(timeline, text="0 / 0 帧", width=15, anchor="e")
         self.timeline_text.pack(side="right")
@@ -979,6 +985,16 @@ class FaceMosaicStudio(tk.Tk):
             self.timeline_var.set(fraction * max(1, self.total_frames - 1))
             self._timeline_changed(str(self.timeline_var.get()))
         self.status_var.set("拖动时间线，正在实时预览")
+
+    def _timeline_motion(self, event=None) -> None:
+        """Convert every pointer motion into an immediate preview seek."""
+        if not self.timeline_dragging or not self.total_frames or event is None:
+            return
+        width = max(1, self.timeline_scale.winfo_width())
+        fraction = max(0.0, min(1.0, float(event.x) / width))
+        value = fraction * max(1, self.total_frames - 1)
+        self.timeline_var.set(value)
+        self._timeline_changed(str(value))
 
     def _timeline_changed(self, value: str) -> None:
         if not self.timeline_dragging or not self.total_frames:
