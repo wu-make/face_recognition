@@ -225,6 +225,21 @@ def _boxes_match(a: Sequence[int], b: Sequence[int], minimum_iou: float = 0.10) 
     return _centre_distance(a, b) <= 0.85 * scale
 
 
+def _tracks_are_duplicate(a: Sequence[int], b: Sequence[int]) -> bool:
+    """Return true for two vertically shifted boxes around one face."""
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    left, right = max(ax, bx), min(ax + aw, bx + bw)
+    horizontal_overlap = max(0, right - left) / max(1.0, min(aw, bw))
+    if horizontal_overlap < 0.55:
+        return False
+    acx, bcx = ax + aw / 2.0, bx + bw / 2.0
+    if abs(acx - bcx) > 0.65 * max(aw, ah, bw, bh):
+        return False
+    scale = max(1.0, max((aw * ah) ** 0.5, (bw * bh) ** 0.5))
+    return _centre_distance(a, b) <= 1.0 * scale and _iou(a, b) >= 0.03
+
+
 def _smooth_boxes(previous: Iterable[Sequence[int]], current: Iterable[Sequence[int]]) -> list[tuple[int, int, int, int]]:
     """Blend detections with their closest previous box to reduce jitter."""
     old = [tuple(int(v) for v in box) for box in previous]
@@ -1140,14 +1155,7 @@ class MosaicProcessor:
             duplicate = False
             for kept_index in kept:
                 other = merged_boxes[kept_index]
-                overlap = _iou(box, other)
-                cx = box[0] + box[2] / 2.0
-                cy = box[1] + box[3] / 2.0
-                ox = other[0] + other[2] / 2.0
-                oy = other[1] + other[3] / 2.0
-                centre_distance = float(np.hypot(cx - ox, cy - oy))
-                scale = max(1.0, min(max(box[2], box[3]), max(other[2], other[3])))
-                if overlap >= 0.10 and centre_distance <= 0.45 * scale:
+                if _tracks_are_duplicate(box, other):
                     duplicate = True
                     break
             if not duplicate:

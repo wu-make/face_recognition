@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 
 try:
-    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon
+    from face_mosaic_studio.processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon, _tracks_are_duplicate
 except ModuleNotFoundError:
-    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon
+    from processor import EffectMode, MosaicProcessor, ProcessingConfig, _expand_box, _eye_bar_polygon, _tracks_are_duplicate
 
 
 class ProcessorTests(unittest.TestCase):
@@ -78,6 +78,10 @@ class ProcessorTests(unittest.TestCase):
         )
         self.assertEqual(boxes, [(41, 41, 30, 30)])
         self.assertEqual(misses, [0])
+
+    def test_vertical_split_tracks_are_deduplicated_but_adjacent_faces_remain(self):
+        self.assertTrue(_tracks_are_duplicate((779, 159, 26, 28), (787, 182, 27, 42)))
+        self.assertFalse(_tracks_are_duplicate((700, 160, 30, 36), (740, 160, 30, 36)))
 
     def test_invalid_flow_track_is_removed_instead_of_lingering(self):
         processor = MosaicProcessor()

@@ -9,7 +9,8 @@
     "low-threshold SCRFD refresh restricted to existing tracks",
     "optical-flow bridge extended to six detection misses",
     "one low-threshold candidate per validated track",
-    "matched detector tracks are not appended twice by the miss bridge"
+    "matched detector tracks are not appended twice by the miss bridge",
+    "track-level deduplication merges vertical split boxes while preserving adjacent faces"
   ],
   "frame_528": {
     "resolution": [
@@ -50,6 +51,6 @@
     "decoded_frames": 60
   },
   "tests": {
-    "passed": 41
+    "passed": 42
   }
 }
