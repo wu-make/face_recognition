@@ -43,7 +43,20 @@ class PreviewQueueTests(unittest.TestCase):
         self.assertEqual(first, 1)
         self.assertEqual(second, 2)
         self.assertTrue(worker.output_queue.empty())
-        self.assertEqual(worker._take_seek(), (90, 2, True))
+        self.assertEqual(worker._take_seek(), (90, 2, True, False))
+
+    def test_fast_preview_seek_is_marked_for_drag_rendering(self):
+        worker = object.__new__(PreviewWorker)
+        worker.output_queue = queue.Queue(maxsize=4)
+        worker.seek_lock = threading.Lock()
+        worker.seek_targets = deque()
+        worker.max_seek_backlog = 16
+        worker.seek_generation = 0
+
+        generation = worker.request_seek(120, replace_pending=True, fast_preview=True)
+
+        self.assertEqual(generation, 1)
+        self.assertEqual(worker._take_seek(), (120, 1, True, True))
 
 
 class PlaybackClockTests(unittest.TestCase):

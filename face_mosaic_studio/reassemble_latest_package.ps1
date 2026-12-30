@@ -16,7 +16,7 @@ try {
     }
 } finally { $outStream.Dispose() }
 $hash = (Get-FileHash -LiteralPath $Output -Algorithm SHA256).Hash.ToLowerInvariant()
-$expected = '12ab6062d32837919f1b19d91961bb9841cf8b1fe0cd64898ee29c3ff2e8e7d4'
+$expected = '51896d3e93105131898ff10e64e1687cde208bb37dfb304ac0372ed15eafae30'
 if ($hash -ne $expected) { throw "SHA-256 mismatch. Expected $expected, got $hash" }
 Write-Host "Reassembled $Output"
 Write-Host "SHA-256 $hash"

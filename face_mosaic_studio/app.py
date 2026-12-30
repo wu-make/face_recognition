@@ -17,6 +17,8 @@ import time
 import tkinter as tk
 from collections import OrderedDict, deque
 from dataclasses import dataclass
+from dataclasses import replace as dataclass_replace
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
@@ -140,7 +142,7 @@ class PreviewWorker(threading.Thread):
         # ``seek_target`` made the worker discard every completed frame except
         # the last one.  A short FIFO lets the preview visibly follow the
         # pointer while bounding work after a very fast drag.
-        self.seek_targets: deque[tuple[int, int, bool]] = deque()
+        self.seek_targets: deque[tuple[int, int, bool, bool]] = deque()
         # A long FIFO turns a quick drag into seconds of stale work.  Keep a
         # short, ordered window so the pointer remains responsive while the
         # worker still presents intermediate positions instead of jumping to
@@ -150,6 +152,14 @@ class PreviewWorker(threading.Thread):
         self.active_seek_generation = 0
         self.processor = MosaicProcessor()
         self.frame_cache = PreviewFrameCache(capacity=24)
+        # Full detector refreshes run outside the playback loop. The playback
+        # thread can therefore keep decoding and rendering source frames while
+        # SCRFD/YuNet updates the stable tracks in the background.
+        self.detector_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="face-detector")
+        self.detector_future: Future | None = None
+        self.detector_processor: MosaicProcessor | None = None
+        self.last_detector_frame = -10**9
+        self.detector_refresh_in_flight = False
 
     def _clear_output_queue(self) -> None:
         while True:
@@ -158,7 +168,13 @@ class PreviewWorker(threading.Thread):
             except queue.Empty:
                 return
 
-    def request_seek(self, frame_index: int, *, replace_pending: bool = False) -> int:
+    def request_seek(
+        self,
+        frame_index: int,
+        *,
+        replace_pending: bool = False,
+        fast_preview: bool = False,
+    ) -> int:
         """Queue a seek and return its generation.
 
         Slider callbacks arrive faster than a CPU detector can finish.  A
@@ -172,6 +188,7 @@ class PreviewWorker(threading.Thread):
                 not replace_pending
                 and self.seek_targets
                 and self.seek_targets[-1][0] == target
+                and self.seek_targets[-1][3] == bool(fast_preview)
             ):
                 return self.seek_targets[-1][1]
             self.seek_generation += 1
@@ -182,10 +199,10 @@ class PreviewWorker(threading.Thread):
             if not self.seek_targets or self.seek_targets[-1][0] != target:
                 if len(self.seek_targets) >= self.max_seek_backlog:
                     self.seek_targets.popleft()
-                self.seek_targets.append((target, generation, bool(replace_pending)))
+                self.seek_targets.append((target, generation, bool(replace_pending), bool(fast_preview)))
             return generation
 
-    def _take_seek(self) -> tuple[int, int, bool] | None:
+    def _take_seek(self) -> tuple[int, int, bool, bool] | None:
         with self.seek_lock:
             return self.seek_targets.popleft() if self.seek_targets else None
 
@@ -198,6 +215,49 @@ class PreviewWorker(threading.Thread):
         with self.seek_lock:
             self.seek_targets.clear()
             self._clear_output_queue()
+
+    def _detector_task(self, frame: np.ndarray, config: ProcessingConfig, state: dict[str, object]) -> dict[str, object]:
+        """Run one forced detector refresh on a private processor state."""
+        if self.detector_processor is None:
+            self.detector_processor = MosaicProcessor()
+        detector = self.detector_processor
+        detector.import_tracking_state(state)
+        detector_config = dataclass_replace(config, detection_interval=1)
+        detector.process(frame, detector_config)
+        return detector.export_tracking_state()
+
+    def _schedule_detector_refresh(self, frame: np.ndarray, config: ProcessingConfig) -> None:
+        if self.detector_future is not None and not self.detector_future.done():
+            return
+        state = self.processor.export_tracking_state()
+        # The task owns its frame copy because the decoder reuses its memory
+        # on the next read.
+        self.detector_future = self.detector_executor.submit(
+            self._detector_task, frame.copy(), config, state
+        )
+        self.detector_refresh_in_flight = True
+
+    def _adopt_detector_refresh(self) -> None:
+        future = self.detector_future
+        if future is None or not future.done():
+            return
+        self.detector_future = None
+        self.detector_refresh_in_flight = False
+        try:
+            state = future.result()
+        except Exception:
+            return
+        # Keep the playback clock and the most recent gray frame owned by the
+        # renderer. The detector snapshot may have been captured several
+        # frames earlier, so optical flow will bridge it from the current
+        # render frame on the next iteration.
+        self.processor.import_tracking_state(state, preserve_clock=True)
+
+    def _shutdown_detector(self) -> None:
+        try:
+            self.detector_executor.shutdown(wait=False, cancel_futures=True)
+        except TypeError:
+            self.detector_executor.shutdown(wait=False)
 
     def _put_latest(self, packet: PreviewPacket) -> None:
         # Keep slider frames in order. Replacing them with the newest packet
@@ -251,12 +311,14 @@ class PreviewWorker(threading.Thread):
         was_paused = False
         try:
             while not self.stop_event.is_set():
+                self._adopt_detector_refresh()
                 seek_request = self._take_seek()
                 did_seek = seek_request is not None
                 seek_forced_detector = False
                 coalesce_current_seek = False
+                fast_seek_preview = False
                 if seek_request is not None:
-                    seek_target, seek_generation, coalesce_current_seek = seek_request
+                    seek_target, seek_generation, coalesce_current_seek, fast_seek_preview = seek_request
                     self.active_seek_generation = seek_generation
                     target = max(0, int(seek_target))
                     # During a drag, neighbouring forward positions can be
@@ -266,7 +328,8 @@ class PreviewWorker(threading.Thread):
                     # backward jumps.
                     forward_delta = target - next_frame
                     can_track_seek = (
-                        forward_delta >= 0
+                        fast_seek_preview
+                        and forward_delta >= 0
                         and forward_delta <= 45
                         and bool(self.processor._face_boxes)
                     )
@@ -281,8 +344,9 @@ class PreviewWorker(threading.Thread):
                     else:
                         next_frame = target
                         capture.set(cv2.CAP_PROP_POS_FRAMES, next_frame)
-                        self.processor.reset()
-                        seek_forced_detector = True
+                        if not fast_seek_preview:
+                            self.processor.reset()
+                            seek_forced_detector = True
                     anchor_frame = next_frame
                     anchor_time = time.monotonic()
                     last_speed = None
@@ -364,7 +428,10 @@ class PreviewWorker(threading.Thread):
                     int(output_index), config.mode.value, int(config.block_size),
                     int(config.detection_interval), bool(config.high_recall),
                 )
-                output = self.frame_cache.get(cache_key) if did_seek else None
+                # Fast drag frames use the current track snapshot and must
+                # never replace a later authoritative release result in the
+                # cache.
+                output = self.frame_cache.get(cache_key) if did_seek and not fast_seek_preview else None
                 if output is None:
                     interval = max(1, int(config.detection_interval))
                     needs_detector = preview_needs_detector(
@@ -374,22 +441,38 @@ class PreviewWorker(threading.Thread):
                         bool(self.processor._face_boxes),
                         seek_forced_detector,
                     )
-                    if needs_detector:
+                    if did_seek and fast_seek_preview and self.processor._face_boxes:
+                        # Drag callbacks must never wait for a DNN pass. Draw
+                        # the last validated tracks on the requested decoded
+                        # frame immediately. Release performs a full correction.
+                        output = self.processor.render_tracked(
+                            frame, config, update_flow=False
+                        )
+                    elif did_seek and fast_seek_preview and not self.processor._face_boxes:
+                        # Before the first detection result, one synchronous
+                        # pass is needed to establish a valid privacy track.
                         output = self.processor.process(frame, config)
+                    elif did_seek and seek_forced_detector:
+                        output = self.processor.process(frame, config)
+                    elif needs_detector and not self.detector_refresh_in_flight:
+                        # Detector refreshes run in the background. The render
+                        # loop continues with optical flow while it completes.
+                        self._schedule_detector_refresh(frame, config)
+                        output = self.processor.render_tracked(
+                            frame, config, update_flow=True
+                        )
                     else:
-                        # Sparse flow is enough at fast playback.  The last
-                        # confirmed privacy region remains visible between
-                        # flow steps, which keeps a CPU-only worker close to
-                        # the requested source clock without making masks
-                        # disappear between refreshes.
-                        flow_stride = 1 if speed <= 1.0 else (4 if speed <= 2.0 else 6)
+                        # Every decoded source frame is rendered. Optical flow
+                        # is cheap enough to update each frame at 1x and on a
+                        # small stride at faster speeds.
+                        flow_stride = 1 if speed <= 1.0 else (2 if speed <= 2.0 else 3)
                         update_flow = self.processor._frame_index % flow_stride == 0
                         output = self.processor.render_tracked(
                             frame,
                             config,
                             update_flow=update_flow,
                         )
-                    if did_seek:
+                    if did_seek and not fast_seek_preview:
                         self.frame_cache.put(cache_key, output)
                 # If another seek arrived while this frame was processed,
                 # suppress the obsolete packet and jump straight to it.
@@ -416,6 +499,7 @@ class PreviewWorker(threading.Thread):
                     clock_needs_reanchor = False
         finally:
             capture.release()
+            self._shutdown_detector()
 
 
 class ExportWorker(threading.Thread):
@@ -909,7 +993,7 @@ class FaceMosaicStudio(tk.Tk):
         if self.preview_worker and self.preview_worker.is_alive():
             # Coalesce slider callbacks to the newest pointer position. This
             # prevents the UI from displaying a backlog of obsolete frames.
-            self._request_preview_seek(frame_index, replace_pending=True)
+            self._request_preview_seek(frame_index, replace_pending=True, fast_preview=True)
 
     def _timeline_release(self, _event=None) -> None:
         self.timeline_dragging = False
@@ -918,11 +1002,11 @@ class FaceMosaicStudio(tk.Tk):
         frame_index = max(0, min(self.total_frames - 1, round(float(self.timeline_var.get()))))
         self.timeline_target_index = frame_index
         if self.preview_worker and self.preview_worker.is_alive():
-            self._request_preview_seek(frame_index, replace_pending=True)
+            self._request_preview_seek(frame_index, replace_pending=True, fast_preview=False)
         else:
             self._start_preview()
             if self.preview_worker:
-                self._request_preview_seek(frame_index, replace_pending=True)
+                self._request_preview_seek(frame_index, replace_pending=True, fast_preview=False)
         if self.timeline_resume_after and not self.timeline_pause_override and not self.manual_pause:
             self.preview_pause.clear()
             self.play_button.configure(text="Ⅱ  暂停预览")
@@ -931,12 +1015,19 @@ class FaceMosaicStudio(tk.Tk):
             self.play_button.configure(text="▶  继续预览")
         self.status_var.set(f"跳转到第 {frame_index + 1} 帧")
 
-    def _request_preview_seek(self, frame_index: int, *, replace_pending: bool = False) -> None:
+    def _request_preview_seek(
+        self,
+        frame_index: int,
+        *,
+        replace_pending: bool = False,
+        fast_preview: bool = False,
+    ) -> None:
         if not self.preview_worker or not self.preview_worker.is_alive():
             return
         self.latest_seek_generation = self.preview_worker.request_seek(
             frame_index,
             replace_pending=replace_pending,
+            fast_preview=fast_preview,
         )
 
     def _open_video(self) -> None:
@@ -1027,7 +1118,11 @@ class FaceMosaicStudio(tk.Tk):
                 self.manual_pause = False
                 self.preview_pause.set()
                 self.status_var.set("拖动时间线，正在实时预览")
-                self._request_preview_seek(self.timeline_target_index, replace_pending=True)
+                self._request_preview_seek(
+                    self.timeline_target_index,
+                    replace_pending=True,
+                    fast_preview=True,
+                )
             return
         if self.preview_worker is None or not self.preview_worker.is_alive():
             self._start_preview()

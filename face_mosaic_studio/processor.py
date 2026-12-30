@@ -16,6 +16,7 @@ from typing import Iterable, Sequence
 import cv2
 import numpy as np
 import os
+import copy
 
 try:
     from .person_detector import MPPersonDet
@@ -430,6 +431,45 @@ class MosaicProcessor:
         self._person_track_ids.clear()
         self._eye_boxes.clear()
         self._eye_miss_counts.clear()
+
+    _TRACKING_STATE_ATTRS = (
+        "_frame_index",
+        "_face_missed_detections",
+        "_face_boxes",
+        "_face_landmarks",
+        "_face_scores",
+        "_face_miss_counts",
+        "_face_flow_ok",
+        "_face_track_ids",
+        "_next_track_id",
+        "_face_track_effective_scores",
+        "_face_track_score_frame",
+        "_pending_low_faces",
+        "_person_verifier_frame",
+        "_person_verifier_boxes",
+        "_eye_evidence",
+        "_previous_gray",
+        "_person_boxes",
+        "_person_miss_counts",
+        "_person_track_ids",
+        "_eye_boxes",
+        "_eye_miss_counts",
+    )
+
+    def export_tracking_state(self) -> dict[str, object]:
+        """Copy detector and tracker state for an asynchronous preview refresh."""
+        return {
+            name: copy.deepcopy(getattr(self, name))
+            for name in self._TRACKING_STATE_ATTRS
+        }
+
+    def import_tracking_state(self, state: dict[str, object], *, preserve_clock: bool = False) -> None:
+        """Restore a tracker snapshot without sharing mutable arrays."""
+        for name in self._TRACKING_STATE_ATTRS:
+            if preserve_clock and name in {"_frame_index", "_previous_gray"}:
+                continue
+            if name in state:
+                setattr(self, name, copy.deepcopy(state[name]))
 
     @staticmethod
     def _detect_scale(frame: np.ndarray, max_width: int = 800) -> tuple[np.ndarray, float]:
