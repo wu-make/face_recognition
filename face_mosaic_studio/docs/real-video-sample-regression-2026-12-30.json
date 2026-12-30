@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-30",
+  "elapsed_seconds": 12.3,
+  "videos": [
+    {
+      "video": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+      "frames": 1185,
+      "samples": [
+        {
+          "frame": 0,
+          "ok": true,
+          "faces": 2,
+          "boxes": [
+            [
+              1213,
+              146,
+              43,
+              70
+            ],
+            [
+              749,
+              182,
+              37,
+              35
+            ]
+          ],
+          "scores": [
+            0.619,
+            0.441
+          ]
+        },
+        {
+          "frame": 118,
+          "ok": true,
+          "faces": 1,
+          "boxes": [
+            [
+              1143,
+              141,
+              40,
+              72
+            ]
+          ],
+          "scores": [
+            0.526
+          ]
+        },
+        {
+          "frame": 355,
+          "ok": true,
+          "faces": 2,
+          "boxes": [
+            [
+              1154,
+              152,
+              54,
+              76
+            ],
+            [
+              747,
+              179,
+              38,
+              38
+            ]
+          ],
+          "scores": [
+            0.697,
+            0.472
+          ]
+        },
+        {
+          "frame": 592,
+          "ok": true,
+          "faces": 2,
+          "boxes": [
+            [
+              1148,
+              136,
+              58,
+              84
+            ],
+            [
+              780,
+              180,
+              31,
+              37
+            ]
+          ],
+          "scores": [
+            0.655,
+            0.491
+          ]
+        },
+        {
+          "frame": 829,
+          "ok": true,
+          "faces": 2,
+          "boxes": [
+            [
+              790,
+              188,
+              31,
+              37
+            ],
+            [
+              1089,
+              159,
+              33,
+              49
+            ]
+          ],
+          "scores": [
+            0.524,
+            0.341
+          ]
+        },
+        {
+          "frame": 1066,
+          "ok": true,
+          "faces": 1,
+          "boxes": [
+            [
+              1178,
+              152,
+              48,
+              71
+            ]
+          ],
+          "scores": [
+            0.695
+          ]
+        }
+      ]
+    },
+    {
+      "video": "D:\\Downloads\\01_机器人左半肝切除_2023.mp4",
+      "frames": 11647,
+      "samples": [
+        {
+          "frame": 0,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 1164,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 3494,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 5823,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 8152,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 10482,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        }
+      ]
+    },
+    {
+      "video": "D:\\Downloads\\02_机器人两阶段肝切除_2024.mp4",
+      "frames": 14121,
+      "samples": [
+        {
+          "frame": 0,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 1412,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 4236,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 7060,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 9884,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 12708,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        }
+      ]
+    },
+    {
+      "video": "D:\\Downloads\\03_欧洲专家共识_机器人肝切除演示_2024.mp4",
+      "frames": 25860,
+      "samples": [
+        {
+          "frame": 0,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 2586,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 7758,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 12930,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 18102,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        },
+        {
+          "frame": 23274,
+          "ok": true,
+          "faces": 0,
+          "boxes": [],
+          "scores": []
+        }
+      ]
+    }
+  ]
+}

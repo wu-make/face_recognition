@@ -1,0 +1,12 @@
+{
+  "mode": "eyes",
+  "requested_frames": [
+    0,
+    528
+  ],
+  "received_frames": [
+    0,
+    528
+  ],
+  "drag_followed": true
+}

@@ -64,6 +64,21 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [(40, 40, 30, 30)])
         self.assertEqual(misses, [1])
 
+    def test_matched_track_is_not_added_twice(self):
+        processor = MosaicProcessor()
+        processor._face_boxes = [(40, 40, 30, 30)]
+        processor._face_landmarks = [None]
+        processor._face_scores = [0.8]
+        processor._face_miss_counts = [0]
+        processor._face_flow_ok = [True]
+        processor._face_track_ids = [1]
+        processor._face_track_effective_scores = {1: 0.8}
+        boxes, _landmarks, _scores, misses = processor._merge_face_tracks(
+            [(42, 42, 30, 30)], [None], [0.75], max_missed_detections=3
+        )
+        self.assertEqual(boxes, [(41, 41, 30, 30)])
+        self.assertEqual(misses, [0])
+
     def test_invalid_flow_track_is_removed_instead_of_lingering(self):
         processor = MosaicProcessor()
         processor._face_boxes = [(40, 40, 30, 30)]
@@ -169,6 +184,71 @@ class ProcessorTests(unittest.TestCase):
         )
         self.assertEqual(boxes, [])
         self.assertEqual(scores, [])
+
+    def test_strong_yunet_confirmation_keeps_occluded_masked_face(self):
+        class FakeScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [(740, 180, 38, 36)], [np.asarray(
+                    [[752, 194], [760, 194], [756, 203], [752, 210], [760, 210]], dtype=np.float32
+                )], [0.44]
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [(741, 181, 36, 35)],
+            [np.asarray([[753, 195], [761, 195], [757, 204], [753, 211], [761, 211]], dtype=np.float32)],
+            [0.82],
+        )
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((360, 960, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(boxes, [(740, 180, 38, 36)])
+        self.assertEqual(scores, [0.44])
+
+    def test_validated_low_score_track_survives_longer_occlusion_bridge(self):
+        processor = MosaicProcessor()
+        processor._face_boxes = [(40, 40, 30, 30)]
+        processor._face_landmarks = [None]
+        processor._face_scores = [0.30]
+        processor._face_miss_counts = [3]
+        processor._face_flow_ok = [True]
+        processor._face_track_ids = [1]
+        boxes, _landmarks, _scores, misses = processor._merge_face_tracks(
+            [], [], [], max_missed_detections=6
+        )
+        self.assertEqual(boxes, [(40, 40, 30, 30)])
+        self.assertEqual(misses, [4])
+
+    def test_low_threshold_refresh_deduplicates_shifted_candidates(self):
+        class FakeScrfd:
+            def detect(self, _frame, score_threshold=0.25, **_kwargs):
+                if score_threshold > 0.10:
+                    return [], [], []
+                points = np.asarray(
+                    [[760, 199], [772, 199], [766, 207], [760, 214], [772, 214]],
+                    dtype=np.float32,
+                )
+                return (
+                    [(767, 162, 37, 35), (767, 182, 35, 36), (752, 193, 39, 35)],
+                    [points, points, points],
+                    [0.247, 0.234, 0.128],
+                )
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._landmarks_are_plausible = lambda *_args, **_kwargs: True
+        processor._face_boxes = [(756, 191, 38, 36)]
+        processor._face_landmarks = [None]
+        processor._face_scores = [0.44]
+        boxes, _landmarks, _scores = processor._detect_faces(
+            np.zeros((360, 960, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(len(boxes), 1)
+        self.assertLess(abs(boxes[0][1] - 193), 4)
 
     def test_body_context_only_accepts_face_in_upper_half_of_person_box(self):
         processor = MosaicProcessor()

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-30",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+  "problem_frame": 528,
+  "mode": "eyes",
+  "fixes": [
+    "strong YuNet confirmation admits masked/profile faces",
+    "validated track continuation across detector score drops",
+    "low-threshold SCRFD refresh restricted to existing tracks",
+    "optical-flow bridge extended to six detection misses",
+    "one low-threshold candidate per validated track",
+    "matched detector tracks are not appended twice by the miss bridge"
+  ],
+  "frame_528": {
+    "resolution": [
+      1280,
+      720
+    ],
+    "faces_detected": 2,
+    "privacy_regions": 2,
+    "pig_or_equipment_false_region": false,
+    "center_face_region": [
+      542,
+      94,
+      43,
+      46
+    ],
+    "right_face_region": [
+      756,
+      185,
+      28,
+      35
+    ]
+  },
+  "exe_headless_preview": {
+    "requested_frames": [
+      0,
+      528
+    ],
+    "received_frames": [
+      0,
+      528
+    ],
+    "drag_followed": true
+  },
+  "exe_headless_export": {
+    "frames": 60,
+    "video_codec": "mpeg4",
+    "audio_codec": "aac",
+    "decoded_frames": 60
+  },
+  "tests": {
+    "passed": 41
+  }
+}

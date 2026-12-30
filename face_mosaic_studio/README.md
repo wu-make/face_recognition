@@ -109,4 +109,6 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 
 最新 EXE 四段视频 UI 实测见 [docs/windows-ui-four-video-validation-2026-12-29.md](docs/windows-ui-four-video-validation-2026-12-29.md)。
 
+2026-12-30 针对双臂活体视频的口罩、反光和器械遮挡补丁见 [docs/dual-arm-eye-regression-2026-12-30.md](docs/dual-arm-eye-regression-2026-12-30.md)。SCRFD 低分框只有在 YuNet 强确认或已经建立的人脸轨迹上才会进入遮挡，轨迹短暂失去检测时由光流继续跟随。截图对应的第 528 帧现在能覆盖中间手术人员和右侧人员，猪体与机械臂没有生成隐私区域。新的 Windows 包校验值记录在 `releases/FaceMosaicStudio-windows-x64-latest.json`。
+
 更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。

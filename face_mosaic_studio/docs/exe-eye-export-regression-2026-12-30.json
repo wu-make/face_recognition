@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-30",
+  "exe": "face_mosaic_studio\\dist\\FaceMosaicStudio.exe",
+  "exe_sha256": "5a0f217616c5f0f0dd33f9c05b584c1697bf2b49c0c834de82821855aeba9c2c",
+  "zip": "face_mosaic_studio\\dist\\FaceMosaicStudio-windows-x64.zip",
+  "zip_sha256": "c1a41c6545aa93500898af8f16b90d141fb537578fa7cf78d094656a98116ec7",
+  "input": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+  "output": "D:\\Temp\\dual_eyes_patched_latest_60.mp4",
+  "frames_requested": 60,
+  "streams": [
+    {
+      "codec_name": "mpeg4",
+      "codec_type": "video",
+      "nb_frames": "60"
+    },
+    {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "nb_frames": "87"
+    }
+  ],
+  "checks": {
+    "preview_requested": [
+      0,
+      528
+    ],
+    "preview_received": [
+      0,
+      528
+    ],
+    "drag_followed": true,
+    "export_exit_code": 0,
+    "video_frames": "60",
+    "audio_present": true
+  }
+}

@@ -665,6 +665,15 @@ class MosaicProcessor:
                 eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
                 for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
+                    # Once a face has been accepted, keep allowing the same
+                    # spatial track through temporary score drops caused by a
+                    # mask, glare or an arm crossing the face.  A new
+                    # background-shaped candidate still has to pass the full
+                    # conservative gates below.
+                    track_continuation = any(
+                        _boxes_match(previous_box, box, 0.05)
+                        for previous_box in self._face_boxes
+                    )
                     matching_scores = [
                         verify_score
                         for candidate, verify_score in zip(verify_boxes, verify_scores)
@@ -723,6 +732,7 @@ class MosaicProcessor:
                         score < 0.35
                         and not strong_confirmed
                         and not tiny_face_exception
+                        and not track_continuation
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -732,6 +742,7 @@ class MosaicProcessor:
                         and not body_context
                         and area > 900
                         and not tiny_face_exception
+                        and not track_continuation
                         and not allow_unconfirmed_low
                     )
                     edge_face_exception = (
@@ -752,13 +763,40 @@ class MosaicProcessor:
                         and not body_context
                         and not edge_face_exception
                         and not has_eye_pair
+                        # SCRFD can score a partially occluded, masked or
+                        # profile face below 0.90 even when YuNet confirms the
+                        # same box strongly.  Requiring Haar eye texture here
+                        # drops exactly the operating-room faces we need to
+                        # cover.  A strong independent YuNet confirmation is
+                        # sufficient evidence and does not open the low-score
+                        # pig/equipment tail because it is tied to this IoU
+                        # matched candidate.
+                        and not strong_confirmed
+                        and not track_continuation
                         and score < 0.90
                         and not allow_unconfirmed_low
                     ):
                         continue
-                    if weak_without_confirmation and not scene_person_context and not scene_strong_face and not allow_unconfirmed_low:
+                    if (
+                        weak_without_confirmation
+                        and not scene_person_context
+                        and not scene_strong_face
+                        and not track_continuation
+                        and not allow_unconfirmed_low
+                    ):
                         continue
-                    ambiguous = score < 0.45 and area >= 500 and not confirmed and not touches_edge and not body_context
+                    ambiguous = (
+                        score < 0.45
+                        and area >= 500
+                        and not confirmed
+                        and not touches_edge
+                        and not body_context
+                        # A previously accepted face track is already
+                        # temporally confirmed. Do not make it disappear just
+                        # because a single masked frame falls below the
+                        # second-detector threshold.
+                        and not track_continuation
+                    )
                     if ambiguous:
                         hits = 1
                         for item in self._pending_low_faces:
@@ -784,21 +822,59 @@ class MosaicProcessor:
                         boxes.append(box)
                         landmarks.append(points)
                         scores.append(score)
-                if high_recall and os.environ.get("FACE_MOSAIC_ULTRA_RECALL", "0").lower() in {"1", "true", "yes"}:
-                    # A low-threshold SCRFD pass recovers tiny, oblique and
-                    # partially occluded faces that the normal pass can miss.
-                    # Geometry and IoU gates keep the extra candidates from
-                    # becoming background mosaics.
+                if high_recall and (
+                    self._face_boxes
+                    or os.environ.get("FACE_MOSAIC_ULTRA_RECALL", "0").lower() in {"1", "true", "yes"}
+                ):
+                    # A low-threshold SCRFD pass refreshes an already
+                    # validated track when glare, a mask or an instrument
+                    # makes the normal score dip below 0.25.  Only candidates
+                    # that match an existing track are admitted by default.
+                    # The explicit ultra-recall switch retains the old option
+                    # to admit additional plausible new candidates.
                     try:
                         low_boxes, low_landmarks, low_scores = self.scrfd.detect(
-                            frame, score_threshold=0.14, nms_threshold=0.35
+                            frame, score_threshold=0.10, nms_threshold=0.35
                         )
+                        track_reference = list(self._face_boxes)
+                        ultra_recall = os.environ.get("FACE_MOSAIC_ULTRA_RECALL", "0").lower() in {"1", "true", "yes"}
+                        # SCRFD's low-threshold tail can return several
+                        # vertically shifted boxes for one face behind an
+                        # instrument.  Pick the candidate with the largest
+                        # overlap for each already validated track instead of
+                        # adding all of them as separate privacy regions.
+                        best_track_candidates: dict[int, tuple[float, float, tuple[int, int, int, int], np.ndarray | None]] = {}
+                        new_candidates: list[tuple[tuple[int, int, int, int], np.ndarray | None, float]] = []
                         for box, points, score in zip(low_boxes, low_landmarks, low_scores):
-                            if score < 0.22 or not self._landmarks_are_plausible(box, points):
+                            if not self._landmarks_are_plausible(box, points):
                                 continue
                             if any(_iou(box, existing) >= 0.12 for existing in boxes):
                                 continue
                             if box[2] * box[3] < 36:
+                                continue
+                            track_match = any(_boxes_match(existing, box, 0.05) for existing in track_reference)
+                            evidence = self._eye_landmark_evidence(frame, box, points)
+                            new_candidate = ultra_recall and score >= 0.22 and evidence
+                            if track_match:
+                                track_index = max(
+                                    (index for index, existing in enumerate(track_reference) if _boxes_match(existing, box, 0.05)),
+                                    key=lambda index: _iou(track_reference[index], box),
+                                )
+                                overlap = _iou(track_reference[track_index], box)
+                                previous = best_track_candidates.get(track_index)
+                                candidate = (overlap, float(score), box, points)
+                                if previous is None or candidate[:2] > previous[:2]:
+                                    best_track_candidates[track_index] = candidate
+                            elif new_candidate:
+                                new_candidates.append((box, points, float(score)))
+                        for overlap, score, box, points in best_track_candidates.values():
+                            if any(_boxes_match(box, existing, 0.05) for existing in boxes):
+                                continue
+                            boxes.append(box)
+                            landmarks.append(points)
+                            scores.append(score)
+                        for box, points, score in new_candidates:
+                            if any(_boxes_match(box, existing, 0.05) for existing in boxes):
                                 continue
                             boxes.append(box)
                             landmarks.append(points)
@@ -833,6 +909,10 @@ class MosaicProcessor:
                 # patch has plausible face texture. High-score boxes remain
                 # available for tiny or profile faces.
                 body_context = self._low_face_has_person_context(frame, box) if score < 0.70 else False
+                track_continuation = any(
+                    _boxes_match(previous_box, box, 0.05)
+                    for previous_box in self._face_boxes
+                )
                 has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                 eye_distance = (
                     float(np.linalg.norm(points[1] - points[0]))
@@ -869,6 +949,7 @@ class MosaicProcessor:
                     and not edge_face_exception
                     and not has_eye_pair
                     and not landmark_eye_evidence
+                    and not track_continuation
                     and not allow_unconfirmed_low
                 ):
                     continue
@@ -878,6 +959,7 @@ class MosaicProcessor:
                     and not edge_face_exception
                     and not has_eye_pair
                     and not landmark_eye_evidence
+                    and not track_continuation
                     and score < 0.90
                     and not allow_unconfirmed_low
                 ):
@@ -893,6 +975,10 @@ class MosaicProcessor:
                     if any(_iou(box, existing) >= 0.15 for existing in boxes):
                         continue
                     body_context = self._low_face_has_person_context(frame, box) if score < 0.65 else False
+                    track_continuation = any(
+                        _boxes_match(previous_box, box, 0.05)
+                        for previous_box in self._face_boxes
+                    )
                     has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
                     eye_distance = (
                         float(np.linalg.norm(points[1] - points[0]))
@@ -924,6 +1010,7 @@ class MosaicProcessor:
                         and not edge_face_exception
                         and not has_eye_pair
                         and not landmark_eye_evidence
+                        and not track_continuation
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -933,6 +1020,7 @@ class MosaicProcessor:
                         and not edge_face_exception
                         and not has_eye_pair
                         and not landmark_eye_evidence
+                        and not track_continuation
                         and score < 0.90
                         and not allow_unconfirmed_low
                     ):
@@ -1009,12 +1097,22 @@ class MosaicProcessor:
                 merged_landmarks.append(current_landmarks[new_index])
                 merged_scores.append(current_scores[new_index] if new_index < len(current_scores) else 0.0)
                 merged_misses.append(0)
+                # The current detector box is authoritative. Do not append
+                # the previous box again through the miss-bridge branch below
+                # when the same track was matched on this frame.
+                continue
             # A weak, one-frame candidate is never allowed to become a stale
             # privacy patch.  This matters for the pig/mannequin false face
             # seen in the operating-room clip.  Stronger tracks still receive
             # the short miss bridge and optical-flow validation.
             prior_score = previous_scores[old_index] if old_index < len(previous_scores) else 0.0
-            if prior_score < 0.45:
+            # A real masked/profile face can legitimately fall into the
+            # 0.25–0.45 detector range for a few frames.  Its track has
+            # already been validated by an earlier frame, so do not throw it
+            # away before optical flow gets a chance to bridge the miss.
+            track_id = self._face_track_ids[old_index] if old_index < len(self._face_track_ids) else old_index
+            effective_prior_score = self._face_track_effective_scores.get(int(track_id), prior_score)
+            if max(prior_score, effective_prior_score) < 0.25:
                 continue
             elif previous_misses[old_index] < allowed_misses and (not previous_flow_ok or previous_flow_ok[old_index]):
                 merged_boxes.append(old_box)
@@ -1374,9 +1472,15 @@ class MosaicProcessor:
         if self._face_track_score_frame.get(track_id) == self._frame_index:
             return self._face_track_effective_scores.get(track_id, max(0.0, float(score)))
         current = max(0.0, float(score))
-        self._face_track_effective_scores[track_id] = current
+        previous = max(0.0, float(self._face_track_effective_scores.get(track_id, 0.0)))
+        # Keep a short confidence memory so an occluded or motion-blurred eye
+        # bar does not disappear when one detector update is weak.  The score
+        # still decays on every frame and is removed with the track, so a face
+        # leaving the image cannot leave a permanent mask behind.
+        effective = max(current, previous * 0.90)
+        self._face_track_effective_scores[track_id] = effective
         self._face_track_score_frame[track_id] = self._frame_index
-        return current
+        return effective
 
     @staticmethod
     def _eye_landmark_evidence(frame: np.ndarray, face: Sequence[int], landmarks: np.ndarray | None) -> bool:
@@ -1575,7 +1679,12 @@ class MosaicProcessor:
                 # Keep a short flow bridge for an occluded face even while
                 # other faces remain visible. Flow validity removes stale
                 # tracks when a target leaves or is replaced by background.
-                max_missed_detections=3 if config.detection_interval <= 1 else max(2, interval),
+                # Keep a validated face alive through several consecutive
+                # low-confidence frames.  The optical-flow validity check
+                # below still removes a track when the image content no
+                # longer follows the person, so this bridge targets real
+                # occlusion and motion blur instead of leaving a static mask.
+                max_missed_detections=6 if config.detection_interval <= 1 else max(2, interval),
             )
             self._face_track_ids, self._next_track_id = _assign_stable_ids(
                 previous_face_boxes,
