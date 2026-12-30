@@ -300,9 +300,16 @@ class MosaicProcessor:
     def __init__(self, backend: str | None = None) -> None:
         cascade_root = Path(cv2.data.haarcascades)
         self.face_cascade = cv2.CascadeClassifier(str(cascade_root / "haarcascade_frontalface_default.xml"))
+        # The DNN models are strongest on frontal faces. The profile cascade
+        # is used only as supporting evidence or a conservative fallback for
+        # side faces, so a profile detector hit can rescue a missed cheek or
+        # ear-facing pose without opening the general false-positive path.
+        self.profile_cascade = cv2.CascadeClassifier(str(cascade_root / "haarcascade_profileface.xml"))
         self.eye_cascade = cv2.CascadeClassifier(str(cascade_root / "haarcascade_eye_tree_eyeglasses.xml"))
         if self.face_cascade.empty() or self.eye_cascade.empty():
             raise RuntimeError("OpenCV Haar cascade files could not be loaded")
+        if self.profile_cascade.empty():
+            self.profile_cascade = None
 
         # YuNet is small (about 230 KB), handles profile faces and crowded
         # frames much better than a Haar cascade, and runs through OpenCV's
@@ -465,6 +472,60 @@ class MosaicProcessor:
                 landmarks.append(points)
                 scores.append(score)
         return boxes, landmarks, scores
+
+    def _detect_profile_faces(self, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+        """Find side faces with the bundled profile cascade.
+
+        The cascade is deliberately a supplement, rather than the primary
+        detector. It runs on a reduced grayscale image and both orientations,
+        then returns only geometrically plausible boxes. DNN detections that
+        overlap these boxes receive profile support during the confidence
+        gate below.
+        """
+        if self.profile_cascade is None:
+            return []
+        height, width = frame.shape[:2]
+        small, scale = self._detect_scale(frame, max_width=960)
+        gray = cv2.equalizeHist(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
+        found: list[tuple[int, int, int, int]] = []
+        for image, mirrored in ((gray, False), (cv2.flip(gray, 1), True)):
+            try:
+                raw_boxes = self.profile_cascade.detectMultiScale(
+                    image,
+                    scaleFactor=1.06,
+                    minNeighbors=4,
+                    minSize=(max(20, round(26 / scale)), max(20, round(26 / scale))),
+                )
+            except cv2.error:
+                raw_boxes = ()
+            for x, y, w, h in raw_boxes:
+                if mirrored:
+                    x = image.shape[1] - x - w
+                if scale != 1.0:
+                    x, y, w, h = (round(value / scale) for value in (x, y, w, h))
+                box = _clip_box((x, y, w, h), width, height)
+                if box is None:
+                    continue
+                _x, _y, _w, _h = box
+                ratio = _w / max(1.0, float(_h))
+                area = _w * _h
+                if area < 400 or ratio < 0.45 or ratio > 1.65:
+                    continue
+                if any(_iou(box, existing) >= 0.35 for existing in found):
+                    continue
+                found.append(box)
+        return found
+
+    @staticmethod
+    def _profile_supports(
+        box: Sequence[int], profile_boxes: Sequence[Sequence[int]]
+    ) -> bool:
+        if not profile_boxes:
+            return False
+        return any(
+            _iou(box, profile) >= 0.16 or _boxes_match(box, profile, 0.04)
+            for profile in profile_boxes
+        )
 
     def _low_face_has_person_context(self, frame: np.ndarray, face: Sequence[int]) -> bool:
         """Check an ambiguous face against the lightweight body detector.
@@ -641,6 +702,7 @@ class MosaicProcessor:
         height, width = frame.shape[:2]
         edge_margin_x = max(2, round(width * 0.03))
         edge_margin_y = max(2, round(height * 0.03))
+        profile_boxes = self._detect_profile_faces(frame) if high_recall else []
         if self.scrfd is not None:
             try:
                 boxes, landmarks, scores = self.scrfd.detect(frame, score_threshold=0.25)
@@ -680,6 +742,8 @@ class MosaicProcessor:
                 eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
                 for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
+                    profile_supported = self._profile_supports(box, profile_boxes)
+                    profile_face_exception = profile_supported and score >= 0.28
                     # Once a face has been accepted, keep allowing the same
                     # spatial track through temporary score drops caused by a
                     # mask, glare or an arm crossing the face.  A new
@@ -707,7 +771,7 @@ class MosaicProcessor:
                         confirm_score = 0.45
                     confirmed = any(value >= confirm_score for value in matching_scores)
                     strong_confirmed = any(value >= max(confirm_score, 0.70) for value in matching_scores)
-                    if large_box and not confirmed:
+                    if large_box and not confirmed and not profile_face_exception:
                         continue
                     area = box[2] * box[3]
                     touches_edge = (
@@ -748,6 +812,7 @@ class MosaicProcessor:
                         and not strong_confirmed
                         and not tiny_face_exception
                         and not track_continuation
+                        and not profile_face_exception
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -758,6 +823,7 @@ class MosaicProcessor:
                         and area > 900
                         and not tiny_face_exception
                         and not track_continuation
+                        and not profile_face_exception
                         and not allow_unconfirmed_low
                     )
                     edge_face_exception = (
@@ -788,6 +854,7 @@ class MosaicProcessor:
                         # matched candidate.
                         and not strong_confirmed
                         and not track_continuation
+                        and not profile_face_exception
                         and score < 0.90
                         and not allow_unconfirmed_low
                     ):
@@ -797,6 +864,7 @@ class MosaicProcessor:
                         and not scene_person_context
                         and not scene_strong_face
                         and not track_continuation
+                        and not profile_face_exception
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -820,7 +888,7 @@ class MosaicProcessor:
                                 hits = int(item.get("hits", 1)) + 1
                                 break
                         next_pending.append({"box": box, "hits": hits, "last_frame": self._frame_index})
-                        if self._frame_index > 0 and hits < 2:
+                        if self._frame_index > 0 and hits < 2 and not profile_face_exception:
                             continue
                     verified.append((box, points, score))
                 self._pending_low_faces = next_pending
@@ -928,6 +996,8 @@ class MosaicProcessor:
                     _boxes_match(previous_box, box, 0.05)
                     for previous_box in self._face_boxes
                 )
+                profile_supported = self._profile_supports(box, profile_boxes)
+                profile_face_exception = profile_supported and score >= 0.28
                 has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                 eye_distance = (
                     float(np.linalg.norm(points[1] - points[0]))
@@ -965,6 +1035,7 @@ class MosaicProcessor:
                     and not has_eye_pair
                     and not landmark_eye_evidence
                     and not track_continuation
+                    and not profile_face_exception
                     and not allow_unconfirmed_low
                 ):
                     continue
@@ -975,6 +1046,7 @@ class MosaicProcessor:
                     and not has_eye_pair
                     and not landmark_eye_evidence
                     and not track_continuation
+                    and not profile_face_exception
                     and score < 0.90
                     and not allow_unconfirmed_low
                 ):
@@ -994,6 +1066,8 @@ class MosaicProcessor:
                         _boxes_match(previous_box, box, 0.05)
                         for previous_box in self._face_boxes
                     )
+                    profile_supported = self._profile_supports(box, profile_boxes)
+                    profile_face_exception = profile_supported and score >= 0.28
                     has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
                     eye_distance = (
                         float(np.linalg.norm(points[1] - points[0]))
@@ -1026,6 +1100,7 @@ class MosaicProcessor:
                         and not has_eye_pair
                         and not landmark_eye_evidence
                         and not track_continuation
+                        and not profile_face_exception
                         and not allow_unconfirmed_low
                     ):
                         continue
@@ -1036,6 +1111,7 @@ class MosaicProcessor:
                         and not has_eye_pair
                         and not landmark_eye_evidence
                         and not track_continuation
+                        and not profile_face_exception
                         and score < 0.90
                         and not allow_unconfirmed_low
                     ):
@@ -1045,6 +1121,29 @@ class MosaicProcessor:
                     scores.append(score)
             if boxes:
                 return self._deduplicate_face_candidates(boxes, landmarks, scores)
+
+        # If both DNN passes reject a candidate, retain a conservative profile
+        # fallback only for a small or edge-touching side face, or when the
+        # optional body verifier confirms it. This covers a person entering
+        # from the side without allowing large background shapes to become a
+        # standalone privacy mask.
+        profile_fallback: list[tuple[int, int, int, int]] = []
+        for profile in profile_boxes:
+            if any(_iou(profile, existing) >= 0.12 for existing in boxes):
+                continue
+            px, py, pw, ph = profile
+            area = pw * ph
+            touches_edge = (
+                px <= edge_margin_x or py <= edge_margin_y
+                or px + pw >= width - edge_margin_x
+                or py + ph >= height - edge_margin_y
+            )
+            body_context = self._low_face_has_person_context(frame, profile) if not touches_edge else False
+            if not (touches_edge or area <= 900 or body_context):
+                continue
+            profile_fallback.append(profile)
+        if profile_fallback:
+            return profile_fallback, [None] * len(profile_fallback), [0.72] * len(profile_fallback)
 
         # When a bundled DNN detector is available, an empty DNN result is a
         # meaningful negative.  Falling through to Haar here creates a large

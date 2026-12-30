@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-30",
+  "executable": "dist/FaceMosaicStudio.exe",
+  "package": {
+    "exe_sha256": "00700358e459745c713d2bdf5698199d56754be9774b015b57055a80406aa27c",
+    "zip_sha256": "12ab6062d32837919f1b19d91961bb9841cf8b1fe0cd64898ee29c3ff2e8e7d4",
+    "zip_size_bytes": 87924300,
+    "parts": 88
+  },
+  "foreground_ui": {
+    "video": "双臂活体视频.mp4",
+    "source_fps": 30.0,
+    "click_seek_frame": 691,
+    "reverse_click_seek_frame": 270,
+    "space_pause_frame": 440,
+    "space_pause_stable_after_seconds": 1.2,
+    "speed_targets": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
+    "profile_face_box": [1148,154,54,73],
+    "profile_eye_region": [1154,176,41,14],
+    "result": "passed"
+  },
+  "headless_preview": [
+    {"name":"双臂活体视频.mp4","requested":[0,30,60],"received":[0,30,60],"drag_followed":true},
+    {"name":"腔镜展示视频.mp4","requested":[0,30,60],"received":[0,30,60],"drag_followed":true},
+    {"name":"腔镜投稿新视频.mp4","requested":[0,30,60],"received":[0,30,60],"drag_followed":true},
+    {"name":"双臂系统+内窥镜清洗视频.mp4","requested":[0,30,60],"received":[0,30,60],"drag_followed":true}
+  ],
+  "exports": [
+    {"name":"双臂活体视频.mp4","video_frames":60,"video_codec":"mpeg4","video_duration_seconds":2.0,"audio_codec":"aac","audio_duration_seconds":2.020113,"result":"passed"},
+    {"name":"腔镜展示视频.mp4","video_frames":60,"video_codec":"mpeg4","video_duration_seconds":2.5,"audio_codec":"aac","audio_duration_seconds":2.507007,"result":"passed"},
+    {"name":"腔镜投稿新视频.mp4","video_frames":60,"video_codec":"mpeg4","video_duration_seconds":2.0,"audio_codec":"aac","audio_duration_seconds":2.020000,"result":"passed"},
+    {"name":"双臂系统+内窥镜清洗视频.mp4","video_frames":60,"video_codec":"mpeg4","video_duration_seconds":2.0,"audio_codec":"aac","audio_duration_seconds":2.020000,"result":"passed"}
+  ],
+  "unit_tests": 44,
+  "result": "passed"
+}

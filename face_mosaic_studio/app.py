@@ -48,6 +48,10 @@ class PreviewPacket:
     frame: np.ndarray
     index: int
     is_seek: bool = False
+    # Every seek request gets a monotonically increasing generation.  The UI
+    # can discard packets from an older generation immediately after a drag,
+    # instead of painting stale frames that were already waiting in the queue.
+    generation: int = 0
 
 
 @dataclass
@@ -136,32 +140,64 @@ class PreviewWorker(threading.Thread):
         # ``seek_target`` made the worker discard every completed frame except
         # the last one.  A short FIFO lets the preview visibly follow the
         # pointer while bounding work after a very fast drag.
-        self.seek_targets: deque[int] = deque()
+        self.seek_targets: deque[tuple[int, int, bool]] = deque()
         # A long FIFO turns a quick drag into seconds of stale work.  Keep a
         # short, ordered window so the pointer remains responsive while the
         # worker still presents intermediate positions instead of jumping to
         # the final release frame.
         self.max_seek_backlog = 16
+        self.seek_generation = 0
+        self.active_seek_generation = 0
         self.processor = MosaicProcessor()
         self.frame_cache = PreviewFrameCache(capacity=24)
 
-    def request_seek(self, frame_index: int, *, replace_pending: bool = False) -> None:
+    def _clear_output_queue(self) -> None:
+        while True:
+            try:
+                self.output_queue.get_nowait()
+            except queue.Empty:
+                return
+
+    def request_seek(self, frame_index: int, *, replace_pending: bool = False) -> int:
+        """Queue a seek and return its generation.
+
+        Slider callbacks arrive faster than a CPU detector can finish.  A
+        replacement request therefore clears both pending decoder work and
+        already-rendered packets.  The generation is also attached to output
+        packets so one in-flight frame cannot reappear after a newer drag.
+        """
         with self.seek_lock:
             target = max(0, int(frame_index))
+            if (
+                not replace_pending
+                and self.seek_targets
+                and self.seek_targets[-1][0] == target
+            ):
+                return self.seek_targets[-1][1]
+            self.seek_generation += 1
+            generation = self.seek_generation
             if replace_pending:
                 self.seek_targets.clear()
-            if not self.seek_targets or self.seek_targets[-1] != target:
+                self._clear_output_queue()
+            if not self.seek_targets or self.seek_targets[-1][0] != target:
                 if len(self.seek_targets) >= self.max_seek_backlog:
                     self.seek_targets.popleft()
-                self.seek_targets.append(target)
+                self.seek_targets.append((target, generation, bool(replace_pending)))
+            return generation
 
-    def _take_seek(self) -> int | None:
+    def _take_seek(self) -> tuple[int, int, bool] | None:
         with self.seek_lock:
             return self.seek_targets.popleft() if self.seek_targets else None
 
     def _has_seek(self) -> bool:
         with self.seek_lock:
             return bool(self.seek_targets)
+
+    def cancel_seeks(self) -> None:
+        """Stop pending scrub work when the user explicitly pauses."""
+        with self.seek_lock:
+            self.seek_targets.clear()
+            self._clear_output_queue()
 
     def _put_latest(self, packet: PreviewPacket) -> None:
         # Keep slider frames in order. Replacing them with the newest packet
@@ -197,7 +233,13 @@ class PreviewWorker(threading.Thread):
     def run(self) -> None:
         capture = cv2.VideoCapture(self.path)
         if not capture.isOpened():
-            self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -1))
+            self._put_latest(
+                PreviewPacket(
+                    np.empty((0, 0, 3), dtype=np.uint8),
+                    -1,
+                    generation=self.active_seek_generation,
+                )
+            )
             return
         fps = max(1.0, float(capture.get(cv2.CAP_PROP_FPS) or 25.0))
         total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
@@ -209,10 +251,13 @@ class PreviewWorker(threading.Thread):
         was_paused = False
         try:
             while not self.stop_event.is_set():
-                seek_target = self._take_seek()
-                did_seek = seek_target is not None
+                seek_request = self._take_seek()
+                did_seek = seek_request is not None
                 seek_forced_detector = False
-                if seek_target is not None:
+                coalesce_current_seek = False
+                if seek_request is not None:
+                    seek_target, seek_generation, coalesce_current_seek = seek_request
+                    self.active_seek_generation = seek_generation
                     target = max(0, int(seek_target))
                     # During a drag, neighbouring forward positions can be
                     # reached by advancing the existing optical-flow tracks.
@@ -256,8 +301,21 @@ class PreviewWorker(threading.Thread):
                     clock_needs_reanchor = True
                     was_paused = False
 
+                # A newer slider request arrived while the previous frame was
+                # being decoded.  Do not spend another detector pass on an
+                # obsolete playback frame.  The next loop handles the newest
+                # target immediately.
+                if not did_seek and self._has_seek():
+                    continue
+
                 if total_frames and next_frame >= total_frames:
-                    self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
+                    self._put_latest(
+                        PreviewPacket(
+                            np.empty((0, 0, 3), dtype=np.uint8),
+                            -2,
+                            generation=self.active_seek_generation,
+                        )
+                    )
                     break
 
                 speed = max(0.25, min(3.0, float(self.speed_getter())))
@@ -270,39 +328,35 @@ class PreviewWorker(threading.Thread):
                         anchor_time = now
                         last_speed = speed
                         clock_needs_reanchor = True
-                    # At normal speed, never discard source frames.  A CPU
-                    # detector can make the preview run below real time, but
-                    # the displayed sequence remains consecutive and therefore
-                    # visually stable.  Speeds above 1x retain wall-clock
-                    # semantics and skip only when the requested rate cannot
-                    # be met by the available CPU.
-                    if speed <= 1.0:
-                        target_frame = next_frame
+                    # Pace every speed from the source clock. At 1x a worker
+                    # that can keep up emits every source frame. If inference
+                    # is slower than the deadline, the clock skips only the
+                    # frames that are already late instead of slowing 2x/3x
+                    # playback down to detector speed.
+                target_frame = playback_frame_index(
+                    anchor_frame, now - anchor_time, fps, speed
+                )
+                if target_frame < next_frame:
+                    due = (next_frame - anchor_frame) / (fps * speed)
+                    wait_time = anchor_time + due - now
+                    if wait_time > 0:
+                        self.stop_event.wait(min(wait_time, 0.05))
+                        continue
+                if target_frame > next_frame:
+                    skip_count = target_frame - next_frame
+                    # Small skips are cheaper and more accurate as grabs.
+                    # Larger skips use the decoder's random seek path.
+                    if skip_count <= 8:
+                        for _ in range(skip_count):
+                            if not capture.grab():
+                                break
                     else:
-                        target_frame = playback_frame_index(
-                            anchor_frame, now - anchor_time, fps, speed
-                        )
-                    if target_frame < next_frame:
-                        due = (next_frame - anchor_frame) / (fps * speed)
-                        wait_time = anchor_time + due - now
-                        if wait_time > 0:
-                            self.stop_event.wait(min(wait_time, 0.05))
-                            continue
-                    if target_frame > next_frame:
-                        skip_count = target_frame - next_frame
-                        # Small skips are cheaper and more accurate as grabs.
-                        # Larger skips use the decoder's random seek path.
-                        if skip_count <= 8:
-                            for _ in range(skip_count):
-                                if not capture.grab():
-                                    break
-                        else:
-                            capture.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
-                        next_frame = target_frame
+                        capture.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
+                    next_frame = target_frame
 
                 ok, frame = capture.read()
                 if not ok:
-                    self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2))
+                    self._put_latest(PreviewPacket(np.empty((0, 0, 3), dtype=np.uint8), -2, generation=self.active_seek_generation))
                     break
                 output_index = next_frame
                 config = self.config_getter()
@@ -337,7 +391,18 @@ class PreviewWorker(threading.Thread):
                         )
                     if did_seek:
                         self.frame_cache.put(cache_key, output)
-                self._put_latest(PreviewPacket(output, output_index, is_seek=did_seek))
+                # If another seek arrived while this frame was processed,
+                # suppress the obsolete packet and jump straight to it.
+                if coalesce_current_seek and self._has_seek():
+                    continue
+                self._put_latest(
+                    PreviewPacket(
+                        output,
+                        output_index,
+                        is_seek=did_seek,
+                        generation=self.active_seek_generation,
+                    )
+                )
                 next_frame = output_index + 1
                 if clock_needs_reanchor:
                     # Detector inference and random decoder seeks can take
@@ -554,7 +619,9 @@ class FaceMosaicStudio(tk.Tk):
         self.frame_transform = (0.0, 0.0, 1.0)
         self.excluded_points: list[tuple[float, float]] = []
         self.image_ref: ImageTk.PhotoImage | None = None
-        self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=64)
+        # Keep only a short presentation window. A large queue makes a fast
+        # detector burst appear as a delayed, stuttering preview after a seek.
+        self.preview_queue: queue.Queue[PreviewPacket] = queue.Queue(maxsize=8)
         self.export_queue: queue.Queue[ExportProgress] = queue.Queue(maxsize=4)
         self.draft_queue: queue.Queue[DraftProgress] = queue.Queue(maxsize=4)
         self.preview_stop = threading.Event()
@@ -593,6 +660,10 @@ class FaceMosaicStudio(tk.Tk):
         self.timeline_var = tk.DoubleVar(value=0)
         self.timeline_dragging = False
         self.timeline_resume_after = False
+        self.timeline_pause_override = False
+        self.manual_pause = False
+        self.timeline_target_index = 0
+        self.latest_seek_generation = 0
         self.status_var = tk.StringVar(value="请选择一个视频开始")
         self.file_var = tk.StringVar(value="尚未导入视频")
         self.progress_var = tk.DoubleVar(value=0)
@@ -600,8 +671,13 @@ class FaceMosaicStudio(tk.Tk):
 
         self._configure_styles()
         self._build_ui()
+        self.bind_all("<space>", self._space_pressed)
+        # ttk buttons handle Space in their class binding before bind_all.
+        # Override that class binding so Space always controls preview pause
+        # instead of activating whichever button currently has focus.
+        self.bind_class("TButton", "<space>", self._space_pressed)
         self._sync_config()
-        self.preview_after_id = self.after(15, self._drain_preview)
+        self.preview_after_id = self.after(10, self._drain_preview)
         self.export_after_id = self.after(100, self._drain_export)
         self.draft_after_id = self.after(100, self._drain_draft)
 
@@ -758,7 +834,7 @@ class FaceMosaicStudio(tk.Tk):
         # mode. Reprocess the frame currently on screen so the radio buttons
         # have immediate, visible feedback.
         if self.preview_worker and self.preview_worker.is_alive() and self.current_index >= 0:
-            self.preview_worker.request_seek(self.current_index, replace_pending=True)
+            self._request_preview_seek(self.current_index, replace_pending=True)
 
     def _read_config_from_ui(self) -> ProcessingConfig:
         try:
@@ -798,44 +874,70 @@ class FaceMosaicStudio(tk.Tk):
             self.playback_speed = max(0.25, min(3.0, value))
         self.speed_hint_var.set(f"目标 {self.source_fps * self.playback_speed:.1f} fps")
 
-    def _timeline_press(self, _event=None) -> None:
+    def _timeline_press(self, event=None) -> None:
         self.timeline_dragging = True
+        self.timeline_pause_override = False
         self.timeline_resume_after = bool(
             self.preview_worker
             and self.preview_worker.is_alive()
             and not self.preview_pause.is_set()
+            and not self.manual_pause
         )
         # Freeze normal playback while the pointer is moving. Each slider
         # update below still renders its requested frame immediately.
         self.preview_pause.set()
+        # ttk themes differ in whether a trough click updates the variable
+        # before the instance binding runs. Set the position explicitly so a
+        # single click always jumps to the corresponding frame.
+        if self.total_frames and event is not None:
+            width = max(1, self.timeline_scale.winfo_width())
+            fraction = max(0.0, min(1.0, float(event.x) / width))
+            self.timeline_var.set(fraction * max(1, self.total_frames - 1))
+            self._timeline_changed(str(self.timeline_var.get()))
         self.status_var.set("拖动时间线，正在实时预览")
 
     def _timeline_changed(self, value: str) -> None:
         if not self.timeline_dragging or not self.total_frames:
             return
         frame_index = max(0, min(self.total_frames - 1, round(float(value))))
-        if self.preview_worker and self.preview_worker.is_alive():
-            self.preview_worker.request_seek(frame_index)
+        self.timeline_target_index = frame_index
         self.timeline_text.configure(text=f"{frame_index + 1} / {self.total_frames} 帧")
+        self.progress_var.set(100 * (frame_index + 1) / self.total_frames)
+        self.progress_text.set(f"{frame_index + 1} / {self.total_frames} 帧")
+        if self.timeline_pause_override:
+            return
+        if self.preview_worker and self.preview_worker.is_alive():
+            # Coalesce slider callbacks to the newest pointer position. This
+            # prevents the UI from displaying a backlog of obsolete frames.
+            self._request_preview_seek(frame_index, replace_pending=True)
 
     def _timeline_release(self, _event=None) -> None:
         self.timeline_dragging = False
         if not self.total_frames:
             return
         frame_index = max(0, min(self.total_frames - 1, round(float(self.timeline_var.get()))))
+        self.timeline_target_index = frame_index
         if self.preview_worker and self.preview_worker.is_alive():
-            self.preview_worker.request_seek(frame_index, replace_pending=True)
+            self._request_preview_seek(frame_index, replace_pending=True)
         else:
             self._start_preview()
             if self.preview_worker:
-                self.preview_worker.request_seek(frame_index, replace_pending=True)
-        if self.timeline_resume_after:
+                self._request_preview_seek(frame_index, replace_pending=True)
+        if self.timeline_resume_after and not self.timeline_pause_override and not self.manual_pause:
             self.preview_pause.clear()
             self.play_button.configure(text="Ⅱ  暂停预览")
         else:
             self.preview_pause.set()
             self.play_button.configure(text="▶  继续预览")
         self.status_var.set(f"跳转到第 {frame_index + 1} 帧")
+
+    def _request_preview_seek(self, frame_index: int, *, replace_pending: bool = False) -> None:
+        if not self.preview_worker or not self.preview_worker.is_alive():
+            return
+        self.latest_seek_generation = self.preview_worker.request_seek(
+            frame_index,
+            replace_pending=replace_pending,
+        )
 
     def _open_video(self) -> None:
         path = filedialog.askopenfilename(
@@ -858,6 +960,10 @@ class FaceMosaicStudio(tk.Tk):
         capture.release()
         self.speed_hint_var.set(f"目标 {self.source_fps * self.playback_speed:.1f} fps")
         self.current_index = 0
+        self.timeline_target_index = 0
+        self.latest_seek_generation = 0
+        self.manual_pause = False
+        self.timeline_pause_override = False
         self.current_frame = None
         self.excluded_points.clear()
         self.file_var.set(Path(path).name)
@@ -874,6 +980,14 @@ class FaceMosaicStudio(tk.Tk):
             return
         self.preview_stop.clear()
         self.preview_pause.clear()
+        self.manual_pause = False
+        self.timeline_pause_override = False
+        while True:
+            try:
+                self.preview_queue.get_nowait()
+            except queue.Empty:
+                break
+        self.latest_seek_generation = 0
         self.play_button.configure(text="Ⅱ  暂停预览")
         self._sync_config()
         self.preview_worker = PreviewWorker(
@@ -891,31 +1005,78 @@ class FaceMosaicStudio(tk.Tk):
             self.preview_stop.set()
             self.preview_worker.join(timeout=1.0)
         self.preview_worker = None
+        while True:
+            try:
+                self.preview_queue.get_nowait()
+            except queue.Empty:
+                break
 
     def _toggle_play(self) -> None:
         if not self.source_path:
+            return
+        if self.timeline_dragging:
+            self.timeline_pause_override = not self.timeline_pause_override
+            if self.timeline_pause_override:
+                self.manual_pause = True
+                self.preview_pause.set()
+                if self.preview_worker:
+                    self.preview_worker.cancel_seeks()
+                self._clear_preview_queue()
+                self.status_var.set("预览已暂停")
+            else:
+                self.manual_pause = False
+                self.preview_pause.set()
+                self.status_var.set("拖动时间线，正在实时预览")
+                self._request_preview_seek(self.timeline_target_index, replace_pending=True)
             return
         if self.preview_worker is None or not self.preview_worker.is_alive():
             self._start_preview()
             return
         if self.preview_pause.is_set():
+            self.manual_pause = False
             self.preview_pause.clear()
             self.play_button.configure(text="Ⅱ  暂停预览")
             self.status_var.set("正在预览")
         else:
+            self.manual_pause = True
             self.preview_pause.set()
+            self.preview_worker.cancel_seeks()
+            self._clear_preview_queue()
             self.play_button.configure(text="▶  继续预览")
             self.status_var.set("预览已暂停")
+
+    def _space_pressed(self, _event=None) -> str:
+        self._toggle_play()
+        return "break"
+
+    def _clear_preview_queue(self) -> None:
+        while True:
+            try:
+                self.preview_queue.get_nowait()
+            except queue.Empty:
+                return
 
     def _drain_preview(self) -> None:
         self._sync_config()
         # Render at most one packet per UI tick. Draining the queue in one
         # callback collapsed a drag sequence into its final frame and also
         # made the apparent playback speed depend on queue depth.
-        try:
-            packet = self.preview_queue.get_nowait()
-        except queue.Empty:
-            packet = None
+        packet = None
+        if self.timeline_pause_override or (self.manual_pause and self.preview_pause.is_set()):
+            self._clear_preview_queue()
+            self.preview_after_id = self.after(10, self._drain_preview)
+            return
+        while True:
+            try:
+                candidate = self.preview_queue.get_nowait()
+            except queue.Empty:
+                break
+            # A packet rendered before the latest slider request is never
+            # useful to the user. Drop it without spending a canvas redraw.
+            if candidate.generation < self.latest_seek_generation:
+                continue
+            packet = candidate
+            break
         if packet is not None:
             if packet.index == -1:
                 self.status_var.set("视频打开失败")
@@ -930,11 +1091,12 @@ class FaceMosaicStudio(tk.Tk):
                 if self.total_frames:
                     if not self.timeline_dragging:
                         self.timeline_var.set(packet.index)
-                    self.timeline_text.configure(text=f"{packet.index + 1} / {self.total_frames} 帧")
-                    self.progress_var.set(100 * (packet.index + 1) / self.total_frames)
-                    self.progress_text.set(f"{packet.index + 1} / {self.total_frames} 帧")
+                    if not self.timeline_dragging:
+                        self.timeline_text.configure(text=f"{packet.index + 1} / {self.total_frames} 帧")
+                        self.progress_var.set(100 * (packet.index + 1) / self.total_frames)
+                        self.progress_text.set(f"{packet.index + 1} / {self.total_frames} 帧")
                 self.status_var.set("正在预览")
-        self.preview_after_id = self.after(15, self._drain_preview)
+        self.preview_after_id = self.after(10, self._drain_preview)
 
     def _draw_preview(self, frame: np.ndarray) -> None:
         if frame is None or frame.size == 0:
@@ -945,7 +1107,13 @@ class FaceMosaicStudio(tk.Tk):
         scale = min(canvas_w / width, canvas_h / height)
         draw_w, draw_h = max(1, round(width * scale)), max(1, round(height * scale))
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        image = Image.fromarray(rgb).resize((draw_w, draw_h), Image.Resampling.LANCZOS)
+        if (draw_w, draw_h) != (width, height):
+            # OpenCV's resize is substantially cheaper than a PIL LANCZOS
+            # pass for every preview frame.  Keeping this conversion small is
+            # important when the worker is pacing 2x/3x playback on CPU.
+            interpolation = cv2.INTER_AREA if draw_w < width or draw_h < height else cv2.INTER_LINEAR
+            rgb = cv2.resize(rgb, (draw_w, draw_h), interpolation=interpolation)
+        image = Image.fromarray(rgb)
         self.image_ref = ImageTk.PhotoImage(image)
         offset_x, offset_y = (canvas_w - draw_w) / 2, (canvas_h - draw_h) / 2
         self.frame_transform = (offset_x, offset_y, scale)

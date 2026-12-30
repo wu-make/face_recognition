@@ -1,6 +1,7 @@
 import queue
 import threading
 import unittest
+from collections import deque
 
 import numpy as np
 
@@ -26,6 +27,23 @@ class PreviewQueueTests(unittest.TestCase):
             worker._put_latest(PreviewPacket(frame, index, is_seek=True))
 
         self.assertEqual([worker.output_queue.get_nowait().index for _ in range(4)], [0, 1, 2, 3])
+
+    def test_replacement_seek_clears_stale_packets_and_has_generation(self):
+        worker = object.__new__(PreviewWorker)
+        worker.output_queue = queue.Queue(maxsize=4)
+        worker.seek_lock = threading.Lock()
+        worker.seek_targets = deque()
+        worker.max_seek_backlog = 16
+        worker.seek_generation = 0
+        worker.output_queue.put(PreviewPacket(np.zeros((2, 2, 3), dtype=np.uint8), 3))
+
+        first = worker.request_seek(30)
+        second = worker.request_seek(90, replace_pending=True)
+
+        self.assertEqual(first, 1)
+        self.assertEqual(second, 2)
+        self.assertTrue(worker.output_queue.empty())
+        self.assertEqual(worker._take_seek(), (90, 2, True))
 
 
 class PlaybackClockTests(unittest.TestCase):
