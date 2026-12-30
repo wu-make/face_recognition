@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-30",
+  "executable": "dist/FaceMosaicStudio.exe",
+  "mode": "eyes",
+  "frames_per_video": 120,
+  "videos": [
+    {"name": "双臂活体视频.mp4", "video_codec": "mpeg4", "video_frames": 120, "video_duration_seconds": 4.0, "audio_codec": "aac", "audio_duration_seconds": 4.017029, "result": "passed"},
+    {"name": "腔镜展示视频.mp4", "video_codec": "mpeg4", "video_frames": 120, "video_duration_seconds": 5.0, "audio_codec": "aac", "audio_duration_seconds": 5.013991, "result": "passed"},
+    {"name": "腔镜投稿新视频.mp4", "video_codec": "mpeg4", "video_frames": 120, "video_duration_seconds": 4.0, "audio_codec": "aac", "audio_duration_seconds": 4.017007, "result": "passed"},
+    {"name": "双臂系统+内窥镜清洗视频.mp4", "video_codec": "mpeg4", "video_frames": 120, "video_duration_seconds": 4.0, "audio_codec": "aac", "audio_duration_seconds": 4.017007, "result": "passed"}
+  ],
+  "result": "passed",
+  "note": "Third source filename verified as 腔镜投稿新视频.mp4 in the local test directory."
+}
