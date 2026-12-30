@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-30",
+  "executable": "dist/FaceMosaicStudio.exe",
+  "foreground_ui": true,
+  "videos": [
+    {
+      "name": "双臂活体视频.mp4",
+      "frames": 1185,
+      "fps": 30.0,
+      "mode": "eyes",
+      "target_fps": {"1x": 30.0, "2x": 60.0, "3x": 90.0},
+      "drag_frames": [917, 585, 1],
+      "export": {
+        "path": "D:\\护士+内窥镜系统论文和ppt\\ui-front-dual-arm-eyes-2026-12-30.mp4",
+        "video_codec": "mpeg4",
+        "video_frames": 1185,
+        "video_duration_seconds": 39.5,
+        "audio_codec": "aac",
+        "audio_duration_seconds": 39.520408
+      }
+    },
+    {
+      "name": "腔镜展示视频.mp4",
+      "frames": 7501,
+      "fps": 24.0,
+      "target_fps": {"1x": 24.0, "2x": 48.0, "3x": 72.0},
+      "drag_frames_observed": [2142, 2433]
+    },
+    {
+      "name": "腔镜投高清新视频.mp4",
+      "frames": 9995,
+      "fps": 24.0,
+      "target_fps": {"2x": 60.0, "3x": 90.0},
+      "drag_frame_observed": 5306
+    }
+  ],
+  "result": "passed",
+  "note": "A short target-text versus output-frame lag can be visible immediately after a fast drag, then both counters converge."
+}
