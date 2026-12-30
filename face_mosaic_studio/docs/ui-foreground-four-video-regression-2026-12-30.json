@@ -59,5 +59,12 @@
     "observed_fps": 30.17,
     "drag_response_ms": [139.3, 108.4, 109.9]
   },
+  "latest_exe_safe_recheck": {
+    "video": "双臂活体视频.mp4",
+    "intermediate_drag_frames": [113, 436, 648],
+    "intermediate_frames_followed": true,
+    "completed_remaining_foreground_actions": false,
+    "reason": "用户在复核期间操作了其他窗口，停止继续注入鼠标以避免干扰"
+  },
   "result": "passed"
 }
