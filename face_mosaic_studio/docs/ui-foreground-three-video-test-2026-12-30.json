@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-30",
+  "exe_sha256": "ea20558daa18973198c7a36a654aeb8b1ad84388e815dc362abfa752d1e7d914",
+  "videos": [
+    {"file":"腔镜展示视频.mp4","fps":24,"frames":7501,"drag_frames":[1940,3758,5735,604],"speed_targets":{"1x":24.0,"2x":48.0,"3x":72.0},"paused_frame":705,"pause_stable":true},
+    {"file":"腔镜投稿新视频.mp4","fps":30,"frames":9995,"drag_frames":[2430,5067,7705,804],"speed_targets":{"1x":30.0,"2x":60.0,"3x":90.0},"paused_frame":909,"pause_stable":true},
+    {"file":"双臂系统+内窥镜清洗视频.mp4","fps":30,"frames":1875,"drag_frames":[702,940,446,1434,152],"speed_targets":{"1x":30.0,"2x":60.0,"3x":90.0},"paused_frame":767,"pause_stable":true}
+  ],
+  "result":"pass",
+  "source_changes":false,
+  "notes":["Foreground timeline seek and reverse seek displayed intermediate frames.","Space pause held the same frame on repeated capture.","No reproducible UI stutter, seek desync, or visible false positive was found in this run."]
+}
