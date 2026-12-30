@@ -1,0 +1,143 @@
+{
+  "schema": "face-mosaic-stress-v1",
+  "cpu_only": true,
+  "max_frames_per_video": 30,
+  "videos": [
+    {
+      "path": "D:\\护士+内窥镜系统论文和ppt\\双臂活体视频.mp4",
+      "source_fps": 30.0,
+      "source_frames": 1185,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 1.763,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.633,
+          "max_regions": 4,
+          "unique_track_ids": 4,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 1.902,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.833,
+          "max_regions": 4,
+          "unique_track_ids": 4,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 1.652,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.833,
+          "max_regions": 4,
+          "unique_track_ids": 4,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\护士+内窥镜系统论文和ppt\\腔镜展示视频.mp4",
+      "source_fps": 24.0,
+      "source_frames": 7501,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 2.314,
+          "nonempty_frame_ratio": 0.0,
+          "mean_regions": 0.0,
+          "max_regions": 0,
+          "unique_track_ids": 0,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 2.348,
+          "nonempty_frame_ratio": 0.0,
+          "mean_regions": 0.0,
+          "max_regions": 0,
+          "unique_track_ids": 0,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 2.012,
+          "nonempty_frame_ratio": 0.3667,
+          "mean_regions": 0.367,
+          "max_regions": 1,
+          "unique_track_ids": 2,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\护士+内窥镜系统论文和ppt\\腔镜投稿新视频.mp4",
+      "source_fps": 30.0,
+      "source_frames": 9995,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 1.912,
+          "nonempty_frame_ratio": 0.0,
+          "mean_regions": 0.0,
+          "max_regions": 0,
+          "unique_track_ids": 0,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 2.019,
+          "nonempty_frame_ratio": 0.0,
+          "mean_regions": 0.0,
+          "max_regions": 0,
+          "unique_track_ids": 0,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 1.916,
+          "nonempty_frame_ratio": 0.2667,
+          "mean_regions": 0.267,
+          "max_regions": 1,
+          "unique_track_ids": 2,
+          "exceptions": 0
+        }
+      }
+    },
+    {
+      "path": "D:\\护士+内窥镜系统论文和ppt\\双臂系统+内窥镜清洗视频.mp4",
+      "source_fps": 30.0,
+      "source_frames": 1875,
+      "modes": {
+        "eyes": {
+          "frames": 30,
+          "processed_fps": 2.129,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 1.333,
+          "max_regions": 2,
+          "unique_track_ids": 2,
+          "exceptions": 0
+        },
+        "face": {
+          "frames": 30,
+          "processed_fps": 2.111,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.0,
+          "max_regions": 2,
+          "unique_track_ids": 2,
+          "exceptions": 0
+        },
+        "person": {
+          "frames": 30,
+          "processed_fps": 1.984,
+          "nonempty_frame_ratio": 1.0,
+          "mean_regions": 2.0,
+          "max_regions": 2,
+          "unique_track_ids": 2,
+          "exceptions": 0
+        }
+      }
+    }
+  ]
+}
