@@ -50,6 +50,8 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 如果下载完整 ZIP 不稳定，仓库的 `releases/FaceMosaicStudio-windows-x64-latest.json` 记录了分片数量和 SHA-256。把分片放在同一目录后运行 `reassemble_latest_package.ps1` 可重新生成完整 ZIP。
 三种格式的实际播放、音画同步、黑帧和完整解码检查见 [windows-playback-validation-2026-12-29.md](docs/windows-playback-validation-2026-12-29.md)。
 
+四段真实视频的 1x/2x/3x 连续播放、拖动目标跟随和 CPU 压力结果见 [real-four-playback-stress-2026-12-30.md](docs/real-four-playback-stress-2026-12-30.md)。
+
 ## 稳定遮挡说明
 
 检测短暂漏掉一帧时，程序会保留上一帧的人脸框并继续遮挡。完整检测帧暂时失效时，光流会在短时间内接管位置，连续失联后会自动清除轨迹，避免人已经离开画面却留下马赛克。大框会经过 YuNet 二次确认，汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](docs/false-positive-filter-audit.jpg)。

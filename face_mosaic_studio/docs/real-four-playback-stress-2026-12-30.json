@@ -1,0 +1,325 @@
+{
+  "schema": "real-four-playback-stress-2026-12-30",
+  "videos": {
+    "双臂活体视频.mp4": {
+      "playback": [
+        {
+          "fps": 30.0,
+          "total_frames": 1185,
+          "speed": 1.0,
+          "target_fps": 30.0,
+          "observed_packets": 61,
+          "first_frame": 0,
+          "last_frame": 60,
+          "gap_min": 1,
+          "gap_max": 1,
+          "gap_set_sample": [
+            1
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.036
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 1185,
+          "speed": 2.0,
+          "target_fps": 60.0,
+          "observed_packets": 104,
+          "first_frame": 0,
+          "last_frame": 121,
+          "gap_min": 1,
+          "gap_max": 3,
+          "gap_set_sample": [
+            1,
+            2,
+            3
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.037
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 1185,
+          "speed": 3.0,
+          "target_fps": 90.0,
+          "observed_packets": 125,
+          "first_frame": 0,
+          "last_frame": 181,
+          "gap_min": 1,
+          "gap_max": 3,
+          "gap_set_sample": [
+            1,
+            2,
+            3
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.029
+        }
+      ],
+      "drag": {
+        "fps": 30.0,
+        "targets": [
+          0,
+          296,
+          592,
+          888,
+          1066
+        ],
+        "received": [
+          0,
+          296,
+          592,
+          888,
+          1066
+        ],
+        "follow_ratio": 1.0,
+        "latency_ms": [
+          587.2,
+          84.3,
+          91.8,
+          103.6,
+          104.9
+        ]
+      }
+    },
+    "腔镜展示视频.mp4": {
+      "playback": [
+        {
+          "fps": 24.0,
+          "total_frames": 7501,
+          "speed": 1.0,
+          "target_fps": 24.0,
+          "observed_packets": 50,
+          "first_frame": 0,
+          "last_frame": 49,
+          "gap_min": 1,
+          "gap_max": 1,
+          "gap_set_sample": [
+            1
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.04
+        },
+        {
+          "fps": 24.0,
+          "total_frames": 7501,
+          "speed": 2.0,
+          "target_fps": 48.0,
+          "observed_packets": 95,
+          "first_frame": 0,
+          "last_frame": 95,
+          "gap_min": 1,
+          "gap_max": 2,
+          "gap_set_sample": [
+            1,
+            2
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.014
+        },
+        {
+          "fps": 24.0,
+          "total_frames": 7501,
+          "speed": 3.0,
+          "target_fps": 72.0,
+          "observed_packets": 117,
+          "first_frame": 0,
+          "last_frame": 143,
+          "gap_min": 1,
+          "gap_max": 2,
+          "gap_set_sample": [
+            1,
+            2
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.016
+        }
+      ],
+      "drag": {
+        "fps": 24.0,
+        "targets": [
+          0,
+          1875,
+          3750,
+          5625,
+          6750
+        ],
+        "received": [
+          0,
+          1875,
+          3750,
+          5625,
+          6750
+        ],
+        "follow_ratio": 1.0,
+        "latency_ms": [
+          458.0,
+          472.5,
+          541.1,
+          621.6,
+          418.3
+        ]
+      }
+    },
+    "腔镜投稿新视频.mp4": {
+      "playback": [
+        {
+          "fps": 30.0,
+          "total_frames": 9995,
+          "speed": 1.0,
+          "target_fps": 30.0,
+          "observed_packets": 60,
+          "first_frame": 0,
+          "last_frame": 59,
+          "gap_min": 1,
+          "gap_max": 1,
+          "gap_set_sample": [
+            1
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.047
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 9995,
+          "speed": 2.0,
+          "target_fps": 60.0,
+          "observed_packets": 105,
+          "first_frame": 0,
+          "last_frame": 119,
+          "gap_min": 1,
+          "gap_max": 2,
+          "gap_set_sample": [
+            1,
+            2
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.046
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 9995,
+          "speed": 3.0,
+          "target_fps": 90.0,
+          "observed_packets": 91,
+          "first_frame": 0,
+          "last_frame": 175,
+          "gap_min": 1,
+          "gap_max": 3,
+          "gap_set_sample": [
+            1,
+            2,
+            3
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.027
+        }
+      ],
+      "drag": {
+        "fps": 30.0,
+        "targets": [
+          0,
+          2498,
+          4997,
+          7496,
+          8995
+        ],
+        "received": [
+          0,
+          2498,
+          4997,
+          7496,
+          8995
+        ],
+        "follow_ratio": 1.0,
+        "latency_ms": [
+          486.5,
+          579.3,
+          605.9,
+          298.9,
+          149.5
+        ]
+      }
+    },
+    "双臂系统+内窥镜清洗视频.mp4": {
+      "playback": [
+        {
+          "fps": 30.0,
+          "total_frames": 1875,
+          "speed": 1.0,
+          "target_fps": 30.0,
+          "observed_packets": 60,
+          "first_frame": 0,
+          "last_frame": 59,
+          "gap_min": 1,
+          "gap_max": 1,
+          "gap_set_sample": [
+            1
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.021
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 1875,
+          "speed": 2.0,
+          "target_fps": 60.0,
+          "observed_packets": 114,
+          "first_frame": 0,
+          "last_frame": 118,
+          "gap_min": 1,
+          "gap_max": 2,
+          "gap_set_sample": [
+            1,
+            2
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.023
+        },
+        {
+          "fps": 30.0,
+          "total_frames": 1875,
+          "speed": 3.0,
+          "target_fps": 90.0,
+          "observed_packets": 122,
+          "first_frame": 0,
+          "last_frame": 176,
+          "gap_min": 1,
+          "gap_max": 3,
+          "gap_set_sample": [
+            1,
+            2,
+            3
+          ],
+          "monotonic": true,
+          "wall_seconds": 2.034
+        }
+      ],
+      "drag": {
+        "fps": 30.0,
+        "targets": [
+          0,
+          468,
+          937,
+          1406,
+          1687
+        ],
+        "received": [
+          0,
+          468,
+          937,
+          1406,
+          1687
+        ],
+        "follow_ratio": 1.0,
+        "latency_ms": [
+          464.1,
+          103.9,
+          153.2,
+          155.9,
+          131.5
+        ]
+      }
+    }
+  }
+}
