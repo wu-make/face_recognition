@@ -610,8 +610,8 @@ class MosaicProcessor:
             if pw * ph < 1.5 * face_area or ph < 1.5 * h:
                 continue
             if (
-                px - 0.10 * pw <= centre_x <= px + 1.10 * pw
-                and py - 0.15 * ph <= centre_y <= py + 0.50 * ph
+                px - 0.08 * pw <= centre_x <= px + 1.08 * pw
+                and py - 0.12 * ph <= centre_y <= py + 0.36 * ph
             ):
                 return True
         return False
@@ -846,7 +846,27 @@ class MosaicProcessor:
                     # body-supported candidate below the conservative floor,
                     # with a small-face exception for genuinely distant
                     # people.
-                    tiny_face_exception = area <= 900 and score >= 0.30
+                    # A very small, low-score box is the detector's most
+                    # common false-positive tail on monitor content and
+                    # reflective equipment.  Keep the tiny-face recall path
+                    # only when a second detector or the body verifier
+                    # supports it, or when the score is already strong.  The
+                    # previous 0.30-only exception masked a 17x21 patch on an
+                    # endoscope display in the cleaning validation clip.
+                    if (
+                        area <= 900
+                        and score < 0.45
+                        and not strong_confirmed
+                        and not profile_face_exception
+                        and not track_continuation
+                        and not allow_unconfirmed_low
+                    ):
+                        continue
+                    tiny_face_exception = (
+                        area <= 900
+                        and score >= 0.45
+                        and (confirmed or body_context or profile_face_exception)
+                    )
                     if (
                         score < 0.35
                         and not strong_confirmed
@@ -1067,6 +1087,19 @@ class MosaicProcessor:
                     and score >= 0.60
                     and (score < 0.75 or has_eye_pair)
                 )
+                # YuNet's landmark-texture signal is useful for ordinary
+                # faces, but it also fires on the endoscope image shown on a
+                # laptop.  Do not let a sub-0.45 tiny candidate through on
+                # that signal alone.  A body verifier, profile cascade or an
+                # established track still keeps the distant-face recall path.
+                if (
+                    area <= 900
+                    and score < 0.45
+                    and not profile_face_exception
+                    and not track_continuation
+                    and not allow_unconfirmed_low
+                ):
+                    continue
                 if (
                     score < 0.70
                     and not body_context

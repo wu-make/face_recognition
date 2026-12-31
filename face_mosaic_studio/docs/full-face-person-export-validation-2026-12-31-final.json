@@ -1,0 +1,425 @@
+{
+  "modes": {
+    "face": {
+      "double-arm": {
+        "source": "D:\\Temp\\face_sources_ascii\\double-arm.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\face-double-arm.mp4",
+        "source_info": {
+          "size_bytes": 3177182,
+          "duration": 39.543673,
+          "video_frames": 1185,
+          "video_duration": 39.5,
+          "fps": "30/1",
+          "video_codec": "hevc",
+          "audio_codec": "aac",
+          "audio_duration": 39.543673,
+          "audio_channels": 1
+        },
+        "output_info": {
+          "size_bytes": 20132666,
+          "duration": 39.520408,
+          "video_frames": 1185,
+          "video_duration": 39.5,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 39.520408,
+          "audio_channels": 1
+        },
+        "decoded": {
+          "decoded_frames": 1185,
+          "black_frames": 0,
+          "first_mean": 117.596,
+          "last_mean": 117.064,
+          "min_mean": 115.139
+        },
+        "timestamps": {
+          "timestamp_frames": 1185,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.020408,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "lap-display": {
+        "source": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\face-lap-display.mp4",
+        "source_info": {
+          "size_bytes": 40150463,
+          "duration": 312.541667,
+          "video_frames": 7501,
+          "video_duration": 312.541667,
+          "fps": "24/1",
+          "video_codec": "hevc",
+          "audio_codec": "aac",
+          "audio_duration": 312.51737,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 59396475,
+          "duration": 312.541667,
+          "video_frames": 7501,
+          "video_duration": 312.541667,
+          "fps": "24/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 312.518005,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 7501,
+          "black_frames": 0,
+          "first_mean": 74.677,
+          "last_mean": 248.672,
+          "min_mean": 61.56
+        },
+        "timestamps": {
+          "timestamp_frames": 7501,
+          "irregular_steps": 0,
+          "min_step": 0.041666,
+          "max_step": 0.041667,
+          "median_step": 0.041667
+        },
+        "audio_video_duration_delta_seconds": 0.023662,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "lap-post": {
+        "source": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\face-lap-post.mp4",
+        "source_info": {
+          "size_bytes": 244160423,
+          "duration": 333.183991,
+          "video_frames": 9995,
+          "video_duration": 333.166667,
+          "fps": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_duration": 333.183991,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 256413395,
+          "duration": 333.183991,
+          "video_frames": 9995,
+          "video_duration": 333.166667,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 333.183991,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 9995,
+          "black_frames": 0,
+          "first_mean": 75.101,
+          "last_mean": 248.694,
+          "min_mean": 62.098
+        },
+        "timestamps": {
+          "timestamp_frames": 9995,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.017324,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "cleaning": {
+        "source": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\face-cleaning.mp4",
+        "source_info": {
+          "size_bytes": 76549766,
+          "duration": 62.508005,
+          "video_frames": 1875,
+          "video_duration": 62.5,
+          "fps": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_duration": 62.508005,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 62047458,
+          "duration": 62.508005,
+          "video_frames": 1875,
+          "video_duration": 62.5,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 62.508005,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 1875,
+          "black_frames": 0,
+          "first_mean": 117.675,
+          "last_mean": 109.561,
+          "min_mean": 100.948
+        },
+        "timestamps": {
+          "timestamp_frames": 1875,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.008005,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      }
+    },
+    "person": {
+      "double-arm": {
+        "source": "D:\\Temp\\face_sources_ascii\\double-arm.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\person-double-arm.mp4",
+        "source_info": {
+          "size_bytes": 3177182,
+          "duration": 39.543673,
+          "video_frames": 1185,
+          "video_duration": 39.5,
+          "fps": "30/1",
+          "video_codec": "hevc",
+          "audio_codec": "aac",
+          "audio_duration": 39.543673,
+          "audio_channels": 1
+        },
+        "output_info": {
+          "size_bytes": 19784059,
+          "duration": 39.520408,
+          "video_frames": 1185,
+          "video_duration": 39.5,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 39.520408,
+          "audio_channels": 1
+        },
+        "decoded": {
+          "decoded_frames": 1185,
+          "black_frames": 0,
+          "first_mean": 117.602,
+          "last_mean": 117.084,
+          "min_mean": 115.149
+        },
+        "timestamps": {
+          "timestamp_frames": 1185,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.020408,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "lap-display": {
+        "source": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\person-lap-display.mp4",
+        "source_info": {
+          "size_bytes": 40150463,
+          "duration": 312.541667,
+          "video_frames": 7501,
+          "video_duration": 312.541667,
+          "fps": "24/1",
+          "video_codec": "hevc",
+          "audio_codec": "aac",
+          "audio_duration": 312.51737,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 58654908,
+          "duration": 312.541667,
+          "video_frames": 7501,
+          "video_duration": 312.541667,
+          "fps": "24/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 312.518005,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 7501,
+          "black_frames": 0,
+          "first_mean": 74.694,
+          "last_mean": 248.672,
+          "min_mean": 61.562
+        },
+        "timestamps": {
+          "timestamp_frames": 7501,
+          "irregular_steps": 0,
+          "min_step": 0.041666,
+          "max_step": 0.041667,
+          "median_step": 0.041667
+        },
+        "audio_video_duration_delta_seconds": 0.023662,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "lap-post": {
+        "source": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\person-lap-post.mp4",
+        "source_info": {
+          "size_bytes": 244160423,
+          "duration": 333.183991,
+          "video_frames": 9995,
+          "video_duration": 333.166667,
+          "fps": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_duration": 333.183991,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 249792252,
+          "duration": 333.183991,
+          "video_frames": 9995,
+          "video_duration": 333.166667,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 333.183991,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 9995,
+          "black_frames": 0,
+          "first_mean": 75.112,
+          "last_mean": 248.694,
+          "min_mean": 62.099
+        },
+        "timestamps": {
+          "timestamp_frames": 9995,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.017324,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      },
+      "cleaning": {
+        "source": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+        "output": "D:\\Temp\\face_export_face_person_20261231_final\\person-cleaning.mp4",
+        "source_info": {
+          "size_bytes": 76549766,
+          "duration": 62.508005,
+          "video_frames": 1875,
+          "video_duration": 62.5,
+          "fps": "30/1",
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "audio_duration": 62.508005,
+          "audio_channels": 2
+        },
+        "output_info": {
+          "size_bytes": 62241222,
+          "duration": 62.508005,
+          "video_frames": 1875,
+          "video_duration": 62.5,
+          "fps": "30/1",
+          "video_codec": "mpeg4",
+          "audio_codec": "aac",
+          "audio_duration": 62.508005,
+          "audio_channels": 2
+        },
+        "decoded": {
+          "decoded_frames": 1875,
+          "black_frames": 0,
+          "first_mean": 117.704,
+          "last_mean": 109.557,
+          "min_mean": 100.964
+        },
+        "timestamps": {
+          "timestamp_frames": 1875,
+          "irregular_steps": 0,
+          "min_step": 0.033333,
+          "max_step": 0.033334,
+          "median_step": 0.033333
+        },
+        "audio_video_duration_delta_seconds": 0.008005,
+        "ffmpeg_decode_error": "",
+        "checks": {
+          "frame_count_matches_source": true,
+          "ffprobe_frame_count_matches_source": true,
+          "has_audio": true,
+          "audio_video_delta_under_100ms": true,
+          "no_black_frames": true,
+          "continuous_timestamps": true,
+          "ffmpeg_decode_ok": true,
+          "pass": true
+        }
+      }
+    }
+  },
+  "all_pass": true
+}

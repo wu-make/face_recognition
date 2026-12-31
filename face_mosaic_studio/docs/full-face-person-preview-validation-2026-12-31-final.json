@@ -1,0 +1,162 @@
+﻿[
+    {
+        "mode":  "face",
+        "video":  "double-arm",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "face",
+        "video":  "lap-display",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "face",
+        "video":  "lap-post",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "face",
+        "video":  "cleaning",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "person",
+        "video":  "double-arm",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "person",
+        "video":  "lap-display",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "person",
+        "video":  "lap-post",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    },
+    {
+        "mode":  "person",
+        "video":  "cleaning",
+        "exit_code":  0,
+        "requested":  [
+                          0,
+                          30,
+                          60,
+                          300,
+                          900
+                      ],
+        "received":  [
+                         0,
+                         30,
+                         60,
+                         300,
+                         900
+                     ],
+        "drag_followed":  true
+    }
+]

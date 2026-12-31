@@ -1,8 +1,8 @@
 {
     "file":  "FaceMosaicStudio-windows-x64.zip",
-    "sha256":  "0e1c9fea9dbebcbc70e69e802f23241ac2b4d9a141d7811282d3b37da14e5715",
-    "size_bytes":  85570873,
-    "parts":  86,
+    "sha256":  "b1c5f0c222edeb23be94bba29908714314d3f858054c5ed3275ab28bc0fff56a",
+    "size_bytes":  77471926,
+    "parts":  78,
     "part_size_bytes":  1000000,
-    "release_tag":  "v2026.12.31-full-export"
+    "release_tag":  "v2026.12.31-face-person-final"
 }

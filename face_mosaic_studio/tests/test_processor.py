@@ -283,6 +283,26 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [])
         self.assertEqual(scores, [])
 
+    def test_tiny_low_score_patch_is_filtered_even_with_body_context(self):
+        class EmptyScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [], [], []
+
+        processor = MosaicProcessor()
+        processor.scrfd = EmptyScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [(240, 180, 18, 24)],
+            [np.asarray([[245, 188], [252, 188], [248, 194], [245, 201], [252, 201]], dtype=np.float32)],
+            [0.31],
+        )
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: True
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((360, 640, 3), dtype=np.uint8), high_recall=False
+        )
+        self.assertEqual(boxes, [])
+        self.assertEqual(scores, [])
+
     def test_close_up_face_with_two_eye_pair_is_kept_without_body(self):
         class EmptyScrfd:
             def detect(self, *_args, **_kwargs):

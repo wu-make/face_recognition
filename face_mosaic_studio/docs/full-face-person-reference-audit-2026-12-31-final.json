@@ -1,0 +1,2076 @@
+{
+  "sample_policy": "40 evenly spaced frames across each complete source video",
+  "reference_note": "SCRFD and MediaPipe person detector labels are independent regression proxies, not manual ground truth.",
+  "modes": {
+    "face": [
+      {
+        "mode": "face",
+        "video": "D:\\Temp\\face_sources_ascii\\double-arm.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 92,
+        "predicted_boxes": 55,
+        "matched_boxes": 55,
+        "recall_proxy": 0.5978,
+        "precision_proxy": 1.0,
+        "changed_pixels": 275289,
+        "outside_reference_changed_pixels": 131048,
+        "outside_reference_changed_ratio": 0.476038,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 30,
+            "truth": 4,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 61,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 91,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 121,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 152,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 182,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 213,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 243,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 273,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 304,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 334,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 364,
+            "truth": 3,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 395,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 425,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 455,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 486,
+            "truth": 4,
+            "predicted": 3,
+            "matched": 3
+          },
+          {
+            "frame": 516,
+            "truth": 5,
+            "predicted": 3,
+            "matched": 3
+          },
+          {
+            "frame": 546,
+            "truth": 6,
+            "predicted": 3,
+            "matched": 3
+          },
+          {
+            "frame": 577,
+            "truth": 4,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 607,
+            "truth": 5,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 638,
+            "truth": 5,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 668,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 698,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 729,
+            "truth": 4,
+            "predicted": 3,
+            "matched": 3
+          },
+          {
+            "frame": 759,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 789,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 820,
+            "truth": 3,
+            "predicted": 3,
+            "matched": 3
+          },
+          {
+            "frame": 850,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 880,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 911,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 941,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 971,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1002,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1032,
+            "truth": 3,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1063,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1093,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1123,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1154,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1184,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "double-arm"
+      },
+      {
+        "mode": "face",
+        "video": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 16,
+        "predicted_boxes": 2,
+        "matched_boxes": 1,
+        "recall_proxy": 0.0625,
+        "precision_proxy": 0.5,
+        "changed_pixels": 8879,
+        "outside_reference_changed_pixels": 7383,
+        "outside_reference_changed_ratio": 0.831513,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 192,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 385,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 577,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 962,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1154,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1346,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1731,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1923,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2115,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2308,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2500,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 2692,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2885,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3077,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3269,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3462,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3654,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3846,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4038,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4231,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4423,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4615,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4808,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5000,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5192,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5385,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5577,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5962,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6154,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6346,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6538,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6731,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6923,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7115,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7308,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7500,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "lap-display"
+      },
+      {
+        "mode": "face",
+        "video": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 19,
+        "predicted_boxes": 3,
+        "matched_boxes": 1,
+        "recall_proxy": 0.0526,
+        "precision_proxy": 0.3333,
+        "changed_pixels": 192578,
+        "outside_reference_changed_pixels": 158226,
+        "outside_reference_changed_ratio": 0.82162,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 256,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 513,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1025,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1281,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1794,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2050,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2306,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2563,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2819,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3075,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3331,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3588,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3844,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4100,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4356,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4613,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4869,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5125,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5381,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5638,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5894,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6150,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6406,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6663,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6919,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7175,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 7431,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7688,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7944,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8200,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8456,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8713,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8969,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9225,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9481,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 9738,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9994,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "lap-post"
+      },
+      {
+        "mode": "face",
+        "video": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 111,
+        "predicted_boxes": 39,
+        "matched_boxes": 37,
+        "recall_proxy": 0.3333,
+        "precision_proxy": 0.9487,
+        "changed_pixels": 629092,
+        "outside_reference_changed_pixels": 420631,
+        "outside_reference_changed_ratio": 0.668632,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 4,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 48,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 96,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 144,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 192,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 240,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 288,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 336,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 384,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 432,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 481,
+            "truth": 4,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 529,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 577,
+            "truth": 4,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 625,
+            "truth": 4,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 673,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 721,
+            "truth": 5,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 769,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 817,
+            "truth": 3,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 865,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 913,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 961,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1009,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 2
+          },
+          {
+            "frame": 1057,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1105,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1153,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1201,
+            "truth": 4,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1249,
+            "truth": 3,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1297,
+            "truth": 4,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1345,
+            "truth": 5,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1393,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1442,
+            "truth": 4,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1490,
+            "truth": 4,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 3,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1586,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1634,
+            "truth": 2,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1682,
+            "truth": 4,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1730,
+            "truth": 3,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1778,
+            "truth": 3,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1826,
+            "truth": 4,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1874,
+            "truth": 5,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "cleaning"
+      }
+    ],
+    "person": [
+      {
+        "mode": "person",
+        "video": "D:\\Temp\\face_sources_ascii\\double-arm.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 40,
+        "predicted_boxes": 54,
+        "matched_boxes": 7,
+        "recall_proxy": 0.175,
+        "precision_proxy": 0.1296,
+        "changed_pixels": 2004244,
+        "outside_reference_changed_pixels": 1335425,
+        "outside_reference_changed_ratio": 0.666299,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 30,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 61,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 91,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 121,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 152,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 182,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 213,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 243,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 273,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 304,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 334,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 1
+          },
+          {
+            "frame": 364,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 395,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 425,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 455,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 486,
+            "truth": 1,
+            "predicted": 3,
+            "matched": 0
+          },
+          {
+            "frame": 516,
+            "truth": 1,
+            "predicted": 3,
+            "matched": 0
+          },
+          {
+            "frame": 546,
+            "truth": 1,
+            "predicted": 3,
+            "matched": 1
+          },
+          {
+            "frame": 577,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 607,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 638,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 668,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 698,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 1
+          },
+          {
+            "frame": 729,
+            "truth": 1,
+            "predicted": 3,
+            "matched": 0
+          },
+          {
+            "frame": 759,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 789,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 820,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 850,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 880,
+            "truth": 2,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 911,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 941,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 971,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1002,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1032,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1063,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1093,
+            "truth": 2,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1123,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1154,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1184,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "double-arm"
+      },
+      {
+        "mode": "person",
+        "video": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 8,
+        "predicted_boxes": 4,
+        "matched_boxes": 1,
+        "recall_proxy": 0.125,
+        "precision_proxy": 0.25,
+        "changed_pixels": 83245,
+        "outside_reference_changed_pixels": 71107,
+        "outside_reference_changed_ratio": 0.854189,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 192,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 385,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 577,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 962,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1154,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1346,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1731,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1923,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2115,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2308,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2500,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 2692,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2885,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3077,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3269,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3462,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3654,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3846,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4038,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4231,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4423,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4615,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4808,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5000,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5192,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5385,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5577,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5962,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6154,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6346,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6538,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6731,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6923,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7115,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7308,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7500,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "lap-display"
+      },
+      {
+        "mode": "person",
+        "video": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 13,
+        "predicted_boxes": 7,
+        "matched_boxes": 0,
+        "recall_proxy": 0.0,
+        "precision_proxy": 0.0,
+        "changed_pixels": 1044892,
+        "outside_reference_changed_pixels": 1044892,
+        "outside_reference_changed_ratio": 1.0,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 256,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 513,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 769,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1025,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1281,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1794,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2050,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2306,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2563,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 2819,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3075,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3331,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3588,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 3844,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4100,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4356,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4613,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 4869,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5125,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5381,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5638,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 5894,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6150,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6406,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6663,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 6919,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7175,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 7431,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7688,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 7944,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8200,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 8456,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 8713,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 8969,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9225,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9481,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 9738,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 9994,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "lap-post"
+      },
+      {
+        "mode": "person",
+        "video": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+        "sampled_frames": 40,
+        "truth_boxes": 32,
+        "predicted_boxes": 39,
+        "matched_boxes": 4,
+        "recall_proxy": 0.125,
+        "precision_proxy": 0.1026,
+        "changed_pixels": 3469370,
+        "outside_reference_changed_pixels": 2407772,
+        "outside_reference_changed_ratio": 0.694008,
+        "frames": [
+          {
+            "frame": 0,
+            "truth": 0,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 48,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 96,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 144,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 192,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 240,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 288,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 336,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 384,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 432,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 481,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 529,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 577,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 625,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 673,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 721,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 769,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 817,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 865,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 913,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 961,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1009,
+            "truth": 1,
+            "predicted": 2,
+            "matched": 0
+          },
+          {
+            "frame": 1057,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1105,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1153,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1201,
+            "truth": 0,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1249,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1297,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1345,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1393,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 1
+          },
+          {
+            "frame": 1442,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1490,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1538,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1586,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1634,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1682,
+            "truth": 0,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1730,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1778,
+            "truth": 1,
+            "predicted": 1,
+            "matched": 0
+          },
+          {
+            "frame": 1826,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          },
+          {
+            "frame": 1874,
+            "truth": 1,
+            "predicted": 0,
+            "matched": 0
+          }
+        ],
+        "video_name": "cleaning"
+      }
+    ]
+  },
+  "totals": {
+    "face": {
+      "truth_boxes": 238,
+      "predicted_boxes": 99,
+      "matched_boxes": 94,
+      "recall_proxy": 0.395,
+      "precision_proxy": 0.9495,
+      "outside_reference_changed_ratio": 0.648638
+    },
+    "person": {
+      "truth_boxes": 93,
+      "predicted_boxes": 104,
+      "matched_boxes": 12,
+      "recall_proxy": 0.129,
+      "precision_proxy": 0.1154,
+      "outside_reference_changed_ratio": 0.736047
+    }
+  }
+}
