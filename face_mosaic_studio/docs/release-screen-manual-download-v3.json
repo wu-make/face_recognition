@@ -1,0 +1,21 @@
+{
+  "release_tag": "v2026.12.31-screen-manual-v3",
+  "download_url": "https://github.com/wu-make/face_recognition/releases/download/v2026.12.31-screen-manual-v3/FaceMosaicStudio-windows-x64.zip",
+  "zip_sha256": "881167b2c337e94c05f5ff0db744ecbe4b259ff556180cbe00a406c1f88d16e2",
+  "zip_size_bytes": 77475891,
+  "exe_sha256": "c441a333d8146f08fac57e1e9f01580115077a00acfade8c6c5eaf84a5aa32d9",
+  "downloaded_and_extracted": true,
+  "headless_preview": {
+    "requested_frames": [
+      0,
+      30,
+      60
+    ],
+    "received_frames": [
+      0,
+      30,
+      60
+    ],
+    "drag_followed": true
+  }
+}
