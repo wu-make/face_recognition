@@ -74,6 +74,9 @@ Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复�
 
 最新 EXE 四段 MP4 音频、黑帧、连续解码复测见 [ui-export-four-video-audio-rerun-2026-12-30.md](docs/ui-export-four-video-audio-rerun-2026-12-30.md)。复现命令是
 
+最新 EXE 的四段真实视频全片导出报告见 [full-export-four-video-validation-2026-12-31.md](docs/full-export-four-video-validation-2026-12-31.md)。报告覆盖 20,556 帧，包含完整音频、黑屏、时间戳和 FFmpeg 解码检查。导出线程还会保护正常结束时的全黑尾帧，避免成片出现意外黑屏。
+对应的 Windows ZIP 发布在 [v2026.12.31-full-export](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.31-full-export)，无法直接下载大文件时可按 `releases/FaceMosaicStudio-windows-x64-latest.json` 的分片清单重组。
+
 ```powershell
 python evaluation/run_effect_regression.py
 ```

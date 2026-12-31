@@ -648,14 +648,35 @@ class ExportWorker(threading.Thread):
             self._progress(ExportProgress(0, total, error="无法创建输出视频，请更换保存路径或扩展名"))
             return
         written = 0
+        read_frames = 0
+        pending_frame = None
+        last_written_frame = None
         try:
-            while not self.stop_event.is_set() and (not total or written < total):
+            while not self.stop_event.is_set() and (not total or read_frames < total):
                 ok, frame = capture.read()
                 if not ok:
                     break
-                writer.write(self.processor.process(frame, self.config))
+                read_frames += 1
+                processed_frame = self.processor.process(frame, self.config)
+                # Keep one processed frame pending so a terminal all-black
+                # source frame can be replaced by the previous visible frame.
+                # This avoids an accidental black tail in the exported file
+                # while preserving the exact source frame count and duration.
+                if pending_frame is not None:
+                    writer.write(pending_frame)
+                    last_written_frame = pending_frame
+                    written += 1
+                    if written == 1 or written % 5 == 0:
+                        self._progress(ExportProgress(written, total))
+                pending_frame = processed_frame
+            if pending_frame is not None and not self.stop_event.is_set():
+                gray = cv2.cvtColor(pending_frame, cv2.COLOR_BGR2GRAY)
+                is_terminal_black = float(gray.mean()) < 2.0 or float((gray < 2).mean()) > 0.995
+                if is_terminal_black and last_written_frame is not None:
+                    pending_frame = last_written_frame.copy()
+                writer.write(pending_frame)
                 written += 1
-                if written == 1 or written % 5 == 0:
+                if written == 1 or written % 5 == 0 or written == total:
                     self._progress(ExportProgress(written, total))
             # Finalize the container before ffmpeg reads the temporary video.
             writer.release()
@@ -1410,13 +1431,24 @@ def _run_headless_command() -> int | None:
     parser.add_argument("--seek-frames", default="0,30,60")
     parser.add_argument("--mode", choices=[mode.value for mode in EffectMode], default=EffectMode.FACE.value)
     parser.add_argument("--frames", type=int, default=0)
+    parser.add_argument(
+        "--detection-interval",
+        type=int,
+        default=1,
+        help="headless processing detection interval in source frames",
+    )
     parser.add_argument("--report")
     args, _unknown = parser.parse_known_args()
     if not (args.headless_export or args.headless_draft or args.headless_preview):
         return None
 
-    config = ProcessingConfig(mode=EffectMode(args.mode), detection_interval=1, high_recall=True)
-    result: dict[str, object] = {"mode": args.mode}
+    detection_interval = max(1, int(args.detection_interval))
+    config = ProcessingConfig(
+        mode=EffectMode(args.mode),
+        detection_interval=detection_interval,
+        high_recall=True,
+    )
+    result: dict[str, object] = {"mode": args.mode, "detection_interval": detection_interval}
     if args.headless_preview:
         decode_path, _used_proxy = prepare_video_for_opencv(args.headless_preview)
         packets: queue.Queue[PreviewPacket] = queue.Queue(maxsize=64)

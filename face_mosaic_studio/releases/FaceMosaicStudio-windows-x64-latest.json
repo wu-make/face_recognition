@@ -1,8 +1,8 @@
-{
-  "file": "FaceMosaicStudio-windows-x64.zip",
-  "sha256": "758366c86a3eef8baacda8b8a3c214b32e6a1c1c6e222aa2882887f9bbff4820",
-  "size_bytes": 77256784,
-  "parts": 78,
-  "part_size_bytes": 1000000,
-  "release_tag": "v2026.12.29-ui-four-video"
+﻿{
+    "file":  "FaceMosaicStudio-windows-x64.zip",
+    "sha256":  "0e1c9fea9dbebcbc70e69e802f23241ac2b4d9a141d7811282d3b37da14e5715",
+    "size_bytes":  85570873,
+    "parts":  86,
+    "part_size_bytes":  1000000,
+    "release_tag":  "v2026.12.31-full-export"
 }

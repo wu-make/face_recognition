@@ -36,7 +36,7 @@ $readme = @(
     "ffmpeg.exe is included so MP4, AVI and MKV exports retain the source audio.",
     "See FFmpeg-LICENSE.txt for the bundled third-party license notice.",
     "For background smoke tests: FaceMosaicStudio.exe --headless-preview INPUT --seek-frames 0,30,60.",
-    "Headless export: FaceMosaicStudio.exe --headless-export INPUT OUTPUT --frames 60."
+    "Headless export: FaceMosaicStudio.exe --headless-export INPUT OUTPUT --frames 60 --detection-interval 15."
 ) -join [Environment]::NewLine
 Set-Content -LiteralPath (Join-Path $bundle "使用说明.txt") -Value $readme -Encoding UTF8
 

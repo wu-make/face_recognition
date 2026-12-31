@@ -50,6 +50,9 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 
 最新 EXE 四段真实视频的 MP4 音频、黑帧、连续解码复测见 [四段导出复测报告](face_mosaic_studio/docs/ui-export-four-video-audio-rerun-2026-12-30.md)。
 
+最新 CPU-only EXE 的四段真实视频全片导出验收见 [2026-12-31 全片导出报告](face_mosaic_studio/docs/full-export-four-video-validation-2026-12-31.md)。本次共处理 20,556 帧，四个输出均保留 AAC 音频，帧数一致、黑屏帧为 0、时间戳连续并通过 FFmpeg 全片解码。
+新 ZIP 发布地址为 [v2026.12.31-full-export](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.31-full-export)，仓库也保留分片和 SHA-256 清单。
+
 检测短暂漏掉一帧时，程序会沿用上一帧位置继续遮挡。完整检测帧短时失效时，光流跟踪接管，连续失联后自动清除，避免人物离开后残留马赛克。汽车误检过滤的前后对比见 [docs/false-positive-filter-audit.jpg](face_mosaic_studio/docs/false-positive-filter-audit.jpg)。
 
 ## 旧实验
