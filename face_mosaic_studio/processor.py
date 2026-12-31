@@ -587,7 +587,11 @@ class MosaicProcessor:
                     # MediaPipe's very low-score tail often fires on cars and
                     # road furniture. Keep a moderate threshold for the body
                     # context used to validate weak face candidates.
-                    if score < 0.40:
+                    # Keep a little of the low-score tail for partial bodies
+                    # at the edge of a frame.  The geometric upper-half test
+                    # and screen-content gate below remain mandatory, so this
+                    # does not reopen the monitor/poster false-positive path.
+                    if score < 0.35:
                         continue
                     x1, y1, x2, y2 = (float(value) for value in result[:4])
                     box = _clip_box((round(x1), round(y1), round(x2 - x1), round(y2 - y1)), width, height)
@@ -611,8 +615,92 @@ class MosaicProcessor:
                 continue
             if (
                 px - 0.08 * pw <= centre_x <= px + 1.08 * pw
-                and py - 0.12 * ph <= centre_y <= py + 0.36 * ph
+                # The MediaPipe verifier returns square crops.  A candidate
+                # sitting exactly on or above the crop boundary is usually a
+                # hand, poster or screen texture.  Require the face centre to
+                # be a little inside the upper part of the crop.
+                and py + 0.03 * ph <= centre_y <= py + 0.36 * ph
             ):
+                return True
+        return False
+
+    @staticmethod
+    def _candidate_in_screen_content(frame: np.ndarray, face: Sequence[int]) -> bool:
+        """Return ``True`` when a face-shaped candidate sits inside a display.
+
+        YuNet can confidently detect faces printed on a monitor, poster or
+        endoscope feed.  Those regions are usually bounded by a large
+        rectangular edge, while a real face in the room is not.  This
+        deliberately conservative contour test is applied only to ambiguous
+        candidates.  It looks for a closed, screen-sized rectangle containing
+        the candidate centre and several times the candidate area.  The test
+        is resolution independent and does not require a GPU or an OCR model.
+        """
+        if frame is None or frame.size == 0:
+            return False
+        height, width = frame.shape[:2]
+        x, y, w, h = (int(value) for value in face)
+        if w <= 0 or h <= 0:
+            return False
+        # High-confidence, close-up faces are left alone.  Screen faces in the
+        # problematic clips are low/medium confidence and the extra contour
+        # work is unnecessary for the normal high-confidence path.
+        if w * h > 0.18 * width * height:
+            return False
+        cx, cy = x + w / 2.0, y + h / 2.0
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        # A modest blur removes text and endoscope texture while preserving a
+        # monitor bezel or poster border.  Downscaling keeps the CPU cost low
+        # on 4K source material.
+        scale = min(1.0, 1280.0 / max(width, height))
+        if scale < 1.0:
+            small = cv2.resize(gray, (max(1, round(width * scale)), max(1, round(height * scale))), interpolation=cv2.INTER_AREA)
+            sx, sy = cx * scale, cy * scale
+            sw, sh = w * scale, h * scale
+        else:
+            small = gray
+            sx, sy, sw, sh = cx, cy, float(w), float(h)
+        edges = cv2.Canny(small, 40, 120)
+        edges = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, np.ones((3, 3), dtype=np.uint8), iterations=1)
+        contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        frame_area = float(small.shape[0] * small.shape[1])
+        face_area = max(1.0, sw * sh)
+        for contour in contours:
+            rx, ry, rw, rh = cv2.boundingRect(contour)
+            rect_area = float(rw * rh)
+            # A large YuNet hallucination can cover most of a laptop panel,
+            # so the surrounding bezel may be only 1.3x the candidate area.
+            # Tiny face-shaped patches still need a much larger enclosing
+            # rectangle to avoid classifying an ordinary head contour as a
+            # screen.
+            enclosing_ratio = 1.15 if face_area >= 0.01 * frame_area else 4.0
+            if rect_area < max(900.0 * scale * scale, enclosing_ratio * face_area, 0.006 * frame_area):
+                continue
+            if rect_area > 0.60 * frame_area:
+                continue
+            ratio = rw / max(1.0, float(rh))
+            if ratio < 0.35 or ratio > 3.2:
+                continue
+            face_left, face_top = sx - sw / 2.0, sy - sh / 2.0
+            face_right, face_bottom = sx + sw / 2.0, sy + sh / 2.0
+            overlap_w = max(0.0, min(face_right, rx + rw) - max(face_left, rx))
+            overlap_h = max(0.0, min(face_bottom, ry + rh) - max(face_top, ry))
+            overlap_ratio = (overlap_w * overlap_h) / max(1.0, face_area)
+            centre_inside = rx <= sx <= rx + rw and ry <= sy <= ry + rh
+            if not centre_inside and overlap_ratio < 0.45:
+                continue
+            # Do not let a contour that merely grazes the candidate count as a
+            # display.  The candidate centre must be comfortably inside it.
+            margin_x, margin_y = max(2.0, 0.15 * sw), max(2.0, 0.15 * sh)
+            if not centre_inside and overlap_ratio < 0.70:
+                continue
+            if centre_inside and not (rx + margin_x <= sx <= rx + rw - margin_x and ry + margin_y <= sy <= ry + rh - margin_y):
+                continue
+            contour_fill = cv2.contourArea(contour) / max(1.0, rect_area)
+            if contour_fill < 0.08:
+                continue
+            polygon = cv2.approxPolyDP(contour, 0.05 * cv2.arcLength(contour, True), True)
+            if 4 <= len(polygon) <= 10:
                 return True
         return False
 
@@ -766,19 +854,6 @@ class MosaicProcessor:
                     if int(item.get("last_frame", -2)) >= self._frame_index - 1
                 ]
                 next_pending: list[dict[str, object]] = []
-                # A body-supported person anywhere in the current frame is a
-                # useful scene prior. It lets us retain genuinely tiny faces
-                # whose detector score is weak while rejecting an isolated
-                # face-shaped patch in an otherwise empty traffic/building
-                # scene.
-                scene_person_context = False
-                for candidate, candidate_score in zip(boxes, scores):
-                    if candidate_score < 0.60 and self._low_face_has_person_context(frame, candidate):
-                        scene_person_context = True
-                        break
-                scene_strong_face = any(candidate_score >= 0.60 for candidate_score in scores) or any(
-                    candidate_score >= 0.70 for candidate_score in verify_scores
-                )
                 eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
                 for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
@@ -792,6 +867,11 @@ class MosaicProcessor:
                     track_continuation = any(
                         _boxes_match(previous_box, box, 0.05)
                         for previous_box in self._face_boxes
+                    )
+                    screen_content = (
+                        self._candidate_in_screen_content(frame, box)
+                        if not track_continuation and not profile_face_exception
+                        else False
                     )
                     matching_scores = [
                         verify_score
@@ -811,7 +891,7 @@ class MosaicProcessor:
                         confirm_score = 0.45
                     confirmed = any(value >= confirm_score for value in matching_scores)
                     strong_confirmed = any(value >= max(confirm_score, 0.70) for value in matching_scores)
-                    if large_box and not confirmed and not profile_face_exception:
+                    if screen_content and score < 0.70 and not strong_confirmed and not track_continuation and not profile_face_exception:
                         continue
                     area = box[2] * box[3]
                     touches_edge = (
@@ -821,9 +901,19 @@ class MosaicProcessor:
                     )
                     body_context = (
                         self._low_face_has_person_context(frame, box)
-                        if score < 0.90 and not touches_edge
+                        if score < 0.90
                         else False
                     )
+                    if large_box and not confirmed and not profile_face_exception:
+                        # A strongly body-supported, glare-obscured face can
+                        # be absent from YuNet.  Let that candidate through
+                        # only when it is not inside a detected display.
+                        if not (
+                            body_context
+                            and (score >= 0.40 or (touches_edge and score >= 0.28))
+                            and not screen_content
+                        ):
+                            continue
                     has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                     # SCRFD's low-confidence tail is particularly prone to
                     # hallucinating faces on cars, windows and billboards.
@@ -857,6 +947,7 @@ class MosaicProcessor:
                         area <= 900
                         and score < 0.45
                         and not strong_confirmed
+                        and not body_context
                         and not profile_face_exception
                         and not track_continuation
                         and not allow_unconfirmed_low
@@ -870,6 +961,7 @@ class MosaicProcessor:
                     if (
                         score < 0.35
                         and not strong_confirmed
+                        and not body_context
                         and not tiny_face_exception
                         and not track_continuation
                         and not profile_face_exception
@@ -921,8 +1013,6 @@ class MosaicProcessor:
                         continue
                     if (
                         weak_without_confirmation
-                        and not scene_person_context
-                        and not scene_strong_face
                         and not track_continuation
                         and not profile_face_exception
                         and not allow_unconfirmed_low
@@ -1040,10 +1130,6 @@ class MosaicProcessor:
             allow_unconfirmed_low = os.environ.get(
                 "FACE_MOSAIC_ALLOW_UNCONFIRMED_LOW_FACES", "0"
             ).lower() in {"1", "true", "yes"}
-            scene_person_context = any(
-                score < 0.70 and self._low_face_has_person_context(frame, box)
-                for box, score in zip(boxes, scores)
-            )
             eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
             for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                 # YuNet's low-score tail can fire on distant signs and
@@ -1058,6 +1144,13 @@ class MosaicProcessor:
                 )
                 profile_supported = self._profile_supports(box, profile_boxes)
                 profile_face_exception = profile_supported and score >= 0.28
+                screen_content = (
+                    self._candidate_in_screen_content(frame, box)
+                    if not track_continuation and not profile_face_exception
+                    else False
+                )
+                if screen_content and score < 0.70 and not track_continuation and not profile_face_exception:
+                    continue
                 has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                 eye_distance = (
                     float(np.linalg.norm(points[1] - points[0]))
@@ -1103,7 +1196,6 @@ class MosaicProcessor:
                 if (
                     score < 0.70
                     and not body_context
-                    and not scene_person_context
                     and not edge_face_exception
                     and not has_eye_pair
                     and not landmark_eye_evidence
@@ -1141,6 +1233,13 @@ class MosaicProcessor:
                     )
                     profile_supported = self._profile_supports(box, profile_boxes)
                     profile_face_exception = profile_supported and score >= 0.28
+                    screen_content = (
+                        self._candidate_in_screen_content(frame, box)
+                        if not track_continuation and not profile_face_exception
+                        else False
+                    )
+                    if screen_content and score < 0.70 and not track_continuation and not profile_face_exception:
+                        continue
                     has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
                     eye_distance = (
                         float(np.linalg.norm(points[1] - points[0]))
@@ -1168,7 +1267,6 @@ class MosaicProcessor:
                     if (
                         score < 0.65
                         and not body_context
-                        and not scene_person_context
                         and not edge_face_exception
                         and not has_eye_pair
                         and not landmark_eye_evidence
@@ -1211,8 +1309,12 @@ class MosaicProcessor:
                 or px + pw >= width - edge_margin_x
                 or py + ph >= height - edge_margin_y
             )
-            body_context = self._low_face_has_person_context(frame, profile) if not touches_edge else False
-            if not (touches_edge or area <= 900 or body_context):
+            # A standalone profile-cascade hit inside the image is too easy
+            # to trigger on a robot joint, poster or instrument.  Keep the
+            # fallback for small/edge faces, where it rescues a person
+            # entering from the side, and let the DNN/body path handle larger
+            # in-scene faces with stronger evidence.
+            if not (touches_edge or area <= 900):
                 continue
             profile_fallback.append(profile)
         if profile_fallback:

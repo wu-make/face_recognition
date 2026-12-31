@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "video": "lap-display",
+      "path": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+      "frame": 6136,
+      "expected": "negative",
+      "reason": "robot/instrument beside monitor",
+      "predicted": [],
+      "scores": [],
+      "passed": true
+    },
+    {
+      "video": "lap-post",
+      "path": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+      "frame": 7268,
+      "expected": "negative",
+      "reason": "monitor and slide collage",
+      "predicted": [],
+      "scores": [],
+      "passed": true
+    },
+    {
+      "video": "cleaning",
+      "path": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+      "frame": 1500,
+      "expected": "negative",
+      "reason": "endoscope image on laptop",
+      "predicted": [],
+      "scores": [],
+      "passed": true
+    },
+    {
+      "video": "cleaning",
+      "path": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+      "frame": 1600,
+      "expected": "negative",
+      "reason": "large endoscope panel",
+      "predicted": [],
+      "scores": [],
+      "passed": true
+    },
+    {
+      "video": "cleaning",
+      "path": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+      "frame": 0,
+      "expected": "positive",
+      "target": [
+        1819,
+        219,
+        64,
+        105
+      ],
+      "reason": "masked person at right",
+      "predicted": [
+        [
+          1819,
+          219,
+          64,
+          105
+        ],
+        [
+          1124,
+          273,
+          55,
+          52
+        ]
+      ],
+      "scores": [
+        0.6179,
+        0.4149
+      ],
+      "overlaps": [
+        1.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "video": "lap-post",
+      "path": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+      "frame": 8177,
+      "expected": "positive",
+      "target": [
+        749,
+        190,
+        203,
+        227
+      ],
+      "reason": "glare/occluded surgeon",
+      "predicted": [
+        [
+          749,
+          190,
+          203,
+          227
+        ],
+        [
+          27,
+          464,
+          93,
+          136
+        ]
+      ],
+      "scores": [
+        0.4775,
+        0.2873
+      ],
+      "overlaps": [
+        1.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "video": "lap-post",
+      "path": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+      "frame": 8177,
+      "expected": "positive",
+      "target": [
+        27,
+        464,
+        93,
+        136
+      ],
+      "reason": "edge face",
+      "predicted": [
+        [
+          749,
+          190,
+          203,
+          227
+        ],
+        [
+          27,
+          464,
+          93,
+          136
+        ]
+      ],
+      "scores": [
+        0.4775,
+        0.2873
+      ],
+      "overlaps": [
+        0.0,
+        1.0
+      ],
+      "passed": true
+    }
+  ],
+  "all_pass": true,
+  "negative_cases": 4,
+  "positive_cases": 3
+}

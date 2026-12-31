@@ -211,6 +211,25 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [(740, 180, 38, 36)])
         self.assertEqual(scores, [0.44])
 
+    def test_body_supported_large_scrfd_face_survives_yunet_miss(self):
+        class FakeScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [(740, 180, 203, 227)], [np.asarray(
+                    [[790, 235], [850, 235], [820, 275], [800, 325], [845, 325]], dtype=np.float32
+                )], [0.47]
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: True
+        processor._candidate_in_screen_content = lambda *_args, **_kwargs: False
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((720, 1280, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(boxes, [(740, 180, 203, 227)])
+        self.assertEqual(scores, [0.47])
+
     def test_validated_low_score_track_survives_longer_occlusion_bridge(self):
         processor = MosaicProcessor()
         processor._face_boxes = [(40, 40, 30, 30)]
@@ -299,6 +318,38 @@ class ProcessorTests(unittest.TestCase):
         processor._low_face_has_person_context = lambda *_args, **_kwargs: True
         boxes, _landmarks, scores = processor._detect_faces(
             np.zeros((360, 640, 3), dtype=np.uint8), high_recall=False
+        )
+        self.assertEqual(boxes, [])
+        self.assertEqual(scores, [])
+
+    def test_screen_content_contour_suppresses_face_shaped_patch(self):
+        frame = np.full((360, 480, 3), 180, dtype=np.uint8)
+        # A simple monitor/poster bezel. The candidate is deliberately inside
+        # the rectangle, while the control candidate is outside it.
+        import cv2
+        cv2.rectangle(frame, (200, 110), (450, 320), (20, 20, 20), 8)
+        cv2.rectangle(frame, (210, 120), (440, 310), (100, 100, 100), -1)
+        self.assertTrue(MosaicProcessor._candidate_in_screen_content(frame, (270, 170, 80, 100)))
+        self.assertFalse(MosaicProcessor._candidate_in_screen_content(frame, (80, 80, 80, 100)))
+
+    def test_screen_candidate_is_rejected_without_track_context(self):
+        class EmptyScrfd:
+            def detect(self, *_args, **_kwargs):
+                return [], [], []
+
+        processor = MosaicProcessor()
+        processor.scrfd = EmptyScrfd()
+        processor.yunet = object()
+        face = (240, 160, 160, 180)
+        processor._run_yunet = lambda *_args, **_kwargs: (
+            [face],
+            [np.asarray([[280, 210], [350, 210], [315, 250], [285, 290], [345, 290]], dtype=np.float32)],
+            [0.68],
+        )
+        processor._candidate_in_screen_content = lambda *_args, **_kwargs: True
+        processor._low_face_has_person_context = lambda *_args, **_kwargs: False
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((360, 480, 3), dtype=np.uint8), high_recall=False
         )
         self.assertEqual(boxes, [])
         self.assertEqual(scores, [])

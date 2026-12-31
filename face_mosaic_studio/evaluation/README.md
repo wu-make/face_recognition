@@ -45,3 +45,16 @@ python run_stress_regression.py --max-frames 30 \
 ```
 
 没有逐帧人工标注时，不要把检测数量当成准确率。只有人工标注或合成场景的已知真值，才适合报告 95% 召回率或遮挡覆盖率。
+
+## 四段真实视频人工复核集
+
+`manual_annotations_four_videos_v3.json` 是四段真实视频的分层逐帧人工复核集。它包含双臂活体、内窥镜/显示器、海报幻灯片和清洁场景，负样本明确记录了显示器、海报、内窥镜画面以及机器人部件，避免把画面里的“脸形纹理”当作人脸。每个抽样帧都经过人工检查，检测框只作为初始提议，漏掉的可见人脸由人工补入。
+
+```bash
+python evaluate_manual_annotations.py manual_annotations_four_videos_v3.json \
+  --output manual-evaluation-four-videos-v3.json
+python run_screen_content_regression.py \
+  --output screen-content-regression.json
+```
+
+该评估可以设置 `evaluation.sequential=true`，让处理器从视频开头连续读取到每个抽样帧，纳入光流和短时跟踪状态。报告中的召回率和遮挡覆盖率只对这组人工复核帧负责，不能外推到“任何视频”。

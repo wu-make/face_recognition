@@ -1,0 +1,88 @@
+{
+  "annotation": "face_mosaic_studio\\evaluation\\manual_annotations_four_videos_v3.json",
+  "modes": [
+    "face"
+  ],
+  "totals": {
+    "face": {
+      "truth": 31,
+      "predicted": 26,
+      "ignored_predicted": 0,
+      "matched": 25,
+      "iou_sum": 12.78921815864256,
+      "truth_area": 165200,
+      "coverage_sum": 25.464761904761904,
+      "frames": 34,
+      "recall": 0.8064516129032258,
+      "precision": 0.9615384615384616,
+      "mean_iou": 0.5115687263457024,
+      "coverage": 0.8214439324116743
+    }
+  },
+  "per_video": {
+    "double_arm": {
+      "face": {
+        "truth": 18,
+        "predicted": 16,
+        "ignored_predicted": 0,
+        "matched": 15,
+        "iou_sum": 7.663671858743841,
+        "truth_area": 51403,
+        "coverage_sum": 15.464761904761904,
+        "frames": 10,
+        "recall": 0.8333333333333334,
+        "precision": 0.9375,
+        "mean_iou": 0.5109114572495894,
+        "coverage": 0.8591534391534391
+      }
+    },
+    "lap_display": {
+      "face": {
+        "truth": 0,
+        "predicted": 0,
+        "ignored_predicted": 0,
+        "matched": 0,
+        "iou_sum": 0.0,
+        "truth_area": 0,
+        "coverage_sum": 0.0,
+        "frames": 8,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mean_iou": 0.0,
+        "coverage": 0.0
+      }
+    },
+    "lap_post": {
+      "face": {
+        "truth": 2,
+        "predicted": 1,
+        "ignored_predicted": 0,
+        "matched": 1,
+        "iou_sum": 0.5091593336653938,
+        "truth_area": 59000,
+        "coverage_sum": 1.0,
+        "frames": 8,
+        "recall": 0.5,
+        "precision": 1.0,
+        "mean_iou": 0.5091593336653938,
+        "coverage": 0.5
+      }
+    },
+    "cleaning": {
+      "face": {
+        "truth": 11,
+        "predicted": 9,
+        "ignored_predicted": 0,
+        "matched": 9,
+        "iou_sum": 4.616386966233326,
+        "truth_area": 54797,
+        "coverage_sum": 9.0,
+        "frames": 8,
+        "recall": 0.8181818181818182,
+        "precision": 1.0,
+        "mean_iou": 0.5129318851370361,
+        "coverage": 0.8181818181818182
+      }
+    }
+  }
+}

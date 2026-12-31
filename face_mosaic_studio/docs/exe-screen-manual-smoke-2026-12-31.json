@@ -1,0 +1,79 @@
+{
+  "exe_sha256": "c441a333d8146f08fac57e1e9f01580115077a00acfade8c6c5eaf84a5aa32d9",
+  "frames_per_case": 60,
+  "cases": [
+    {
+      "file": "face-cleaning.json",
+      "mode": "face",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 11.074
+    },
+    {
+      "file": "face-double-arm.json",
+      "mode": "face",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 6.906
+    },
+    {
+      "file": "face-lap-display.json",
+      "mode": "face",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 26.561
+    },
+    {
+      "file": "face-lap-post.json",
+      "mode": "face",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 29.964
+    },
+    {
+      "file": "person-cleaning.json",
+      "mode": "person",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 8.845
+    },
+    {
+      "file": "person-double-arm.json",
+      "mode": "person",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 7.851
+    },
+    {
+      "file": "person-lap-display.json",
+      "mode": "person",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 28.369
+    },
+    {
+      "file": "person-lap-post.json",
+      "mode": "person",
+      "worker_finished": true,
+      "done": true,
+      "written": 60,
+      "exists": true,
+      "elapsed_seconds": 31.113
+    }
+  ],
+  "all_pass": true
+}
