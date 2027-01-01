@@ -401,6 +401,12 @@ class MosaicProcessor:
         self._pending_low_faces: list[dict[str, object]] = []
         self._person_verifier_frame = -1
         self._person_verifier_boxes: list[tuple[int, int, int, int]] = []
+        # MediaPipe's person model also returns a small set of body
+        # keypoints.  Keeping those points lets us validate a face that is
+        # standing in front of a monitor/poster even when the returned body
+        # crop is partially clipped or vertically loose.
+        self._person_verifier_keypoints: list[tuple[tuple[float, float], ...]] = []
+        self._person_verifier_scores: list[float] = []
         self._eye_evidence: list[bool] = []
         self._previous_gray: np.ndarray | None = None
         self._person_boxes: list[tuple[int, int, int, int]] = []
@@ -424,6 +430,8 @@ class MosaicProcessor:
         self._pending_low_faces.clear()
         self._person_verifier_frame = -1
         self._person_verifier_boxes.clear()
+        self._person_verifier_keypoints.clear()
+        self._person_verifier_scores.clear()
         self._eye_evidence.clear()
         self._previous_gray = None
         self._person_boxes.clear()
@@ -447,6 +455,8 @@ class MosaicProcessor:
         "_pending_low_faces",
         "_person_verifier_frame",
         "_person_verifier_boxes",
+        "_person_verifier_keypoints",
+        "_person_verifier_scores",
         "_eye_evidence",
         "_previous_gray",
         "_person_boxes",
@@ -567,7 +577,9 @@ class MosaicProcessor:
             for profile in profile_boxes
         )
 
-    def _low_face_has_person_context(self, frame: np.ndarray, face: Sequence[int]) -> bool:
+    def _low_face_has_person_context(
+        self, frame: np.ndarray, face: Sequence[int], candidate_score: float | None = None
+    ) -> bool:
         """Check an ambiguous face against the lightweight body detector.
 
         This verifier is called only for low-confidence face candidates. It
@@ -580,6 +592,8 @@ class MosaicProcessor:
             return False
         if self._person_verifier_frame != self._frame_index:
             self._person_verifier_boxes = []
+            self._person_verifier_keypoints = []
+            self._person_verifier_scores = []
             try:
                 height, width = frame.shape[:2]
                 for result in detector.infer(frame):
@@ -591,7 +605,11 @@ class MosaicProcessor:
                     # at the edge of a frame.  The geometric upper-half test
                     # and screen-content gate below remain mandatory, so this
                     # does not reopen the monitor/poster false-positive path.
-                    if score < 0.35:
+                    # Keep the moderate-score tail for keypoint-based
+                    # validation.  A cropped person in front of a poster can
+                    # have a loose body box with a score around 0.30, while
+                    # its face-level keypoint remains useful evidence.
+                    if score < 0.25:
                         continue
                     x1, y1, x2, y2 = (float(value) for value in result[:4])
                     box = _clip_box((round(x1), round(y1), round(x2 - x1), round(y2 - y1)), width, height)
@@ -600,20 +618,31 @@ class MosaicProcessor:
                     x, y, w, h = box
                     if h >= 1.5 * max(8, w * 0.35):
                         self._person_verifier_boxes.append(box)
+                        raw_points = np.asarray(result[4:-1], dtype=np.float32).reshape(-1, 2) if len(result) >= 7 else np.empty((0, 2), dtype=np.float32)
+                        self._person_verifier_keypoints.append(
+                            tuple((float(point[0]), float(point[1])) for point in raw_points if np.isfinite(point).all())
+                        )
+                        self._person_verifier_scores.append(score)
             except (cv2.error, ValueError, TypeError):
                 self._person_verifier_boxes = []
+                self._person_verifier_keypoints = []
+                self._person_verifier_scores = []
             self._person_verifier_frame = self._frame_index
         x, y, w, h = (int(value) for value in face)
         centre_x, centre_y = x + w / 2.0, y + h / 2.0
         face_area = max(1, w * h)
-        for px, py, pw, ph in self._person_verifier_boxes:
+        for person_index, (px, py, pw, ph) in enumerate(self._person_verifier_boxes):
+            # Unit-test and legacy integrations may provide only body boxes.
+            # Preserve the previous geometric verifier behaviour in that
+            # case, while real model outputs still use their score gate.
+            person_score = self._person_verifier_scores[person_index] if person_index < len(self._person_verifier_scores) else 0.60
             # A face should sit in the upper half of its body box.  The old
             # full-height test let the verifier's square false positives on
             # pig tissue and surgical equipment validate a face-shaped patch
             # near the middle or bottom of the image.
             if pw * ph < 1.5 * face_area or ph < 1.5 * h:
                 continue
-            if (
+            if person_score >= 0.50 and (
                 px - 0.08 * pw <= centre_x <= px + 1.08 * pw
                 # The MediaPipe verifier returns square crops.  A candidate
                 # sitting exactly on or above the crop boundary is usually a
@@ -622,6 +651,30 @@ class MosaicProcessor:
                 and py + 0.03 * ph <= centre_y <= py + 0.36 * ph
             ):
                 return True
+            # The body crop can be vertically loose for a person clipped by
+            # the frame edge or standing in front of a large poster.  In that
+            # case the model's nose/eye keypoint is more reliable than the
+            # crop top.  Require a keypoint close to the candidate centre and
+            # keep the point inside the body crop with a small tolerance.
+            keypoints = self._person_verifier_keypoints[person_index] if person_index < len(self._person_verifier_keypoints) else ()
+            # Keypoint-only rescue is reserved for a moderately plausible
+            # face candidate.  Very low SCRFD/YuNet scores on an endoscope
+            # panel can otherwise borrow a nearby body keypoint and become a
+            # false privacy region.
+            if candidate_score is not None and float(candidate_score) < 0.30:
+                continue
+            if face_area > 0.06 * max(1, pw * ph):
+                # A screen-sized candidate occupying a large fraction of a
+                # nearby body crop is usually the displayed endoscope panel
+                # itself.  Keypoint rescue is intended for a small face at
+                # the edge of a real person, not a large rectangular patch.
+                continue
+            for point_x, point_y in keypoints:
+                if not (px - 0.10 * pw <= point_x <= px + 1.10 * pw and py - 0.10 * ph <= point_y <= py + 1.10 * ph):
+                    continue
+                distance = float(np.hypot(point_x - centre_x, point_y - centre_y))
+                if distance <= 1.35 * max(w, h):
+                    return True
         return False
 
     @staticmethod
@@ -851,9 +904,11 @@ class MosaicProcessor:
                 # is already running. Established tracks are unaffected.
                 self._pending_low_faces = [
                     item for item in self._pending_low_faces
-                    if int(item.get("last_frame", -2)) >= self._frame_index - 1
+                    if int(item.get("last_frame", -2)) >= self._frame_index - (5 if item.get("edge") else 1)
                 ]
+                carried_edge_pending = [item for item in self._pending_low_faces if item.get("edge")]
                 next_pending: list[dict[str, object]] = []
+                edge_pending_candidates: list[dict[str, object]] = []
                 eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
                 for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
@@ -868,6 +923,34 @@ class MosaicProcessor:
                         _boxes_match(previous_box, box, 0.05)
                         for previous_box in self._face_boxes
                     )
+                    body_context = (
+                        self._low_face_has_person_context(frame, box, score)
+                        if score < 0.90
+                        else False
+                    )
+                    edge_like_candidate = (
+                        box[0] <= 0.08 * width
+                        or box[1] <= 0.08 * height
+                        or box[0] + box[2] >= 0.92 * width
+                        or box[1] + box[3] >= 0.92 * height
+                    )
+                    edge_profile_base = (
+                        box[0] + box[2] >= 0.98 * width
+                        and score >= 0.08
+                        and self._landmarks_are_plausible(box, points)
+                        and 1.25 <= box[3] / max(1.0, float(box[2])) <= 3.0
+                    )
+                    edge_pending_hits = 0
+                    if edge_profile_base:
+                        for item in self._pending_low_faces:
+                            previous_box = item.get("box")
+                            if item.get("edge") and previous_box is not None and _boxes_match(previous_box, box, 0.10):
+                                edge_pending_hits = max(edge_pending_hits, int(item.get("hits", 1)))
+                    edge_profile_rescue = edge_profile_base and edge_pending_hits >= 2
+                    if edge_profile_base and not edge_profile_rescue:
+                        edge_pending_candidates.append(
+                            {"box": box, "hits": edge_pending_hits + 1, "last_frame": self._frame_index, "edge": True}
+                        )
                     screen_content = (
                         self._candidate_in_screen_content(frame, box)
                         if not track_continuation and not profile_face_exception
@@ -890,19 +973,23 @@ class MosaicProcessor:
                     except ValueError:
                         confirm_score = 0.45
                     confirmed = any(value >= confirm_score for value in matching_scores)
+                    moderate_confirmed = any(value >= max(confirm_score, 0.60) for value in matching_scores)
                     strong_confirmed = any(value >= max(confirm_score, 0.70) for value in matching_scores)
-                    if screen_content and score < 0.70 and not strong_confirmed and not track_continuation and not profile_face_exception:
+                    if (
+                        screen_content
+                        and score < 0.70
+                        and not strong_confirmed
+                        and not track_continuation
+                        and not (body_context and edge_like_candidate)
+                        and not edge_profile_rescue
+                        and not profile_face_exception
+                    ):
                         continue
                     area = box[2] * box[3]
                     touches_edge = (
                         box[0] <= edge_margin_x or box[1] <= edge_margin_y
                         or box[0] + box[2] >= width - edge_margin_x
                         or box[1] + box[3] >= height - edge_margin_y
-                    )
-                    body_context = (
-                        self._low_face_has_person_context(frame, box)
-                        if score < 0.90
-                        else False
                     )
                     if large_box and not confirmed and not profile_face_exception:
                         # A strongly body-supported, glare-obscured face can
@@ -961,7 +1048,9 @@ class MosaicProcessor:
                     if (
                         score < 0.35
                         and not strong_confirmed
+                        and not confirmed
                         and not body_context
+                        and not edge_profile_rescue
                         and not tiny_face_exception
                         and not track_continuation
                         and not profile_face_exception
@@ -981,11 +1070,11 @@ class MosaicProcessor:
                     edge_face_exception = (
                         touches_edge
                         and area <= 0.25 * width * height
-                        and score >= 0.60
+                        and score >= 0.25
                         and (score < 0.75 or has_eye_pair)
                         and confirmed
                     )
-                    if medium_weak_without_body and not edge_face_exception and not has_eye_pair:
+                    if medium_weak_without_body and not edge_face_exception and not edge_profile_rescue and not has_eye_pair:
                         continue
                     # Large or medium candidates without body context must
                     # show a genuine pair of eyes. This rejects stable SCRFD
@@ -1004,7 +1093,8 @@ class MosaicProcessor:
                         # sufficient evidence and does not open the low-score
                         # pig/equipment tail because it is tied to this IoU
                         # matched candidate.
-                        and not strong_confirmed
+                        and not (strong_confirmed or moderate_confirmed)
+                        and not edge_profile_rescue
                         and not track_continuation
                         and not profile_face_exception
                         and score < 0.90
@@ -1013,6 +1103,7 @@ class MosaicProcessor:
                         continue
                     if (
                         weak_without_confirmation
+                        and not edge_profile_rescue
                         and not track_continuation
                         and not profile_face_exception
                         and not allow_unconfirmed_low
@@ -1041,7 +1132,21 @@ class MosaicProcessor:
                         if self._frame_index > 0 and hits < 2 and not profile_face_exception:
                             continue
                     verified.append((box, points, score))
-                self._pending_low_faces = next_pending
+                combined_pending = next_pending + carried_edge_pending + edge_pending_candidates
+                deduped_pending: list[dict[str, object]] = []
+                for item in combined_pending:
+                    previous_box = item.get("box")
+                    duplicate = False
+                    for kept in deduped_pending:
+                        kept_box = kept.get("box")
+                        if previous_box is not None and kept_box is not None and item.get("edge") and kept.get("edge") and _boxes_match(previous_box, kept_box, 0.10):
+                            kept["hits"] = max(int(kept.get("hits", 1)), int(item.get("hits", 1)))
+                            kept["last_frame"] = max(int(kept.get("last_frame", -1)), int(item.get("last_frame", -1)))
+                            duplicate = True
+                            break
+                    if not duplicate:
+                        deduped_pending.append(item)
+                self._pending_low_faces = deduped_pending
                 boxes = [item[0] for item in verified]
                 landmarks = [item[1] for item in verified]
                 scores = [item[2] for item in verified]
@@ -1057,6 +1162,7 @@ class MosaicProcessor:
                         scores.append(score)
                 if high_recall and (
                     self._face_boxes
+                    or self._frame_index % 5 == 0
                     or os.environ.get("FACE_MOSAIC_ULTRA_RECALL", "0").lower() in {"1", "true", "yes"}
                 ):
                     # A low-threshold SCRFD pass refreshes an already
@@ -1067,7 +1173,7 @@ class MosaicProcessor:
                     # to admit additional plausible new candidates.
                     try:
                         low_boxes, low_landmarks, low_scores = self.scrfd.detect(
-                            frame, score_threshold=0.10, nms_threshold=0.35
+                            frame, score_threshold=0.08, nms_threshold=0.35
                         )
                         track_reference = list(self._face_boxes)
                         ultra_recall = os.environ.get("FACE_MOSAIC_ULTRA_RECALL", "0").lower() in {"1", "true", "yes"}
@@ -1087,7 +1193,27 @@ class MosaicProcessor:
                                 continue
                             track_match = any(_boxes_match(existing, box, 0.05) for existing in track_reference)
                             evidence = self._eye_landmark_evidence(frame, box, points)
-                            new_candidate = ultra_recall and score >= 0.22 and evidence
+                            edge_profile_rescue = (
+                                box[0] + box[2] >= 0.98 * width
+                                and score >= 0.08
+                                and self._landmarks_are_plausible(box, points)
+                                and 1.25 <= box[3] / max(1.0, float(box[2])) <= 3.0
+                            )
+                            edge_pending_hits = 0
+                            if edge_profile_rescue:
+                                for item in self._pending_low_faces:
+                                    previous_box = item.get("box")
+                                    if item.get("edge") and previous_box is not None and _boxes_match(previous_box, box, 0.10):
+                                        edge_pending_hits = max(edge_pending_hits, int(item.get("hits", 1)))
+                                if edge_pending_hits < 2:
+                                    edge_pending_candidates.append(
+                                        {"box": box, "hits": edge_pending_hits + 1, "last_frame": self._frame_index, "edge": True}
+                                    )
+                                edge_profile_rescue = edge_pending_hits >= 2
+                            new_candidate = (
+                                (ultra_recall and score >= 0.22 and evidence)
+                                or edge_profile_rescue
+                            )
                             if track_match:
                                 track_index = max(
                                     (index for index, existing in enumerate(track_reference) if _boxes_match(existing, box, 0.05)),
@@ -1137,7 +1263,7 @@ class MosaicProcessor:
                 # Keep a low-score standalone box only when the eye-region
                 # patch has plausible face texture. High-score boxes remain
                 # available for tiny or profile faces.
-                body_context = self._low_face_has_person_context(frame, box) if score < 0.70 else False
+                body_context = self._low_face_has_person_context(frame, box, score) if score < 0.70 else False
                 track_continuation = any(
                     _boxes_match(previous_box, box, 0.05)
                     for previous_box in self._face_boxes
@@ -1149,7 +1275,19 @@ class MosaicProcessor:
                     if not track_continuation and not profile_face_exception
                     else False
                 )
-                if screen_content and score < 0.70 and not track_continuation and not profile_face_exception:
+                edge_like_candidate = (
+                    box[0] <= 0.08 * width
+                    or box[1] <= 0.08 * height
+                    or box[0] + box[2] >= 0.92 * width
+                    or box[1] + box[3] >= 0.92 * height
+                )
+                if (
+                    screen_content
+                    and score < 0.70
+                    and not track_continuation
+                    and not (body_context and edge_like_candidate)
+                    and not profile_face_exception
+                ):
                     continue
                 has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                 eye_distance = (
@@ -1177,7 +1315,7 @@ class MosaicProcessor:
                 edge_face_exception = (
                     touches_edge
                     and area <= 0.25 * width * height
-                    and score >= 0.60
+                    and score >= 0.50
                     and (score < 0.75 or has_eye_pair)
                 )
                 # YuNet's landmark-texture signal is useful for ordinary
@@ -1226,7 +1364,7 @@ class MosaicProcessor:
                 for box_index, (box, points, score) in enumerate(zip(extra_boxes, extra_landmarks, extra_scores)):
                     if any(_iou(box, existing) >= 0.15 for existing in boxes):
                         continue
-                    body_context = self._low_face_has_person_context(frame, box) if score < 0.65 else False
+                    body_context = self._low_face_has_person_context(frame, box, score) if score < 0.65 else False
                     track_continuation = any(
                         _boxes_match(previous_box, box, 0.05)
                         for previous_box in self._face_boxes
@@ -1238,7 +1376,20 @@ class MosaicProcessor:
                         if not track_continuation and not profile_face_exception
                         else False
                     )
-                    if screen_content and score < 0.70 and not track_continuation and not profile_face_exception:
+                    edge_like_candidate = (
+                        box[0] <= 0.08 * width
+                        or box[1] <= 0.08 * height
+                        or box[0] + box[2] >= 0.92 * width
+                        or box[1] + box[3] >= 0.92 * height
+                    )
+                    edge_profile_rescue = False
+                    if (
+                        screen_content
+                        and score < 0.70
+                        and not track_continuation
+                        and not (body_context and edge_like_candidate)
+                        and not profile_face_exception
+                    ):
                         continue
                     has_eye_pair = len(extra_eye_pairs.get(box_index, ())) >= 2
                     eye_distance = (
@@ -1261,13 +1412,14 @@ class MosaicProcessor:
                     edge_face_exception = (
                         touches_edge
                         and area <= 0.25 * width * height
-                        and score >= 0.60
+                        and score >= 0.50
                         and (score < 0.75 or has_eye_pair)
                     )
                     if (
                         score < 0.65
                         and not body_context
                         and not edge_face_exception
+                        and not edge_profile_rescue
                         and not has_eye_pair
                         and not landmark_eye_evidence
                         and not track_continuation
@@ -2017,7 +2169,7 @@ class MosaicProcessor:
             landmarks = self._face_landmarks[index] if index < len(self._face_landmarks) else None
             evidence = self._eye_landmark_evidence(frame, face, landmarks)
             score = self._face_scores[index] if index < len(self._face_scores) else 0.0
-            if score < 0.38 and not self._low_face_has_person_context(frame, face):
+            if score < 0.38 and not self._low_face_has_person_context(frame, face, score):
                 evidence = False
             self._eye_evidence.append(evidence)
         self._frame_index += 1

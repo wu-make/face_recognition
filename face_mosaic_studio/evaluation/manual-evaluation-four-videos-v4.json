@@ -1,0 +1,64 @@
+{
+  "annotation": "face_mosaic_studio/evaluation/manual_annotations_four_videos_v4.json",
+  "schema": "face-mosaic-manual-evaluation-v4",
+  "evaluation_mode": "independent sampled frames",
+  "frames_reviewed": 46,
+  "positive_truth_boxes": 31,
+  "new_negative_frames": 12,
+  "totals": {
+    "truth": 31,
+    "predicted": 30,
+    "matched": 28,
+    "ignored_predicted": 0,
+    "iou_sum": 14.519752,
+    "truth_area": 165200,
+    "coverage_sum": 28.078879551820727,
+    "frames": 46,
+    "recall": 0.9032258064516129,
+    "precision": 0.9333333333333333,
+    "mean_iou": 0.5185625345662486,
+    "coverage": 0.9057703081232492
+  },
+  "per_video": {
+    "double_arm": {
+      "frames": 10,
+      "truth": 18,
+      "predicted": 16,
+      "matched": 15,
+      "recall": 0.8333333333333334,
+      "coverage": 0.8591534391534391
+    },
+    "lap_display": {
+      "frames": 13,
+      "truth": 0,
+      "predicted": 0,
+      "matched": 0,
+      "recall": null,
+      "coverage": null
+    },
+    "lap_post": {
+      "frames": 12,
+      "truth": 2,
+      "predicted": 2,
+      "matched": 2,
+      "recall": 1.0,
+      "coverage": 0.96
+    },
+    "cleaning": {
+      "frames": 11,
+      "truth": 11,
+      "predicted": 12,
+      "matched": 11,
+      "recall": 1.0,
+      "precision": 0.9166666666666666,
+      "coverage": 0.972192
+    }
+  },
+  "screen_content_regression": "face_mosaic_studio/evaluation/screen-content-regression.json",
+  "unit_tests": 51,
+  "notes": [
+    "The 12 added frames are manually reviewed negative display, poster and endoscope/background frames.",
+    "Numbers are independent sampled-frame metrics. Sequential tracking checks remain a separate runtime behavior and are not mixed into these numbers.",
+    "The 95% target is not met on this set."
+  ]
+}

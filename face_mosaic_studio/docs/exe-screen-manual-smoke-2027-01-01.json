@@ -1,0 +1,111 @@
+{
+  "exe_sha256": "d3bfc8d75dc95b0c9c1fefe22b3c65e05e5b0f92a4cbd44d807ac948a08ef91e",
+  "zip_sha256": "37edec3d8b43bb921ad420cff1ab4a8e8f0e502abeee992801999bd65f09a51b",
+  "frames_per_case": 60,
+  "cases": [
+    {
+      "video": "cleaning",
+      "mode": "face",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\cleaning.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-cleaning-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 10.952\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "double-arm",
+      "mode": "face",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\double-arm.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-double-arm-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 9.039\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "lap-display",
+      "mode": "face",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-display.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-lap-display-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 39.966\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "lap-post",
+      "mode": "face",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-post.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-lap-post-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 40.416\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "cleaning",
+      "mode": "person",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\cleaning.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-cleaning-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 9.805\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "double-arm",
+      "mode": "person",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\double-arm.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-double-arm-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 7.52\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "lap-display",
+      "mode": "person",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-display.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-lap-display-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 34.765\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    },
+    {
+      "video": "lap-post",
+      "mode": "person",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-post.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v4-lap-post-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 60,\n    \"total\": 60,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 37.167\n}\n",
+      "written": 60,
+      "done": true,
+      "output_exists": true,
+      "audio_codec": "aac",
+      "video_codec": "mpeg4"
+    }
+  ],
+  "headless_preview": {
+    "requested_frames": [
+      0,
+      30,
+      60
+    ],
+    "received_frames": [
+      0,
+      30,
+      60
+    ],
+    "drag_followed": true
+  },
+  "unit_tests": 51,
+  "screen_regression": "all_pass",
+  "audio_video_probe": "all 8 outputs have MPEG-4 video and AAC audio"
+}

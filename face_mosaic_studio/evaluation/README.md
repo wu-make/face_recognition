@@ -58,3 +58,11 @@ python run_screen_content_regression.py \
 ```
 
 该评估可以设置 `evaluation.sequential=true`，让处理器从视频开头连续读取到每个抽样帧，纳入光流和短时跟踪状态。报告中的召回率和遮挡覆盖率只对这组人工复核帧负责，不能外推到“任何视频”。
+
+## v4 人工复核集
+
+manual_annotations_four_videos_v4.json 增加了 12 个显示器、海报和内窥镜负样本。运行方式如下。
+
+```bash
+python evaluate_manual_annotations.py manual_annotations_four_videos_v4.json --output manual-evaluation-four-videos-v4.json
+```

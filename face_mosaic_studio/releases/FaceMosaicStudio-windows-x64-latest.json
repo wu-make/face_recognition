@@ -1,8 +1,8 @@
 {
   "file": "FaceMosaicStudio-windows-x64.zip",
-  "sha256": "881167b2c337e94c05f5ff0db744ecbe4b259ff556180cbe00a406c1f88d16e2",
-  "size_bytes": 77475891,
+  "sha256": "37edec3d8b43bb921ad420cff1ab4a8e8f0e502abeee992801999bd65f09a51b",
+  "size_bytes": 77475213,
   "parts": 78,
   "part_size_bytes": 1000000,
-  "release_tag": "v2026.12.31-screen-manual-v3"
+  "release_tag": "v2027.01.01-screen-manual-v4"
 }

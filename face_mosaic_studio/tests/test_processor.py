@@ -281,6 +281,41 @@ class ProcessorTests(unittest.TestCase):
         self.assertTrue(processor._low_face_has_person_context(frame, (130, 70, 35, 45)))
         self.assertFalse(processor._low_face_has_person_context(frame, (130, 245, 35, 45)))
 
+    def test_person_keypoint_rescues_cropped_face_in_front_of_poster(self):
+        processor = MosaicProcessor()
+        processor._person_verifier_boxes = [(640, 120, 384, 384)]
+        processor._person_verifier_keypoints = [((910.0, 300.0),)]
+        processor._person_verifier_scores = [0.32]
+        processor._person_verifier_frame = processor._frame_index
+        frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+        self.assertTrue(processor._low_face_has_person_context(frame, (875, 270, 42, 62), 0.44))
+
+    def test_extreme_edge_low_score_face_is_kept_from_low_scrfd_pass(self):
+        class FakeScrfd:
+            def detect(self, _frame, score_threshold=0.25, **_kwargs):
+                if score_threshold > 0.10:
+                    return [], [], []
+                points = np.asarray(
+                    [[1260, 175], [1270, 176], [1263, 184], [1261, 192], [1269, 193]],
+                    dtype=np.float32,
+                )
+                return ([(1255, 158, 25, 46)], [points], [0.10])
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._landmarks_are_plausible = lambda *_args, **_kwargs: True
+        processor._pending_low_faces = [
+            {"box": (1255, 158, 25, 46), "hits": 2, "last_frame": 0, "edge": True}
+        ]
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((720, 1280, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(len(boxes), 1)
+        self.assertGreaterEqual(boxes[0][0] + boxes[0][2], 1279)
+        self.assertEqual(len(scores), 1)
+
     def test_medium_yunet_patch_without_body_or_eye_pair_is_filtered(self):
         class EmptyScrfd:
             def detect(self, *_args, **_kwargs):
