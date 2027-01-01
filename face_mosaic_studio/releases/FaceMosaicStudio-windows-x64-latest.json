@@ -1,11 +1,11 @@
 {
   "file": "FaceMosaicStudio-windows-x64.zip",
-  "sha256": "c4f481739ba0b9ba744a368b8163ff64c7b6c0b8f773cfce0460820a10272a54",
-  "size_bytes": 77479350,
+  "sha256": "4ad6a5e580ab277be47ba4b18ae812b2cf67ef46b757d93c86d6cbd08e8be0e7",
+  "size_bytes": 77422634,
   "parts": 78,
   "part_size_bytes": 1000000,
-  "release_tag": "v2027.01.01-small-side-occlusion-v5",
+  "release_tag": "v2027.01.01-precision-audit-v6",
   "executable_file": "FaceMosaicStudio-windows-x64.exe",
-  "executable_size_bytes": 77917465,
-  "executable_sha256": "5b075362110e4d82e17940edf1ae56dc18580ddac7d0733c33ec075958db49f8"
+  "executable_size_bytes": 77859138,
+  "executable_sha256": "4332a7cb06ceb4da4532f247d01e7ae6693c1cc7b82f70a002e6ffe815630b53"
 }

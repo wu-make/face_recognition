@@ -133,9 +133,9 @@
             {
               "box": [
                 1125,
-                100,
-                70,
-                90
+                145,
+                75,
+                82
               ],
               "ignore": false,
               "reviewed": true
@@ -153,7 +153,7 @@
           ],
           "ignore_regions": [],
           "reviewed": true,
-          "notes": "manual review of visible person face(s)"
+          "notes": "manual review corrected the visible masked side-profile face box"
         },
         {
           "frame": 323,
@@ -221,11 +221,21 @@
               ],
               "ignore": false,
               "reviewed": true
+            },
+            {
+              "box": [
+                778,
+                192,
+                37,
+                40
+              ],
+              "ignore": false,
+              "reviewed": true
             }
           ],
           "ignore_regions": [],
           "reviewed": true,
-          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+          "notes": "manual review added the partially occluded masked face behind the robot"
         },
         {
           "frame": 538,
@@ -287,11 +297,21 @@
               ],
               "ignore": false,
               "reviewed": true
+            },
+            {
+              "box": [
+                540,
+                99,
+                47,
+                49
+              ],
+              "ignore": false,
+              "reviewed": true
             }
           ],
           "ignore_regions": [],
           "reviewed": true,
-          "notes": "manual review of visible person face(s)"
+          "notes": "manual review added the small masked side-profile face at upper left"
         },
         {
           "frame": 753,

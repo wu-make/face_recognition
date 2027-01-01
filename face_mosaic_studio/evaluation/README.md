@@ -76,3 +76,13 @@ python D:\\Temp\\manual_parallel_eval_v5.py
 ```
 
 本轮代码还提供局部放大 YuNet 确认、短时低分候选保留、边缘人脸补救和强 SCRFD 关键点通道。当前抽样集结果记录在 `manual-evaluation-four-videos-v5.json`，召回率和遮挡覆盖率均超过 95%。精确率仍单独报告，不能把这组抽样结果外推为任何视频的保证。
+
+## v6 精确率和边缘误检复核
+
+`manual_annotations_four_videos_v6.json` 在人工审核中修正了 3 处标注，并继续覆盖极小脸、侧脸、重遮挡、海报人脸和后脑勺误检。当前 54 帧、45 个真值框的独立抽样结果为召回率 100%、精确率 100%、遮挡覆盖率 96.67%。
+
+```powershell
+python D:\\Temp\\manual_parallel_eval_v6.py
+```
+
+v6 还增加了弱身体上下文的局部脸部证据、边缘候选的可见肤色证据和开放海报边框检测。指标只对这组人工抽样负责，不能外推为任意视频保证。

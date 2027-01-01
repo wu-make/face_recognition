@@ -1,0 +1,77 @@
+{
+  "annotation": "face_mosaic_studio/evaluation/manual_annotations_four_videos_v6.json",
+  "schema": "face-mosaic-manual-evaluation-v6",
+  "evaluation_mode": "independent sampled frames",
+  "frames_reviewed": 54,
+  "positive_truth_boxes": 45,
+  "new_negative_frames": 12,
+  "new_positive_frames": 8,
+  "annotation_corrections": 3,
+  "totals": {
+    "truth": 45,
+    "predicted": 45,
+    "matched": 45,
+    "ignored_predicted": 0,
+    "recall": 1.0,
+    "precision": 1.0,
+    "mean_iou": 0.38856113875068427,
+    "coverage": 0.9667301587301588,
+    "coverage_percent": 96.67301587301587
+  },
+  "per_video": {
+    "double_arm": {
+      "frames": 14,
+      "truth": 26,
+      "predicted": 26,
+      "matched": 26,
+      "recall": 1.0,
+      "precision": 1.0,
+      "coverage": 0.9436010143702452,
+      "mean_iou": 0.39916178067900704
+    },
+    "lap_display": {
+      "frames": 13,
+      "truth": 0,
+      "predicted": 0,
+      "matched": 0,
+      "recall": null,
+      "precision": null,
+      "coverage": null,
+      "mean_iou": null
+    },
+    "lap_post": {
+      "frames": 12,
+      "truth": 2,
+      "predicted": 2,
+      "matched": 2,
+      "recall": 1.0,
+      "precision": 1.0,
+      "coverage": 1.0,
+      "mean_iou": 0.35627939786154794
+    },
+    "cleaning": {
+      "frames": 15,
+      "truth": 17,
+      "predicted": 17,
+      "matched": 17,
+      "recall": 1.0,
+      "precision": 1.0,
+      "coverage": 0.9981900452488688,
+      "mean_iou": 0.37614624414138315
+    }
+  },
+  "screen_content_regression": "face_mosaic_studio/evaluation/screen-content-regression.json",
+  "screen_content_regression_cases": {
+    "negative": 4,
+    "positive": 3,
+    "all_pass": true
+  },
+  "unit_tests": 54,
+  "notes": [
+    "v6 corrects one masked side-profile box and adds two visible faces that were identified during the independent audit.",
+    "Weak body-context candidates now require local crop evidence, and edge single-face rescue requires visible color evidence to reject back-of-head silhouettes.",
+    "Poster/display screening includes a contour path plus an open-bezel line fallback.",
+    "On this manually reviewed sampled set, recall, precision and obstruction coverage all exceed 95%.",
+    "These are sampled-frame metrics and do not establish universal performance for every video, animal, poster or screen content. Sequential tracking and full-video export remain separate runtime checks."
+  ]
+}

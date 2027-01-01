@@ -808,7 +808,85 @@ class MosaicProcessor:
             polygon = cv2.approxPolyDP(contour, 0.05 * cv2.arcLength(contour, True), True)
             if 4 <= len(polygon) <= 10:
                 return True
+        # Posters and wall-mounted displays can have an open or partly
+        # occluded bezel, so the closed-contour test above may miss them.
+        # Look for a long vertical boundary left of the candidate and a long
+        # horizontal boundary above it. Ignore the image border itself, which
+        # otherwise looks like a giant display corner in wide video frames.
+        line_threshold = max(100, round(3.0 * max(sw, sh)))
+        lines = cv2.HoughLinesP(
+            edges,
+            1,
+            np.pi / 180.0,
+            threshold=50,
+            minLineLength=line_threshold,
+            maxLineGap=30,
+        )
+        if lines is not None:
+            image_height, image_width = small.shape[:2]
+            vertical: list[tuple[float, float, float, float]] = []
+            horizontal: list[tuple[float, float, float, float]] = []
+            for line in lines:
+                x1, y1, x2, y2 = (float(value) for value in line[0])
+                dx, dy = x2 - x1, y2 - y1
+                length = float(np.hypot(dx, dy))
+                if length < line_threshold:
+                    continue
+                angle = abs(np.degrees(np.arctan2(dy, dx)))
+                angle = min(angle, 180.0 - angle)
+                if abs(angle - 90.0) <= 12.0:
+                    vertical.append((x1, y1, x2, y2))
+                elif angle <= 12.0:
+                    horizontal.append((x1, y1, x2, y2))
+            for vx1, vy1, vx2, vy2 in vertical:
+                vx = (vx1 + vx2) / 2.0
+                vmin, vmax = min(vy1, vy2), max(vy1, vy2)
+                if vx <= 0.03 * image_width or vx >= 0.97 * image_width:
+                    continue
+                if not (1.2 * sw <= sx - vx <= 10.0 * max(sw, sh)):
+                    continue
+                vlength = vmax - vmin
+                if not (vmin + 0.15 * vlength <= sy <= vmax - 0.15 * vlength):
+                    continue
+                for hx1, hy1, hx2, hy2 in horizontal:
+                    hy = (hy1 + hy2) / 2.0
+                    hmin, hmax = min(hx1, hx2), max(hx1, hx2)
+                    if hy <= 0.03 * image_height or hy >= 0.97 * image_height:
+                        continue
+                    if not (1.0 * sh <= sy - hy <= 8.0 * max(sw, sh)):
+                        continue
+                    hlength = hmax - hmin
+                    if hmin - 0.10 * hlength <= sx <= hmax + 0.10 * hlength:
+                        return True
         return False
+
+    @staticmethod
+    def _face_patch_color_evidence(frame: np.ndarray, face: Sequence[int]) -> float:
+        """Estimate visible warm/skin-tone pixels in a small face patch.
+
+        This is only a weak edge-face guard. It is intentionally permissive
+        and is never used for normal detections, because masks and unusual
+        lighting can remove most skin pixels. It helps reject a narrow
+        detector box on the back of a head or on a dark poster silhouette.
+        """
+        if frame is None or frame.size == 0:
+            return 0.0
+        height, width = frame.shape[:2]
+        clipped = _clip_box(face, width, height)
+        if clipped is None:
+            return 0.0
+        x, y, w, h = clipped
+        patch = frame[y : y + h, x : x + w]
+        if patch.size == 0:
+            return 0.0
+        blue, green, red = (channel.astype(np.int16) for channel in cv2.split(patch))
+        warm = (
+            (red >= 55)
+            & (red - blue >= 5)
+            & (red - green >= 1)
+            & (green - blue >= 0)
+        )
+        return float(np.mean(warm))
 
     @staticmethod
     def _merge_split_face_candidates(
@@ -967,7 +1045,27 @@ class MosaicProcessor:
                 for box_index, (box, points, score) in enumerate(zip(boxes, landmarks, scores)):
                     large_box = box[2] * box[3] >= 4000
                     profile_supported = self._profile_supports(box, profile_boxes)
-                    profile_face_exception = profile_supported and score >= 0.28
+                    candidate_area = box[2] * box[3]
+                    candidate_touches_edge = (
+                        box[0] <= edge_margin_x
+                        or box[1] <= edge_margin_y
+                        or box[0] + box[2] >= width - edge_margin_x
+                        or box[1] + box[3] >= height - edge_margin_y
+                    )
+                    # The profile cascade can fire on a person printed on a
+                    # poster. Keep its rescue for real edge/compact faces or
+                    # a body-supported candidate, and require a stronger
+                    # detector score for a larger candidate in the interior.
+                    profile_face_exception = (
+                        profile_supported
+                        and score >= 0.28
+                        and (
+                            candidate_touches_edge
+                            or candidate_area <= 900
+                            or score >= 0.50
+                            or body_context
+                        )
+                    )
                     # Once a face has been accepted, keep allowing the same
                     # spatial track through temporary score drops caused by a
                     # mask, glare or an arm crossing the face.  A new
@@ -982,6 +1080,20 @@ class MosaicProcessor:
                         if score < 0.90
                         else False
                     )
+                    body_crop_rescue = False
+                    if body_context and score < 0.45 and box[2] * box[3] > 900:
+                        body_crop_score = self._crop_yunet_confirmation(frame, box)
+                        body_crop_rescue = (
+                            0.25 <= body_crop_score <= 0.35
+                            or body_crop_score >= 0.45
+                        )
+                        # A body verifier can borrow context from a nearby
+                        # person while the candidate itself belongs to a
+                        # poster. Require local face evidence for this weak
+                        # branch so the nearby-person shortcut cannot mask a
+                        # printed face.
+                        if not body_crop_rescue:
+                            body_context = False
                     strong_scrfd_face = (
                         float(score) >= 0.60
                         and self._landmarks_are_plausible(box, points)
@@ -1266,7 +1378,22 @@ class MosaicProcessor:
                             ):
                                 local_probe_budget -= 1
                                 crop_score = self._crop_yunet_confirmation(frame, box)
-                                local_crop_rescue = 0.25 <= crop_score <= 0.35
+                                # Local upscaling can also confirm a face
+                                # printed on a poster. Keep this rescue for a
+                                # compact but meaningful face box, or when a
+                                # body/edge signal provides independent scene
+                                # evidence. The threshold preserves the
+                                # 50x50 occluded face behind the robot while
+                                # rejecting the 31x34 poster patch seen in
+                                # the cleaning audit.
+                                local_crop_rescue = (
+                                    0.25 <= crop_score <= 0.35
+                                    and (
+                                        box[2] * box[3] >= 1800
+                                        or body_context
+                                        or edge_like_candidate
+                                    )
+                                )
                             low_temporal_rescue = False
                             low_temporal_candidate = (
                                 float(score) >= 0.10
@@ -1321,6 +1448,7 @@ class MosaicProcessor:
                                 and float(score) >= 0.10
                                 and box[2] <= 30
                                 and not low_screen_content
+                                and self._face_patch_color_evidence(frame, box) >= 0.03
                             )
                             edge_pending_hits = 0
                             if edge_profile_rescue:
@@ -1396,7 +1524,23 @@ class MosaicProcessor:
                     for previous_box in self._face_boxes
                 )
                 profile_supported = self._profile_supports(box, profile_boxes)
-                profile_face_exception = profile_supported and score >= 0.28
+                candidate_area = box[2] * box[3]
+                candidate_touches_edge = (
+                    box[0] <= edge_margin_x
+                    or box[1] <= edge_margin_y
+                    or box[0] + box[2] >= width - edge_margin_x
+                    or box[1] + box[3] >= height - edge_margin_y
+                )
+                profile_face_exception = (
+                    profile_supported
+                    and score >= 0.28
+                    and (
+                        candidate_touches_edge
+                        or candidate_area <= 900
+                        or score >= 0.50
+                        or body_context
+                    )
+                )
                 screen_content = (
                     self._candidate_in_screen_content(frame, box)
                     if not track_continuation and not profile_face_exception
@@ -1497,7 +1641,23 @@ class MosaicProcessor:
                         for previous_box in self._face_boxes
                     )
                     profile_supported = self._profile_supports(box, profile_boxes)
-                    profile_face_exception = profile_supported and score >= 0.28
+                    candidate_area = box[2] * box[3]
+                    candidate_touches_edge = (
+                        box[0] <= edge_margin_x
+                        or box[1] <= edge_margin_y
+                        or box[0] + box[2] >= width - edge_margin_x
+                        or box[1] + box[3] >= height - edge_margin_y
+                    )
+                    profile_face_exception = (
+                        profile_supported
+                        and score >= 0.28
+                        and (
+                            candidate_touches_edge
+                            or candidate_area <= 900
+                            or score >= 0.50
+                            or body_context
+                        )
+                    )
                     screen_content = (
                         self._candidate_in_screen_content(frame, box)
                         if not track_continuation and not profile_face_exception

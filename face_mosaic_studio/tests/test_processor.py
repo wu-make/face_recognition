@@ -427,6 +427,20 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(boxes, [])
         self.assertEqual(scores, [])
 
+    def test_edge_face_color_evidence_rejects_back_of_head_patch(self):
+        warm = np.zeros((40, 30, 3), dtype=np.uint8)
+        warm[:, :] = (80, 100, 150)
+        neutral = np.zeros((40, 30, 3), dtype=np.uint8)
+        neutral[:, :] = (150, 150, 150)
+        self.assertGreaterEqual(
+            MosaicProcessor._face_patch_color_evidence(warm, (0, 0, 30, 40)),
+            0.03,
+        )
+        self.assertLess(
+            MosaicProcessor._face_patch_color_evidence(neutral, (0, 0, 30, 40)),
+            0.03,
+        )
+
     def test_close_up_face_with_two_eye_pair_is_kept_without_body(self):
         class EmptyScrfd:
             def detect(self, *_args, **_kwargs):
