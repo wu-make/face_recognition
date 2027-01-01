@@ -1,0 +1,29 @@
+{
+  "project": "FMS_double_arm_live_20261228",
+  "jianying_version": "12.1.0.15067",
+  "test_date_utc": "2027-01-01",
+  "native_project": "C:\\Users\\86130\\AppData\\Local\\JianyingPro\\User Data\\Projects\\com.lveditor.draft\\FMS_double_arm_live_20261228",
+  "compatibility_material_root": "D:\\Temp\\face_mosaic_jianying_native_20261228\\double_arm_live\\jianying_project\\materials",
+  "duration_note": "draft_info.json declares a 1.000 s timeline. The native source was backed up as original.mp4.v6backup and a 1 s H.264/AAC sample was used so Jianying can render the declared timeline without a black tail.",
+  "overlay_blocks": [
+    {"id":"face-1.mov","move":"not_reached_in_this_session","scale":"not_reached_in_this_session","delete":"not_reached_in_this_session","undo":"not_reached_in_this_session","note":"Material is present in the project. The track was outside the visible Jianying track viewport during this run and is explicitly left unclaimed."},
+    {"id":"face-2.mov","move":"pass","scale":"pass","delete":"pass","undo":"pass","note":"Selected by timeline, transform box moved, corner resize changed box, Delete removed the clip and Ctrl+Z restored it."},
+    {"id":"face-3.mov","move":"pass","scale":"pass","delete":"pass","undo":"pass","note":"Selected by timeline, transform box moved, corner resize changed box, Delete removed the clip and Ctrl+Z restored it."},
+    {"id":"face-4.mov","move":"pass","scale":"pass","delete":"pass","undo":"pass","note":"Selected by timeline, transform box moved, corner resize changed box, Delete removed the clip and Ctrl+Z restored it."},
+    {"id":"face-5.mov","move":"pass","scale":"pass","delete":"pass","undo":"pass","note":"Selected by timeline, transform box moved, corner resize changed box, Delete removed the clip and Ctrl+Z restored it."}
+  ],
+  "export": {
+    "path": "D:\\Temp\\FMS_double_arm_live_20261228\\FMS_double_arm_live_20261228.mp4",
+    "sha256": "F7F9F4D96D84BDB090FFAA9D160326C9F68F0151D4BEB58C1916CAA0E3617BE5",
+    "result": "pass",
+    "video": {"codec":"h264","resolution":"1920x1080","fps":"30/1","frames":30,"duration_s":1.0},
+    "audio": {"codec":"aac","sample_rate_hz":44100,"frames":45,"duration_s":1.020998},
+    "decode_check": "pass",
+    "black_frame_check": "pass",
+    "sync_note": "Video duration is 1.000 s and AAC stream is 1.021 s, within the short AAC padding expected for this 1 s test timeline. No blackdetect interval was reported."
+  },
+  "limitations": [
+    "This native Jianying project is intentionally a 1 s validation sample because its draft metadata declares 1,000,000 us.",
+    "face-1.mov was not directly manipulated in this session and is marked unclaimed instead of being called pass."
+  ]
+}
