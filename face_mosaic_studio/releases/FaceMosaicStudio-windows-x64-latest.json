@@ -4,5 +4,8 @@
   "size_bytes": 77479350,
   "parts": 78,
   "part_size_bytes": 1000000,
-  "release_tag": "v2027.01.01-small-side-occlusion-v5"
+  "release_tag": "v2027.01.01-small-side-occlusion-v5",
+  "executable_file": "FaceMosaicStudio-windows-x64.exe",
+  "executable_size_bytes": 77917465,
+  "executable_sha256": "5b075362110e4d82e17940edf1ae56dc18580ddac7d0733c33ec075958db49f8"
 }
