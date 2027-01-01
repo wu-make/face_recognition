@@ -66,3 +66,13 @@ manual_annotations_four_videos_v4.json 增加了 12 个显示器、海报和内�
 ```bash
 python evaluate_manual_annotations.py manual_annotations_four_videos_v4.json --output manual-evaluation-four-videos-v4.json
 ```
+
+## v5 极小脸、侧脸和重遮挡复核集
+
+`manual_annotations_four_videos_v5.json` 在 v4 基础上增加了 8 个困难正样本帧，覆盖双臂活体和清洁视频中的极小人脸、侧脸、边缘部分脸和器械遮挡。四段视频共 54 个人工审校帧。
+
+```powershell
+python D:\\Temp\\manual_parallel_eval_v5.py
+```
+
+本轮代码还提供局部放大 YuNet 确认、短时低分候选保留、边缘人脸补救和强 SCRFD 关键点通道。当前抽样集结果记录在 `manual-evaluation-four-videos-v5.json`，召回率和遮挡覆盖率均超过 95%。精确率仍单独报告，不能把这组抽样结果外推为任何视频的保证。

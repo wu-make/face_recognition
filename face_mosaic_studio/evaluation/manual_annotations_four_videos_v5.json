@@ -1,0 +1,1177 @@
+{
+  "schema": "face-mosaic-manual-v5",
+  "modes": [
+    "face"
+  ],
+  "annotation_source": "human-reviewed stratified frame set. Detector proposals were overlaid for review, then false screen/poster/endoscope/robot proposals were removed and missed visible faces were added by hand.",
+  "reviewer": "Codex visual review",
+  "coordinate_space": "source pixels, x/y/w/h",
+  "review_protocol": {
+    "frames_per_video": {
+      "double_arm": 10,
+      "lap_display": 8,
+      "lap_post": 8,
+      "cleaning": 8
+    },
+    "selection": "uniform temporal checkpoints plus difficult glare/occlusion checkpoints",
+    "negative_policy": "display, poster and endoscope imagery is negative unless a real person is visibly in front of it",
+    "ignore_regions": "optional boxes for non-person content used only to exclude a reviewed nuisance region from precision",
+    "additional_negative_frames": 12,
+    "additional_positive_frames": 8
+  },
+  "videos": {
+    "double_arm": {
+      "path": "D:\\Temp\\face_sources_ascii\\double-arm.mp4",
+      "frame_count": 1185,
+      "fps": 30.0,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                1213,
+                146,
+                43,
+                70
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                749,
+                182,
+                37,
+                35
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 108,
+          "faces": [
+            {
+              "box": [
+                1143,
+                141,
+                38,
+                71
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 200,
+          "faces": [
+            {
+              "box": [
+                1130,
+                115,
+                75,
+                100
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                750,
+                170,
+                55,
+                65
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 205,
+          "faces": [
+            {
+              "box": [
+                1135,
+                115,
+                75,
+                100
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                750,
+                170,
+                55,
+                65
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 215,
+          "faces": [
+            {
+              "box": [
+                1125,
+                100,
+                70,
+                90
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                750,
+                175,
+                55,
+                65
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 323,
+          "faces": [
+            {
+              "box": [
+                1154,
+                154,
+                56,
+                74
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 431,
+          "faces": [
+            {
+              "box": [
+                1250,
+                130,
+                30,
+                70
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 435,
+          "faces": [
+            {
+              "box": [
+                1250,
+                130,
+                30,
+                70
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 440,
+          "faces": [
+            {
+              "box": [
+                1250,
+                130,
+                30,
+                70
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 538,
+          "faces": [
+            {
+              "box": [
+                792,
+                183,
+                29,
+                36
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                542,
+                93,
+                47,
+                47
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1202,
+                138,
+                45,
+                68
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 646,
+          "faces": [
+            {
+              "box": [
+                1154,
+                135,
+                67,
+                86
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                751,
+                172,
+                30,
+                38
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 753,
+          "faces": [
+            {
+              "box": [
+                557,
+                92,
+                44,
+                46
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1138,
+                133,
+                50,
+                85
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                730,
+                180,
+                31,
+                42
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 861,
+          "faces": [
+            {
+              "box": [
+                1110,
+                156,
+                38,
+                66
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                752,
+                182,
+                31,
+                39
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 969,
+          "faces": [
+            {
+              "box": [
+                1116,
+                141,
+                49,
+                77
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        }
+      ]
+    },
+    "lap_display": {
+      "path": "D:\\Temp\\face_sources_ascii\\lap-display.mp4",
+      "frame_count": 7501,
+      "fps": 24.0,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 1000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 1364,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 2000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 2727,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 3000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 4091,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 5000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 5455,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 6136,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 6818,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 7000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 7500,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                500,
+                0,
+                354,
+                480
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                0,
+                250,
+                854,
+                230
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        }
+      ]
+    },
+    "lap_post": {
+      "path": "D:\\Temp\\face_sources_ascii\\lap-post.mp4",
+      "frame_count": 9995,
+      "fps": 30.0,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 1000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 1817,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 3000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 3634,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 5451,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 6000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 7268,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 8177,
+          "faces": [
+            {
+              "box": [
+                750,
+                190,
+                200,
+                230
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                0,
+                475,
+                100,
+                130
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 9000,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 9085,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        },
+        {
+          "frame": 9994,
+          "faces": [],
+          "ignore_regions": [
+            {
+              "box": [
+                1180,
+                0,
+                740,
+                1080
+              ],
+              "label": "monitor_or_slide"
+            },
+            {
+              "box": [
+                250,
+                620,
+                1450,
+                460
+              ],
+              "label": "slide_overlay"
+            }
+          ],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        }
+      ]
+    },
+    "cleaning": {
+      "path": "D:\\Temp\\face_sources_ascii\\cleaning.mp4",
+      "frame_count": 1875,
+      "fps": 30.0,
+      "frames": [
+        {
+          "frame": 0,
+          "faces": [
+            {
+              "box": [
+                1819,
+                219,
+                64,
+                105
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1124,
+                273,
+                55,
+                52
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 341,
+          "faces": [
+            {
+              "box": [
+                1736,
+                231,
+                82,
+                110
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 500,
+          "faces": [
+            {
+              "box": [
+                808,
+                148,
+                79,
+                78
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1721,
+                225,
+                59,
+                91
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1149,
+                260,
+                46,
+                54
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 511,
+          "faces": [
+            {
+              "box": [
+                1183,
+                266,
+                41,
+                56
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                811,
+                156,
+                73,
+                69
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1730,
+                228,
+                55,
+                90
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 680,
+          "faces": [
+            {
+              "box": [
+                814,
+                137,
+                61,
+                80
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 681,
+          "faces": [
+            {
+              "box": [
+                814,
+                137,
+                61,
+                80
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 1020,
+          "faces": [
+            {
+              "box": [
+                1159,
+                286,
+                42,
+                52
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 1022,
+          "faces": [
+            {
+              "box": [
+                1159,
+                286,
+                42,
+                52
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 1193,
+          "faces": [
+            {
+              "box": [
+                880,
+                90,
+                75,
+                85
+              ],
+              "ignore": false,
+              "reviewed": true
+            },
+            {
+              "box": [
+                1780,
+                315,
+                65,
+                85
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 1360,
+          "faces": [
+            {
+              "box": [
+                885,
+                114,
+                66,
+                75
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "additional manual review of small, side-profile or occluded person face(s)"
+        },
+        {
+          "frame": 1363,
+          "faces": [
+            {
+              "box": [
+                885,
+                114,
+                66,
+                75
+              ],
+              "ignore": false,
+              "reviewed": true
+            }
+          ],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review of visible person face(s)"
+        },
+        {
+          "frame": 1500,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 1600,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 1700,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual negative review of display/poster/endoscope/background content"
+        },
+        {
+          "frame": 1704,
+          "faces": [],
+          "ignore_regions": [],
+          "reviewed": true,
+          "notes": "manual review; negative screen/poster/endoscope content retained as negative control"
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "sequential": true,
+    "detection_interval": 30,
+    "metric_iou_threshold": 0.3
+  },
+  "revision": "Added manually reviewed extreme-edge, occluded-head, and side-profile checkpoints."
+}

@@ -1,0 +1,76 @@
+{
+  "annotation": "face_mosaic_studio/evaluation/manual_annotations_four_videos_v5.json",
+  "schema": "face-mosaic-manual-evaluation-v5",
+  "evaluation_mode": "independent sampled frames",
+  "frames_reviewed": 54,
+  "positive_truth_boxes": 43,
+  "new_negative_frames": 12,
+  "new_positive_frames": 8,
+  "totals": {
+    "truth": 43,
+    "predicted": 48,
+    "matched": 43,
+    "ignored_predicted": 0,
+    "recall": 1.0,
+    "precision": 0.8958333333333334,
+    "mean_iou": 0.3842868661105866,
+    "coverage": 0.9570099667774086,
+    "coverage_percent": 95.70099667774086
+  },
+  "per_video": {
+    "double_arm": {
+      "frames": 14,
+      "truth": 24,
+      "predicted": 27,
+      "matched": 24,
+      "recall": 1.0,
+      "precision": 0.8888888888888888,
+      "coverage": 0.9242582417582418,
+      "mean_iou": 0.39238709569285884
+    },
+    "lap_display": {
+      "frames": 13,
+      "truth": 0,
+      "predicted": 0,
+      "matched": 0,
+      "recall": null,
+      "precision": null,
+      "coverage": null,
+      "mean_iou": null
+    },
+    "lap_post": {
+      "frames": 12,
+      "truth": 2,
+      "predicted": 2,
+      "matched": 2,
+      "recall": 1.0,
+      "precision": 1.0,
+      "coverage": 1.0,
+      "mean_iou": 0.35627939786154794
+    },
+    "cleaning": {
+      "frames": 15,
+      "truth": 17,
+      "predicted": 19,
+      "matched": 17,
+      "recall": 1.0,
+      "precision": 0.8947368421052632,
+      "coverage": 0.9981900452488688,
+      "mean_iou": 0.3761462441413832
+    }
+  },
+  "screen_content_regression": "face_mosaic_studio/evaluation/screen-content-regression.json",
+  "screen_content_regression_cases": {
+    "negative": 4,
+    "positive": 3,
+    "all_pass": true
+  },
+  "unit_tests": 53,
+  "notes": [
+    "v5 adds eight manually reviewed difficult positive frames covering small faces, side profiles, right-edge partial faces and heavy occlusion.",
+    "Detector changes combine bounded local YuNet confirmation on upscaled crops, temporal low-score persistence, edge-cluster and edge-single rescue, and strong SCRFD landmark-based rescue.",
+    "Privacy face expansion uses a 0.35 proportional margin to improve obstruction coverage while retaining the original face center.",
+    "On this manually reviewed sampled set, recall and obstruction coverage both exceed 95%. Precision is 89.58% because five additional proposals remain on difficult frames.",
+    "These are sampled-frame metrics and do not establish universal performance for every video, animal, poster or screen content. Sequential tracking and full-video export remain separate runtime checks."
+  ]
+}

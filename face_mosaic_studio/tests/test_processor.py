@@ -316,6 +316,44 @@ class ProcessorTests(unittest.TestCase):
         self.assertGreaterEqual(boxes[0][0] + boxes[0][2], 1279)
         self.assertEqual(len(scores), 1)
 
+    def test_extreme_edge_cluster_is_kept_on_first_frame(self):
+        class FakeScrfd:
+            def detect(self, _frame, score_threshold=0.25, **_kwargs):
+                if score_threshold > 0.10:
+                    return [], [], []
+                points_a = np.asarray(
+                    [[1260, 175], [1270, 176], [1263, 184], [1261, 192], [1269, 193]],
+                    dtype=np.float32,
+                )
+                points_b = np.asarray(
+                    [[1257, 145], [1265, 147], [1258, 153], [1255, 159], [1262, 160]],
+                    dtype=np.float32,
+                )
+                return ([(1255, 158, 25, 46), (1251, 130, 26, 39)], [points_a, points_b], [0.10, 0.08])
+
+        processor = MosaicProcessor()
+        processor.scrfd = FakeScrfd()
+        processor.yunet = object()
+        processor._run_yunet = lambda *_args, **_kwargs: ([], [], [])
+        processor._landmarks_are_plausible = lambda *_args, **_kwargs: True
+        boxes, _landmarks, scores = processor._detect_faces(
+            np.zeros((720, 1280, 3), dtype=np.uint8), high_recall=True
+        )
+        self.assertEqual(len(boxes), 1)
+        self.assertGreaterEqual(boxes[0][0] + boxes[0][2], 1279)
+        self.assertEqual(len(scores), 1)
+
+    def test_face_privacy_region_keeps_covering_margin(self):
+        processor = MosaicProcessor()
+        processor._face_boxes = [(100, 100, 50, 60)]
+        processor._face_scores = [0.80]
+        from face_mosaic_studio.processor import EffectMode, ProcessingConfig
+
+        regions = processor.privacy_regions(
+            (400, 500, 3), ProcessingConfig(mode=EffectMode.FACE)
+        )
+        self.assertEqual(regions[0]["box"], [82, 79, 86, 102])
+
     def test_medium_yunet_patch_without_body_or_eye_pair_is_filtered(self):
         class EmptyScrfd:
             def detect(self, *_args, **_kwargs):

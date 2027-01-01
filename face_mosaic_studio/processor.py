@@ -523,6 +523,40 @@ class MosaicProcessor:
                 scores.append(score)
         return boxes, landmarks, scores
 
+    def _crop_yunet_confirmation(
+        self, frame: np.ndarray, box: Sequence[int]
+    ) -> float:
+        """Confirm a stable tiny face with a local upscaled YuNet pass."""
+        if self.yunet is None:
+            return 0.0
+        height, width = frame.shape[:2]
+        x, y, w, h = (int(value) for value in box)
+        tile_width = min(width, max(300, 4 * max(1, w)))
+        tile_height = min(height, max(280, 4 * max(1, h)))
+        centre_x = x + w / 2.0
+        centre_y = y + h / 2.0
+        x0 = max(0, min(width - tile_width, int(centre_x - tile_width / 2.0)))
+        y0 = max(0, min(height - tile_height, int(centre_y - tile_height / 2.0)))
+        crop = frame[y0 : y0 + tile_height, x0 : x0 + tile_width]
+        if crop.size == 0:
+            return 0.0
+        enlarged = cv2.resize(crop, None, fx=3.0, fy=3.0, interpolation=cv2.INTER_CUBIC)
+        try:
+            candidates, _landmarks, scores = self._run_yunet(enlarged, 640, 0.10)
+        except cv2.error:
+            return 0.0
+        best_score = 0.0
+        for candidate, score in zip(candidates, scores):
+            mapped = (
+                round(candidate[0] / 3.0 + x0),
+                round(candidate[1] / 3.0 + y0),
+                round(candidate[2] / 3.0),
+                round(candidate[3] / 3.0),
+            )
+            if _iou(mapped, box) >= 0.25:
+                best_score = max(best_score, float(score))
+        return best_score
+
     def _detect_profile_faces(self, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
         """Find side faces with the bundled profile cascade.
 
@@ -631,6 +665,13 @@ class MosaicProcessor:
         x, y, w, h = (int(value) for value in face)
         centre_x, centre_y = x + w / 2.0, y + h / 2.0
         face_area = max(1, w * h)
+        frame_height, frame_width = frame.shape[:2]
+        edge_candidate = (
+            x <= 0.04 * frame_width
+            or y <= 0.04 * frame_height
+            or x + w >= 0.96 * frame_width
+            or y + h >= 0.96 * frame_height
+        )
         for person_index, (px, py, pw, ph) in enumerate(self._person_verifier_boxes):
             # Unit-test and legacy integrations may provide only body boxes.
             # Preserve the previous geometric verifier behaviour in that
@@ -651,6 +692,18 @@ class MosaicProcessor:
                 and py + 0.03 * ph <= centre_y <= py + 0.36 * ph
             ):
                 return True
+            # A person entering or leaving through the frame edge may have a
+            # detector crop that starts at the shoulders while the face sits
+            # above that crop.  Keep the edge rescue tied to a moderate body
+            # score and a narrow horizontal relationship to the body box so
+            # a screen-shaped candidate cannot borrow arbitrary context.
+            if edge_candidate and person_score >= 0.50:
+                if (
+                    px - 0.12 * pw <= centre_x <= px + 1.40 * pw
+                    and py - 1.05 * ph <= centre_y <= py + 0.36 * ph
+                    and face_area <= 0.08 * max(1, pw * ph)
+                ):
+                    return True
             # The body crop can be vertically loose for a person clipped by
             # the frame edge or standing in front of a large poster.  In that
             # case the model's nose/eye keypoint is more reliable than the
@@ -904,9 +957,10 @@ class MosaicProcessor:
                 # is already running. Established tracks are unaffected.
                 self._pending_low_faces = [
                     item for item in self._pending_low_faces
-                    if int(item.get("last_frame", -2)) >= self._frame_index - (5 if item.get("edge") else 1)
+                    if int(item.get("last_frame", -2)) >= self._frame_index - (5 if item.get("edge") or item.get("low") else 1)
                 ]
                 carried_edge_pending = [item for item in self._pending_low_faces if item.get("edge")]
+                carried_low_pending = [item for item in self._pending_low_faces if item.get("low")]
                 next_pending: list[dict[str, object]] = []
                 edge_pending_candidates: list[dict[str, object]] = []
                 eye_pairs = self._detect_eyes(frame, boxes) if boxes else {}
@@ -927,6 +981,10 @@ class MosaicProcessor:
                         self._low_face_has_person_context(frame, box, score)
                         if score < 0.90
                         else False
+                    )
+                    strong_scrfd_face = (
+                        float(score) >= 0.60
+                        and self._landmarks_are_plausible(box, points)
                     )
                     edge_like_candidate = (
                         box[0] <= 0.08 * width
@@ -999,7 +1057,7 @@ class MosaicProcessor:
                             body_context
                             and (score >= 0.40 or (touches_edge and score >= 0.28))
                             and not screen_content
-                        ):
+                        ) and not (strong_scrfd_face and not screen_content):
                             continue
                     has_eye_pair = len(eye_pairs.get(box_index, ())) >= 2
                     # SCRFD's low-confidence tail is particularly prone to
@@ -1061,6 +1119,7 @@ class MosaicProcessor:
                         score < 0.65
                         and not strong_confirmed
                         and not body_context
+                        and not strong_scrfd_face
                         and area > 900
                         and not tiny_face_exception
                         and not track_continuation
@@ -1094,6 +1153,7 @@ class MosaicProcessor:
                         # pig/equipment tail because it is tied to this IoU
                         # matched candidate.
                         and not (strong_confirmed or moderate_confirmed)
+                        and not strong_scrfd_face
                         and not edge_profile_rescue
                         and not track_continuation
                         and not profile_face_exception
@@ -1132,7 +1192,7 @@ class MosaicProcessor:
                         if self._frame_index > 0 and hits < 2 and not profile_face_exception:
                             continue
                     verified.append((box, points, score))
-                combined_pending = next_pending + carried_edge_pending + edge_pending_candidates
+                combined_pending = next_pending + carried_edge_pending + carried_low_pending + edge_pending_candidates
                 deduped_pending: list[dict[str, object]] = []
                 for item in combined_pending:
                     previous_box = item.get("box")
@@ -1184,6 +1244,7 @@ class MosaicProcessor:
                         # adding all of them as separate privacy regions.
                         best_track_candidates: dict[int, tuple[float, float, tuple[int, int, int, int], np.ndarray | None]] = {}
                         new_candidates: list[tuple[tuple[int, int, int, int], np.ndarray | None, float]] = []
+                        local_probe_budget = 8
                         for box, points, score in zip(low_boxes, low_landmarks, low_scores):
                             if not self._landmarks_are_plausible(box, points):
                                 continue
@@ -1193,11 +1254,73 @@ class MosaicProcessor:
                                 continue
                             track_match = any(_boxes_match(existing, box, 0.05) for existing in track_reference)
                             evidence = self._eye_landmark_evidence(frame, box, points)
+                            low_screen_content = self._candidate_in_screen_content(frame, box)
+                            local_crop_rescue = False
+                            if (
+                                local_probe_budget > 0
+                                and 0.10 <= float(score) <= 0.18
+                                and 900 <= box[2] * box[3] <= 8000
+                                and box[1] < 0.50 * height
+                                and box[2] / max(1.0, float(box[3])) >= 0.90
+                                and not low_screen_content
+                            ):
+                                local_probe_budget -= 1
+                                crop_score = self._crop_yunet_confirmation(frame, box)
+                                local_crop_rescue = 0.25 <= crop_score <= 0.35
+                            low_temporal_rescue = False
+                            low_temporal_candidate = (
+                                float(score) >= 0.10
+                                and 900 <= box[2] * box[3] <= 8000
+                                and 0.50 <= box[2] / max(1.0, float(box[3])) <= 1.80
+                                and box[1] < 0.80 * height
+                                and not low_screen_content
+                            )
+                            if low_temporal_candidate:
+                                for item in self._pending_low_faces:
+                                    previous_box = item.get("box")
+                                    if (
+                                        item.get("low")
+                                        and previous_box is not None
+                                        and int(item.get("last_frame", -1)) < self._frame_index
+                                        and _boxes_match(previous_box, box, 0.10)
+                                    ):
+                                        hits = int(item.get("hits", 1)) + 1
+                                        item["hits"] = hits
+                                        item["last_frame"] = self._frame_index
+                                        if hits >= 2 and not item.get("crop_checked"):
+                                            item["crop_checked"] = True
+                                            crop_score = self._crop_yunet_confirmation(frame, box)
+                                            item["crop_confirmed"] = 0.25 <= crop_score <= 0.35
+                                        low_temporal_rescue = bool(item.get("crop_confirmed"))
+                                        break
+                                if not low_temporal_rescue and not any(
+                                    item.get("low") and item.get("box") is not None and _boxes_match(item["box"], box, 0.10)
+                                    for item in self._pending_low_faces
+                                ):
+                                    self._pending_low_faces.append(
+                                        {"box": box, "hits": 1, "last_frame": self._frame_index, "low": True}
+                                    )
                             edge_profile_rescue = (
                                 box[0] + box[2] >= 0.98 * width
                                 and score >= 0.08
                                 and self._landmarks_are_plausible(box, points)
                                 and 1.25 <= box[3] / max(1.0, float(box[2])) <= 3.0
+                            )
+                            edge_cluster_rescue = False
+                            if edge_profile_rescue and box[2] <= 40 and box[2] * box[3] <= 2200:
+                                edge_cluster_rescue = sum(
+                                    1
+                                    for other_box, other_score in zip(low_boxes, low_scores)
+                                    if other_box is not box
+                                    and float(other_score) >= 0.08
+                                    and other_box[0] + other_box[2] >= 0.98 * width
+                                    and _iou(box, other_box) >= 0.10
+                                ) >= 1
+                            edge_single_rescue = (
+                                edge_profile_rescue
+                                and float(score) >= 0.10
+                                and box[2] <= 30
+                                and not low_screen_content
                             )
                             edge_pending_hits = 0
                             if edge_profile_rescue:
@@ -1212,6 +1335,10 @@ class MosaicProcessor:
                                 edge_profile_rescue = edge_pending_hits >= 2
                             new_candidate = (
                                 (ultra_recall and score >= 0.22 and evidence)
+                                or local_crop_rescue
+                                or low_temporal_rescue
+                                or edge_cluster_rescue
+                                or edge_single_rescue
                                 or edge_profile_rescue
                             )
                             if track_match:
@@ -1997,7 +2124,7 @@ class MosaicProcessor:
             return output
         for face in self._face_boxes:
             if not self._is_excluded(face, output.shape, config.excluded_points):
-                mask_box = _expand_box(face, output.shape[1], output.shape[0], margin=0.20)
+                mask_box = _expand_box(face, output.shape[1], output.shape[0], margin=0.35)
                 if mask_box is not None:
                     self._pixelate(output, mask_box, config.block_size)
             if config.draw_boxes:
@@ -2091,7 +2218,7 @@ class MosaicProcessor:
         for index, face in enumerate(self._face_boxes):
             if self._is_excluded(face, frame_shape, config.excluded_points):
                 continue
-            mask_box = _expand_box(face, width, height, margin=0.20)
+            mask_box = _expand_box(face, width, height, margin=0.35)
             if mask_box is not None:
                 track_id = self._face_track_ids[index] if index < len(self._face_track_ids) else index
                 regions.append({"id": f"face-{track_id}", "track_id": int(track_id), "kind": "pixelate", "target": "face", "box": list(mask_box)})

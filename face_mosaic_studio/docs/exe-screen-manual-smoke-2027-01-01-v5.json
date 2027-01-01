@@ -1,0 +1,225 @@
+{
+  "schema": "face-mosaic-windows-exe-smoke-v5",
+  "tested_at": "2027-01-01",
+  "executable": {
+    "path": "face_mosaic_studio/dist/FaceMosaicStudio.exe",
+    "size_bytes": 77917465,
+    "sha256": "5b075362110e4d82e17940edf1ae56dc18580ddac7d0733c33ec075958db49f8"
+  },
+  "zip": {
+    "path": "face_mosaic_studio/dist/FaceMosaicStudio-windows-x64.zip",
+    "size_bytes": 77479350,
+    "sha256": "c4f481739ba0b9ba744a368b8163ff64c7b6c0b8f773cfce0460820a10272a54"
+  },
+  "cases": [
+    {
+      "video": "cleaning",
+      "mode": "face",
+      "exit": 0,
+      "exists": true,
+      "size": 2595523,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\cleaning.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-cleaning-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 16.898\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017007,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "174"
+          }
+        ]
+      }
+    },
+    {
+      "video": "double-arm",
+      "mode": "face",
+      "exit": 0,
+      "exists": true,
+      "size": 1793270,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\double-arm.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-double-arm-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 13.143\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017029,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "173"
+          }
+        ]
+      }
+    },
+    {
+      "video": "lap-display",
+      "mode": "face",
+      "exit": 0,
+      "exists": true,
+      "size": 1179823,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-display.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-lap-display-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 44.374\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 5.013991,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "218"
+          }
+        ]
+      }
+    },
+    {
+      "video": "lap-post",
+      "mode": "face",
+      "exit": 0,
+      "exists": true,
+      "size": 2873263,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-post.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-lap-post-face.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 47.502\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017007,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "174"
+          }
+        ]
+      }
+    },
+    {
+      "video": "cleaning",
+      "mode": "person",
+      "exit": 0,
+      "exists": true,
+      "size": 2660455,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\cleaning.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-cleaning-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 16.615\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017007,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "174"
+          }
+        ]
+      }
+    },
+    {
+      "video": "double-arm",
+      "mode": "person",
+      "exit": 0,
+      "exists": true,
+      "size": 1786158,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\double-arm.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-double-arm-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 12.493\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017029,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "173"
+          }
+        ]
+      }
+    },
+    {
+      "video": "lap-display",
+      "mode": "person",
+      "exit": 0,
+      "exists": true,
+      "size": 1230782,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-display.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-lap-display-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 49.896\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 5.013991,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "218"
+          }
+        ]
+      }
+    },
+    {
+      "video": "lap-post",
+      "mode": "person",
+      "exit": 0,
+      "exists": true,
+      "size": 3013654,
+      "stdout": "{\n  \"mode\": \"person\",\n  \"detection_interval\": 15,\n  \"input\": \"D:\\\\Temp\\\\face_sources_ascii\\\\lap-post.mp4\",\n  \"output\": \"D:\\\\Temp\\\\exe-v5-lap-post-person.mp4\",\n  \"worker_finished\": true,\n  \"terminal\": {\n    \"written\": 120,\n    \"total\": 120,\n    \"done\": true,\n    \"error\": \"\"\n  },\n  \"exists\": true,\n  \"elapsed_seconds\": 54.014\n}\n",
+      "stderr": "",
+      "ffprobe": {
+        "duration_seconds": 4.017007,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "mpeg4",
+            "frames": "120"
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "frames": "174"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "cases": 8,
+    "passed": 8,
+    "modes": [
+      "face",
+      "person"
+    ],
+    "videos": [
+      "cleaning",
+      "double-arm",
+      "lap-display",
+      "lap-post"
+    ],
+    "frames_per_case": 120,
+    "audio_verified": true,
+    "video_frames_verified": true
+  }
+}
