@@ -220,6 +220,34 @@
     ],
     "frames_per_case": 120,
     "audio_verified": true,
-    "video_frames_verified": true
-  }
+    "video_frames_verified": true,
+    "preview_cases": 4,
+    "preview_passed": 4
+  },
+  "preview_cases": [
+    {
+      "video": "cleaning",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 1,\n  \"requested_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"received_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"drag_followed\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "video": "double-arm",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 1,\n  \"requested_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"received_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"drag_followed\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "video": "lap-display",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 1,\n  \"requested_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"received_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"drag_followed\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "video": "lap-post",
+      "exit": 0,
+      "stdout": "{\n  \"mode\": \"face\",\n  \"detection_interval\": 1,\n  \"requested_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"received_frames\": [\n    0,\n    30,\n    60,\n    90\n  ],\n  \"drag_followed\": true\n}\n",
+      "stderr": ""
+    }
+  ]
 }
