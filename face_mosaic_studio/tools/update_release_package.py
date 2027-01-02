@@ -58,7 +58,7 @@ def main() -> None:
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
     (releases / "FaceMosaicStudio-windows-x64.sha256").write_text(
-        metadata["executable_sha256"] + "\n", encoding="ascii"
+        metadata["sha256"] + "\n", encoding="ascii"
     )
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
 
