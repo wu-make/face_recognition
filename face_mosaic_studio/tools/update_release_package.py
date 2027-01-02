@@ -33,7 +33,9 @@ def main() -> None:
         part.unlink()
     zip_path = releases / zip_name
     with zip_path.open("rb") as source:
-        index = 0
+        # Existing release validation and download instructions use
+        # one-based part names, .001 through .N.
+        index = 1
         while True:
             payload = source.read(PART_SIZE)
             if not payload:
@@ -45,7 +47,7 @@ def main() -> None:
         "file": zip_name,
         "sha256": sha256(zip_path),
         "size_bytes": zip_path.stat().st_size,
-        "parts": index,
+        "parts": index - 1,
         "part_size_bytes": PART_SIZE,
         "release_tag": RELEASE_TAG,
         "executable_file": exe_name,
