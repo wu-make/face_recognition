@@ -1,11 +1,11 @@
 {
   "file": "FaceMosaicStudio-windows-x64.zip",
-  "sha256": "f99bcc504ead14d2d719df450afa5cf59d23a02dd21cb56e7ed05e6297b1a25d",
-  "size_bytes": 77523450,
+  "sha256": "cf8aef8140339fa9863cbfdd5ccee81057bddc37efabda6acc75b43be1d4e114",
+  "size_bytes": 77523759,
   "parts": 78,
   "part_size_bytes": 1000000,
   "release_tag": "v2027.01.02-preview-pause-race",
   "executable_file": "FaceMosaicStudio-windows-x64.exe",
-  "executable_size_bytes": 77917884,
-  "executable_sha256": "ceab70d8bb6dc4f07b442fb67eeab2c64b7672302a78f9543450e0ef1d0eaa06"
+  "executable_size_bytes": 77917949,
+  "executable_sha256": "3a43183bca720847700dbfcb72b7958db2b8ab6996d3194b173904a63ed91198"
 }

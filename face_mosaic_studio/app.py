@@ -1542,20 +1542,27 @@ def _run_headless_command() -> int | None:
         try:
             requested = [max(0, int(value.strip())) for value in args.seek_frames.split(",") if value.strip()]
             worker.start()
-            for frame_index in requested:
-                worker.request_seek(frame_index)
             received: list[int] = []
             # CPU-only SCRFD/YuNet inference can take several seconds on a
             # cold frame.  A short fixed timeout made the release smoke check
             # report a false seek failure on machines without a GPU.
             deadline = time.monotonic() + max(30.0, 10.0 * len(requested))
-            while time.monotonic() < deadline and len(received) < len(requested):
-                try:
-                    packet = packets.get(timeout=0.25)
-                except queue.Empty:
-                    continue
-                if packet.index >= 0:
-                    received.append(int(packet.index))
+            # ``request_seek`` intentionally coalesces rapid slider updates in
+            # the desktop UI.  The headless smoke command is different: it is
+            # asking for a deterministic sequence, so wait for each packet
+            # before submitting the next target.
+            for frame_index in requested:
+                if time.monotonic() >= deadline:
+                    break
+                worker.request_seek(frame_index)
+                while time.monotonic() < deadline:
+                    try:
+                        packet = packets.get(timeout=0.25)
+                    except queue.Empty:
+                        continue
+                    if packet.index == frame_index:
+                        received.append(int(packet.index))
+                        break
             result.update({"requested_frames": requested, "received_frames": received, "drag_followed": received == requested})
         finally:
             stop_event.set()
