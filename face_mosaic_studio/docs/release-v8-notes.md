@@ -12,6 +12,8 @@
 - `FaceMosaicStudio-windows-x64.exe`
 - `FaceMosaicStudio-windows-x64.zip`
 - ZIP SHA-256: `f99bcc504ead14d2d719df450afa5cf59d23a02dd21cb56e7ed05e6297b1a25d`
+- ZIP size: `77,523,450` bytes
+- ZIP parts: `78`
 - EXE SHA-256: `ceab70d8bb6dc4f07b442fb67eeab2c64b7672302a78f9543450e0ef1d0eaa06`
 
 ## 验收
