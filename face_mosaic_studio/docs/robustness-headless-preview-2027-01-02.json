@@ -1,0 +1,15 @@
+{
+  "mode": "face",
+  "detection_interval": 1,
+  "requested_frames": [
+    0,
+    30,
+    60
+  ],
+  "received_frames": [
+    0,
+    30,
+    60
+  ],
+  "drag_followed": true
+}

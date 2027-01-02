@@ -1,0 +1,64 @@
+{
+  "date_utc": "2027-01-02 12:57:57 UTC",
+  "commit_scope": "ordered drag preview sessions, pause invalidation, source-FPS pacing",
+  "unit_tests": {
+    "command": "python -m unittest discover -s face_mosaic_studio/tests -v",
+    "passed": 57,
+    "failed": 0
+  },
+  "headless_preview": {
+    "executable": "dist/FaceMosaicStudio.exe",
+    "source": "D:/护士+内窥镜系统论文和ppt/双臂活体视频.mp4",
+    "mode": "face",
+    "requested_frames": [0, 30],
+    "received_frames": [0, 30],
+    "drag_followed": true,
+    "report": "docs/exe-v7-headless-preview-2027-01-02.json"
+  },
+  "headless_exports": [
+    {
+      "format": "mp4",
+      "frames": 5,
+      "fps": 30,
+      "decoded_frames": 5,
+      "full_black_frames": 0,
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "output": "docs/exe-v7-export-5.mp4"
+    },
+    {
+      "format": "avi",
+      "frames": 5,
+      "fps": 30,
+      "decoded_frames": 5,
+      "full_black_frames": 0,
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "output": "docs/exe-v7-export-5.avi"
+    },
+    {
+      "format": "mkv",
+      "frames": 5,
+      "fps": 30,
+      "decoded_frames": 5,
+      "full_black_frames": 0,
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "output": "docs/exe-v7-export-5.mkv"
+    }
+  ],
+  "package": {
+    "exe": "dist/FaceMosaicStudio.exe",
+    "zip": "dist/FaceMosaicStudio-windows-x64.zip",
+    "built_with": "PyInstaller 6.22.3",
+    "ffmpeg_bundled": true,
+    "tracked_release_tag": "v2027.01.02-preview-drag-clock",
+    "zip_sha256": "a86f00393b5674368ae22f71749e76cb08d70293cd54358ddbd095023189cddb",
+    "exe_sha256": "be709e3b63de8ef505fcbb88db12d0c0e76451b444dfe3affaa49ba394d928a8"
+  },
+  "limitations": [
+    "This is a regression report, not a claim that every arbitrary video has perfect detection.",
+    "The 5-frame export samples validate container, audio stream and decode. Full-length export remains workload-dependent on CPU-only machines.",
+    "At 2x or 3x, a CPU that cannot process the source clock may skip late source frames to preserve the requested wall-clock speed."
+  ]
+}

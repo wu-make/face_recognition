@@ -13,7 +13,7 @@
 - 整个人马赛克，优先使用行人检测，检测不到完整人体时根据人脸位置生成保守的身体区域。
 - 预览画面单击某个人脸即可跳过，再单击一次恢复。这个选择会跟随到导出视频。
 - 视频读取、检测、预览、导出分线程执行，窗口不会因为视频较长而失去响应。
-- 播放位置滑块就是预览进度条。点击或拖动都会立即跳到对应时间，鼠标移动事件会持续送入轻量预览队列，新的请求带有代次标记，旧处理包会被丢弃，不会在松开后继续播放积压画面。拖动期间使用轻量轨迹渲染，完整检测在后台刷新，不会因为 DNN 检测固定间隔而卡住播放。
+- 播放位置滑块就是预览进度条。点击或拖动都会立即跳到对应时间，整次拖动会使用一个有序的轻量预览会话，画面会持续跟随中间位置，不会只在松开后显示最后一帧。松开时再做一次准确检测，空格暂停会使正在返回的旧帧失效。拖动期间使用轻量轨迹渲染，完整检测在后台刷新，不会因为 DNN 检测固定间隔而卡住播放。
 - 播放速度支持 0.25x 到 3x，并按源视频帧率计算目标速度，例如 30 fps 视频选择 2x 时显示目标 60 fps。1x 会按源帧顺序连续显示，检测间隔之间使用光流补帧。CPU 检测较慢时，2x 以上会按源时钟跳过无法及时处理的帧，不会把检测耗时误算成慢速播放。导出对话框支持 MP4、AVI 和 MKV。
 - 默认使用 SCRFD 2.5G，并用 YuNet 做补检和大框二次确认，过滤汽车外观、背景纹理等明显误检。
 
@@ -123,6 +123,8 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 最新 EXE 四段视频 UI 实测见 [docs/windows-ui-four-video-validation-2026-12-29.md](docs/windows-ui-four-video-validation-2026-12-29.md)。
 
 2026-12-30 针对双臂活体视频的口罩、反光和器械遮挡补丁见 [docs/dual-arm-eye-regression-2026-12-30.md](docs/dual-arm-eye-regression-2026-12-30.md)。SCRFD 低分框只有在 YuNet 强确认或已经建立的人脸轨迹上才会进入遮挡，轨迹短暂失去检测时由光流继续跟随。截图对应的第 528 帧现在能覆盖中间手术人员和右侧人员，猪体与机械臂没有生成隐私区域。新的 Windows 包校验值记录在 `releases/FaceMosaicStudio-windows-x64-latest.json`。
+
+2027-01-02 的预览修正版把拖动会话、暂停失效代次和源帧时钟一起回归，报告见 [docs/preview-drag-clock-regression-2027-01-02.md](docs/preview-drag-clock-regression-2027-01-02.md)。CPU-only 机器建议先用默认检测间隔预览，导出时可将检测间隔设为 2 到 5，让光流在检测帧之间保持人脸框。检测间隔只影响预览和导出速度，不会改变可编辑草稿里的逐帧轨迹格式。
 双臂视频 1185 帧连续处理结果见 [docs/dual-arm-eye-sequential-2026-12-30.json](docs/dual-arm-eye-sequential-2026-12-30.json)。
 
 更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。

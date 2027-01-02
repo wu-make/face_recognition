@@ -9,11 +9,12 @@ try:
     from face_mosaic_studio.app import (
         PreviewPacket,
         PreviewWorker,
+        playback_frame_due_seconds,
         playback_frame_index,
         preview_needs_detector,
     )
 except ModuleNotFoundError:
-    from app import PreviewPacket, PreviewWorker, playback_frame_index, preview_needs_detector
+    from app import PreviewPacket, PreviewWorker, playback_frame_due_seconds, playback_frame_index, preview_needs_detector
 
 
 class PreviewQueueTests(unittest.TestCase):
@@ -58,8 +59,49 @@ class PreviewQueueTests(unittest.TestCase):
         self.assertEqual(generation, 1)
         self.assertEqual(worker._take_seek(), (120, 1, True, True))
 
+    def test_one_drag_reuses_generation_and_keeps_intermediate_positions(self):
+        worker = object.__new__(PreviewWorker)
+        worker.output_queue = queue.Queue(maxsize=8)
+        worker.seek_lock = threading.Lock()
+        worker.seek_targets = deque()
+        worker.max_seek_backlog = 16
+        worker.seek_generation = 0
+        worker.drag_generation = None
+
+        drag_generation = worker.begin_drag_preview()
+        self.assertEqual(drag_generation, 1)
+        self.assertEqual(worker.request_seek(10, fast_preview=True), drag_generation)
+        self.assertEqual(worker.request_seek(20, fast_preview=True), drag_generation)
+        self.assertEqual(worker.request_seek(30, fast_preview=True), drag_generation)
+        self.assertEqual(
+            [worker._take_seek(), worker._take_seek(), worker._take_seek()],
+            [(10, 1, False, True), (20, 1, False, True), (30, 1, False, True)],
+        )
+
+    def test_release_starts_new_authoritative_generation(self):
+        worker = object.__new__(PreviewWorker)
+        worker.output_queue = queue.Queue(maxsize=8)
+        worker.seek_lock = threading.Lock()
+        worker.seek_targets = deque()
+        worker.max_seek_backlog = 16
+        worker.seek_generation = 0
+        worker.drag_generation = None
+
+        worker.begin_drag_preview()
+        worker.request_seek(10, fast_preview=True)
+        release_generation = worker.request_seek(90, replace_pending=True, fast_preview=False)
+
+        self.assertEqual(release_generation, 2)
+        self.assertIsNone(worker.drag_generation)
+        self.assertEqual(worker._take_seek(), (90, 2, True, False))
+
 
 class PlaybackClockTests(unittest.TestCase):
+    def test_next_frame_due_uses_source_fps_times_speed(self):
+        self.assertAlmostEqual(playback_frame_due_seconds(0, 1, 30.0, 1.0), 1 / 30)
+        self.assertAlmostEqual(playback_frame_due_seconds(0, 1, 30.0, 2.0), 1 / 60)
+        self.assertAlmostEqual(playback_frame_due_seconds(120, 120, 30.0, 3.0), 0.0)
+
     def test_wall_clock_uses_source_fps_and_speed(self):
         self.assertEqual(playback_frame_index(0, 1.0, 30.0, 1.0), 30)
         self.assertEqual(playback_frame_index(0, 1.0, 30.0, 2.0), 60)
