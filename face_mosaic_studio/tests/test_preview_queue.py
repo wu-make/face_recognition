@@ -22,12 +22,26 @@ class PreviewQueueTests(unittest.TestCase):
         worker = object.__new__(PreviewWorker)
         worker.output_queue = queue.Queue(maxsize=4)
         worker.stop_event = threading.Event()
+        worker.seek_lock = threading.Lock()
+        worker.seek_generation = 0
         frame = np.zeros((2, 2, 3), dtype=np.uint8)
 
         for index in range(4):
             worker._put_latest(PreviewPacket(frame, index, is_seek=True))
 
         self.assertEqual([worker.output_queue.get_nowait().index for _ in range(4)], [0, 1, 2, 3])
+
+    def test_cancelled_inflight_seek_packet_cannot_repaint(self):
+        worker = object.__new__(PreviewWorker)
+        worker.output_queue = queue.Queue(maxsize=4)
+        worker.stop_event = threading.Event()
+        worker.seek_lock = threading.Lock()
+        worker.seek_generation = 2
+        frame = np.zeros((2, 2, 3), dtype=np.uint8)
+
+        worker._put_latest(PreviewPacket(frame, 10, is_seek=True, generation=1))
+
+        self.assertTrue(worker.output_queue.empty())
 
     def test_replacement_seek_clears_stale_packets_and_has_generation(self):
         worker = object.__new__(PreviewWorker)

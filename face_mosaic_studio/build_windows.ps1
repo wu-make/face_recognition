@@ -7,6 +7,9 @@ if (-not (Get-Command pyinstaller -ErrorAction SilentlyContinue)) {
 
 Remove-Item -LiteralPath "build", "dist" -Recurse -Force -ErrorAction SilentlyContinue
 python -m PyInstaller --noconfirm --clean FaceMosaicStudio.spec
+if ($LASTEXITCODE -ne 0) {
+    throw "PyInstaller failed with exit code $LASTEXITCODE"
+}
 
 $bundle = Join-Path $PSScriptRoot "dist"
 $executable = Join-Path $bundle "FaceMosaicStudio.exe"

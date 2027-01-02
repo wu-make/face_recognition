@@ -1,0 +1,15 @@
+{
+  "mode": "face",
+  "detection_interval": 1,
+  "input": "D:\\护士+内窥镜系统论文和ppt\\腔镜投稿新视频.mp4",
+  "output": "D:\\program_wu\\py_projects\\postgraduate\\.tmp\\face_recognition_repo\\face_mosaic_studio\\docs\\foreground-v8-exports\\lap_post-mp4.mp4",
+  "worker_finished": true,
+  "terminal": {
+    "written": 30,
+    "total": 30,
+    "done": true,
+    "error": ""
+  },
+  "exists": true,
+  "elapsed_seconds": 10.194
+}

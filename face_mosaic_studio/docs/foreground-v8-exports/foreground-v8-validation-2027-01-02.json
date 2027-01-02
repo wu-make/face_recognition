@@ -1,0 +1,105 @@
+{
+  "ui_foreground": {
+    "video": "双臂活体视频.mp4",
+    "timeline_drag_forward": true,
+    "timeline_drag_reverse": true,
+    "intermediate_frame_labels": [
+      "475/1185",
+      "309/1185"
+    ],
+    "speed_targets_fps": {
+      "1x": 30.0,
+      "2x": 60.0,
+      "3x": 90.0
+    },
+    "space_pause_stable": true,
+    "pause_race_fixed": true
+  },
+  "exports": [
+    {
+      "file": "cleaning-mp4.mp4",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 60,
+      "ffprobe_frames": 60,
+      "video_duration": 2.0,
+      "audio_duration": 2.02,
+      "av_delta": 0.02,
+      "black_frames": 0,
+      "size_bytes": 1344821,
+      "pass": true
+    },
+    {
+      "file": "dual_arm-mp4.mp4",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 60,
+      "ffprobe_frames": 60,
+      "video_duration": 2.0,
+      "audio_duration": 2.020113,
+      "av_delta": 0.020113,
+      "black_frames": 0,
+      "size_bytes": 917672,
+      "pass": true
+    },
+    {
+      "file": "lap_display-mp4.mp4",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 60,
+      "ffprobe_frames": 60,
+      "video_duration": 2.5,
+      "audio_duration": 2.507007,
+      "av_delta": 0.007007,
+      "black_frames": 0,
+      "size_bytes": 660470,
+      "pass": true
+    },
+    {
+      "file": "lap_post-mp4.mp4",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 30,
+      "ffprobe_frames": 30,
+      "video_duration": 1.0,
+      "audio_duration": 1.020998,
+      "av_delta": 0.020998,
+      "black_frames": 0,
+      "size_bytes": 779861,
+      "pass": true
+    },
+    {
+      "file": "dual_arm-avi.avi",
+      "container": "avi",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 60,
+      "ffprobe_frames": 60,
+      "video_duration": 2.0,
+      "audio_duration": 2.020136,
+      "av_delta": 0.020136,
+      "black_frames": 0,
+      "size_bytes": 949414,
+      "pass": true
+    },
+    {
+      "file": "dual_arm-mkv.mkv",
+      "container": "matroska,webm",
+      "video_codec": "mpeg4",
+      "audio_codec": "aac",
+      "frames": 60,
+      "ffprobe_frames": 60,
+      "video_duration": 2.0,
+      "audio_duration": 2.02,
+      "av_delta": 0.02,
+      "black_frames": 0,
+      "size_bytes": 916450,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

@@ -23,7 +23,7 @@ Windows 用户也可以直接双击 `face_mosaic_studio/run.bat`。
 
 如果希望完全不安装 Python，可以在 `face_mosaic_studio` 目录运行 `build_windows.bat`，得到 `dist/FaceMosaicStudio-windows-x64.zip`。解压后直接双击 `FaceMosaicStudio.exe`。
 
-也可以下载最新的 [Windows 修正版发布包](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-ui-four-video)，校验值见发布说明。仓库内仍保留历史压缩包。
+也可以下载最新的 [Windows 修正版发布包](https://github.com/wu-make/face_recognition/releases/tag/v2027.01.02-preview-pause-race)，校验值见发布说明。仓库内仍保留历史压缩包。
 
 2026-12-29 重新构建的 EXE、CPU 无窗口预览、导出和可编辑草稿检查见 [Windows release validation](face_mosaic_studio/docs/windows-release-validation-2026-12-29.md)。
 发布包内含 `ffmpeg.exe`，直接导出 MP4、AVI 和 MKV 时会保留源视频音频。 最新包也提供了 16 个分片和校验合并脚本，详见 `face_mosaic_studio/releases/FaceMosaicStudio-windows-x64-latest.json` 和 `face_mosaic_studio/reassemble_latest_package.ps1`。
@@ -71,5 +71,7 @@ MP4、AVI 和 MKV 的保存地址、编码和重新打开结果见 [导出验证
 
 
 最新 EXE 四段视频的时间线、倍速和草稿按钮实测见 [windows-ui-four-video-validation-2026-12-29.md](face_mosaic_studio/docs/windows-ui-four-video-validation-2026-12-29.md)。
+
+最新 v8 EXE 的双臂活体前台拖动、1x/2x/3x、空格暂停以及 MP4/AVI/MKV 实际导出见 [foreground-v8-validation-2027-01-02.md](face_mosaic_studio/docs/foreground-v8-exports/foreground-v8-validation-2027-01-02.md)。本轮同时修复了暂停后旧 seek 包覆盖画面，以及侧脸候选身体上下文未初始化导致导出中止的问题。
 
 

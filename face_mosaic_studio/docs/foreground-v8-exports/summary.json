@@ -1,0 +1,62 @@
+[
+  {
+    "name": "dual_arm",
+    "format": "mp4",
+    "exit": 0,
+    "done": true,
+    "frames": 60,
+    "elapsed": 88.352,
+    "size": 917672,
+    "pass": true
+  },
+  {
+    "name": "dual_arm",
+    "format": "avi",
+    "exit": 0,
+    "done": true,
+    "frames": 60,
+    "elapsed": 86.24,
+    "size": 949414,
+    "pass": true
+  },
+  {
+    "name": "dual_arm",
+    "format": "mkv",
+    "exit": 0,
+    "done": true,
+    "frames": 60,
+    "elapsed": 84.871,
+    "size": 916450,
+    "pass": true
+  },
+  {
+    "name": "lap_display",
+    "format": "mp4",
+    "exit": 0,
+    "done": true,
+    "frames": 60,
+    "elapsed": 17.715,
+    "size": 660470,
+    "pass": true
+  },
+  {
+    "name": "lap_post",
+    "format": "mp4",
+    "exit": 0,
+    "done": true,
+    "frames": 30,
+    "elapsed": 10.194,
+    "size": 779861,
+    "pass": true
+  },
+  {
+    "name": "cleaning",
+    "format": "mp4",
+    "exit": 0,
+    "done": true,
+    "frames": 60,
+    "elapsed": 77.235,
+    "size": 1344821,
+    "pass": true
+  }
+]

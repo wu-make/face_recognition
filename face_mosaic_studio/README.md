@@ -43,7 +43,7 @@ python app.py
 
 ## Windows 打包版
 
-在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2026.12.29-ui-four-video) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
+在项目目录运行 `build_windows.bat`，会生成 `dist/FaceMosaicStudio.exe` 和 `dist/FaceMosaicStudio-windows-x64.zip`。最新的时间线修正版压缩包作为 [GitHub release asset](https://github.com/wu-make/face_recognition/releases/tag/v2027.01.02-preview-pause-race) 提供，校验值写在发布说明中。仓库内的 ZIP 保留历史版本。
 
 2026-12-29 版本已重新构建。完整的 EXE、预览、导出、可编辑草稿和剪映原生核验记录见 [Windows release validation](docs/windows-release-validation-2026-12-29.md)。最新 EXE、ZIP 下载、连续预览和 MP4 端到端验收见 [exe-final-acceptance-2026-12-29.md](docs/exe-final-acceptance-2026-12-29.md)。
 Windows 压缩包内含 `ffmpeg.exe`，直接导出 MP4、AVI 或 MKV 时会复用源视频音频。AVI 会固定视频帧率，避免部分播放器出现帧数异常。
@@ -125,6 +125,7 @@ FaceMosaicStudio.exe --headless-draft input.mp4 editable.zip --frames 30
 2026-12-30 针对双臂活体视频的口罩、反光和器械遮挡补丁见 [docs/dual-arm-eye-regression-2026-12-30.md](docs/dual-arm-eye-regression-2026-12-30.md)。SCRFD 低分框只有在 YuNet 强确认或已经建立的人脸轨迹上才会进入遮挡，轨迹短暂失去检测时由光流继续跟随。截图对应的第 528 帧现在能覆盖中间手术人员和右侧人员，猪体与机械臂没有生成隐私区域。新的 Windows 包校验值记录在 `releases/FaceMosaicStudio-windows-x64-latest.json`。
 
 2027-01-02 的预览修正版把拖动会话、暂停失效代次和源帧时钟一起回归，报告见 [docs/preview-drag-clock-regression-2027-01-02.md](docs/preview-drag-clock-regression-2027-01-02.md)。CPU-only 机器建议先用默认检测间隔预览，导出时可将检测间隔设为 2 到 5，让光流在检测帧之间保持人脸框。检测间隔只影响预览和导出速度，不会改变可编辑草稿里的逐帧轨迹格式。
+v8 EXE 的双臂活体前台时间线、倍速、空格暂停和 MP4/AVI/MKV 导出验收见 [docs/foreground-v8-validation-2027-01-02.md](docs/foreground-v8-exports/foreground-v8-validation-2027-01-02.md)。
 双臂视频 1185 帧连续处理结果见 [docs/dual-arm-eye-sequential-2026-12-30.json](docs/dual-arm-eye-sequential-2026-12-30.json)。
 
 更多动物、遮挡和极小人脸真实视频回归见 [more-video-animal-occlusion-audit-2026-12-29.md](docs/more-video-animal-occlusion-audit-2026-12-29.md)。本轮增加了人体框上半部和面积约束，并在固定光流点失败时使用 Shi-Tomasi 特征点补偿。

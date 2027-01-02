@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 PART_SIZE = 1_000_000
-RELEASE_TAG = "v2027.01.02-preview-drag-clock"
+RELEASE_TAG = "v2027.01.02-preview-pause-race"
 
 
 def sha256(path: Path) -> str:

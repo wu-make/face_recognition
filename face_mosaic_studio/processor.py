@@ -1052,6 +1052,11 @@ class MosaicProcessor:
                         or box[0] + box[2] >= width - edge_margin_x
                         or box[1] + box[3] >= height - edge_margin_y
                     )
+                    # Initialize before the profile rescue gate. The full
+                    # body-context verifier runs immediately below, but a
+                    # profile candidate can reach this gate first on a new
+                    # frame.
+                    body_context = False
                     # The profile cascade can fire on a person printed on a
                     # poster. Keep its rescue for real edge/compact faces or
                     # a body-supported candidate, and require a stronger

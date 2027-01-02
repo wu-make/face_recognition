@@ -244,6 +244,10 @@ class PreviewWorker(threading.Thread):
         with self.seek_lock:
             return bool(self.seek_targets)
 
+    def _seek_generation_is_current(self, generation: int) -> bool:
+        with self.seek_lock:
+            return int(generation) == int(self.seek_generation)
+
     def cancel_seeks(self) -> int:
         """Stop pending scrub work and invalidate frames already in flight."""
         with self.seek_lock:
@@ -298,6 +302,13 @@ class PreviewWorker(threading.Thread):
             self.detector_executor.shutdown(wait=False)
 
     def _put_latest(self, packet: PreviewPacket) -> None:
+        if packet.is_seek and packet.generation:
+            # A pause or authoritative release increments ``seek_generation``.
+            # An in-flight decoder pass keeps its original generation, so it
+            # cannot repaint the canvas after that cancellation wins the race.
+            with self.seek_lock:
+                if packet.generation != self.seek_generation:
+                    return
         # Keep slider frames in order. Replacing them with the newest packet
         # makes a fast drag appear to jump straight to its final frame.
         if packet.is_seek:
@@ -352,6 +363,7 @@ class PreviewWorker(threading.Thread):
                 self._adopt_detector_refresh()
                 seek_request = self._take_seek()
                 did_seek = seek_request is not None
+                seek_generation = self.active_seek_generation
                 seek_forced_detector = False
                 coalesce_current_seek = False
                 fast_seek_preview = False
@@ -521,12 +533,20 @@ class PreviewWorker(threading.Thread):
                 # suppress the obsolete packet and jump straight to it.
                 if coalesce_current_seek and self._has_seek():
                     continue
+                # The user may have pressed Space or released the slider while
+                # this frame was being processed.  The packet carries the
+                # generation captured when its seek started, so discard it
+                # rather than letting a stale frame appear after pause.
+                if did_seek and not self._seek_generation_is_current(seek_generation):
+                    continue
+                if not did_seek and self.pause_event.is_set():
+                    continue
                 self._put_latest(
                     PreviewPacket(
                         output,
                         output_index,
                         is_seek=did_seek,
-                        generation=self.active_seek_generation,
+                        generation=seek_generation if did_seek else self.active_seek_generation,
                     )
                 )
                 next_frame = output_index + 1
@@ -1589,7 +1609,12 @@ def _run_headless_command() -> int | None:
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(payload + "\n", encoding="utf-8")
-    print(payload)
+    # A PyInstaller windowed build sets stdout/stderr to ``None``.  The
+    # headless path is still useful from that EXE, so never let the final
+    # diagnostic print turn a successful export into a silent crash.  The
+    # machine-readable report remains the authoritative result channel.
+    if sys.stdout is not None:
+        print(payload)
     if args.headless_preview:
         return 0 if result.get("drag_followed") else 1
     return 0 if result.get("worker_finished") and result.get("terminal", {}).get("done") and result.get("exists") else 1
